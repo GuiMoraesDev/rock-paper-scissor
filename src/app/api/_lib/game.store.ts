@@ -1,4 +1,5 @@
-import type { Game, PlayerMeta } from "./game.types";
+import type { Game } from "@/@types/game.types";
+import type { PlayerMeta } from "./game.types";
 
 const games = new Map<string, Game>();
 const playerTokens = new Map<string, PlayerMeta>();

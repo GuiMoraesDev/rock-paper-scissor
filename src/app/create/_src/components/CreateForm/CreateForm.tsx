@@ -1,20 +1,21 @@
 "use client";
 
 import Link from "next/link";
+import { Controller } from "react-hook-form";
 import { Button } from "@/components/atoms/Button";
 import { Input } from "@/components/atoms/Input";
+import { ROUNDS_OPTIONS } from "@/constants/rounds.constants";
 import type { CreateGameSchemaProps } from "@/schemas/createGame/schema";
 import { useCreateFormSteps } from "./hooks/useCreateFormSteps";
 import { useCreateGameMutation } from "./hooks/useCreateGameMutation";
 import { useCreateGameValidation } from "./hooks/useCreateGameValidation";
-
-const ROUNDS_OPTIONS = [1, 3, 5];
 
 export function CreateForm() {
   const {
     register,
     handleSubmit,
     getValues,
+    control,
     trigger,
     clearErrors,
     formState: { errors },
@@ -29,10 +30,7 @@ export function CreateForm() {
     useCreateGameMutation();
 
   const onSubmit = (values: CreateGameSchemaProps) => {
-    createGame({
-      playerName: values.playerName,
-      rounds: Number(values.rounds),
-    });
+    createGame(values);
   };
 
   return (
@@ -94,40 +92,48 @@ export function CreateForm() {
           How many rounds?
         </h2>
 
-        <div className="flex flex-col sm:flex-row gap-6 justify-center">
-          {ROUNDS_OPTIONS.map((rounds) => (
-            <Button
-              key={rounds}
-              data-testid={`rounds-${rounds}`}
-              variant={rounds === 1 ? "yellow" : rounds === 3 ? "red" : "blue"}
-              className="border-4 opacity-100 [&:has(input:not(:checked))]:border-transparent [&:has(input:not(:checked))]:opacity-85"
-              asChild
-            >
-              <label
-                key={rounds}
-                htmlFor={`rounds-${rounds}`}
-                className="flex flex-col gap-2"
-              >
-                <input
-                  type="radio"
-                  hidden
-                  id={`rounds-${rounds}`}
-                  className="peer"
-                  value={rounds}
-                  {...register("rounds")}
-                />
+        <Controller
+          name="rounds"
+          control={control}
+          render={({ field }) => (
+            <div className="flex flex-col sm:flex-row gap-6 justify-center">
+              {ROUNDS_OPTIONS.map((rounds) => (
+                <Button
+                  key={rounds}
+                  data-testid={`rounds-${rounds}`}
+                  variant={
+                    rounds === 1 ? "yellow" : rounds === 3 ? "red" : "blue"
+                  }
+                  className="border-4 opacity-100 [&:has(input:not(:checked))]:border-transparent [&:has(input:not(:checked))]:opacity-85"
+                  asChild
+                >
+                  <label
+                    htmlFor={`rounds-${rounds}`}
+                    className="flex flex-col gap-2"
+                  >
+                    <input
+                      type="radio"
+                      hidden
+                      id={`rounds-${rounds}`}
+                      value={rounds}
+                      checked={field.value === rounds}
+                      onChange={() => field.onChange(rounds)}
+                      className="peer"
+                    />
 
-                <span className="text-4xl md:text-5xl block">
-                  {rounds === 1 ? "⚡" : rounds === 3 ? "🔥" : "💀"}
-                </span>
+                    <span className="text-4xl md:text-5xl block">
+                      {rounds === 1 ? "⚡" : rounds === 3 ? "🔥" : "💀"}
+                    </span>
 
-                <p className="text-2xl">
-                  {rounds} {rounds === 1 ? "Round" : "Rounds"}
-                </p>
-              </label>
-            </Button>
-          ))}
-        </div>
+                    <p className="text-2xl">
+                      {rounds} {rounds === 1 ? "Round" : "Rounds"}
+                    </p>
+                  </label>
+                </Button>
+              ))}
+            </div>
+          )}
+        />
         <p className="text-red-600 text-sm w-full text-start">
           {errors.rounds?.message}
         </p>

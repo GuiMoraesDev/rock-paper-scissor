@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import type { Game } from "@/@types/game.types";
 import { authenticatePlayer } from "../../../_lib/auth";
 import { captureApiError } from "../../../_lib/capture-error";
 import {
@@ -8,7 +9,6 @@ import {
   VALID_MOVES,
 } from "../../../_lib/game.logic";
 import { findGame } from "../../../_lib/game.repository";
-import type { RoundResult } from "../../../_lib/game.types";
 import { broadcastToGame } from "../../../_lib/sse-connections";
 
 type RouteContext = { params: Promise<{ gameId: string }> };
@@ -48,7 +48,7 @@ export const POST = async (request: Request, context: RouteContext) => {
         move2: game.players[1].move,
       });
 
-      const roundResult: RoundResult = {
+      const roundResult: Game["roundResults"][number] = {
         round: game.currentRound,
         moves: [game.players[0].move, game.players[1].move],
         winner: result,

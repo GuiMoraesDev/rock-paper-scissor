@@ -1,35 +1,26 @@
 import { NextResponse } from "next/server";
+import type { Game } from "@/@types/game.types";
+import { createGameSchema } from "@/schemas/createGame/schema";
 import { createPlayerToken } from "../_lib/auth";
 import { captureApiError } from "../_lib/capture-error";
 import { generateGameId, sanitizeGame } from "../_lib/game.logic";
 import { saveGame, savePlayerToken } from "../_lib/game.repository";
-import type { Game } from "../_lib/game.types";
 
 export const POST = async (request: Request) => {
   try {
     const { playerName, rounds } = await request.json();
 
-    if (!playerName || typeof playerName !== "string") {
-      return NextResponse.json(
-        { error: "Player name is required" },
-        { status: 400 },
-      );
-    }
-
-    if (![1, 3, 5].includes(rounds)) {
-      return NextResponse.json(
-        { error: "Rounds must be 1, 3, or 5" },
-        { status: 400 },
-      );
-    }
-
+    createGameSchema.parse({
+      playerName,
+      rounds,
+    });
     const gameId = generateGameId();
     const playerToken = createPlayerToken(gameId, 0);
 
     const game: Game = {
       id: gameId,
       rounds,
-      currentRound: 0,
+      currentRound: 1,
       players: [
         {
           id: playerToken,

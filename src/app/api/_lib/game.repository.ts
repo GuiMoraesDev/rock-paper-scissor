@@ -1,3 +1,4 @@
+import type { Game } from "@/@types/game.types";
 import {
   clearDisconnectTimer,
   deleteGame,
@@ -11,7 +12,7 @@ import {
   setGame,
   setPlayerToken,
 } from "./game.store";
-import type { Game, PlayerMeta } from "./game.types";
+import type { PlayerMeta } from "./game.types";
 
 // --- Game ---
 

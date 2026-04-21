@@ -1,3 +1,4 @@
+import type { Game } from "@/@types/game.types";
 import { createPlayerToken } from "./auth";
 import {
   deleteGame,
@@ -7,7 +8,6 @@ import {
   setGame,
   setPlayerToken,
 } from "./game.store";
-import type { Game } from "./game.types";
 import { moveConnectionsToGame, sendToPlayer } from "./sse-connections";
 
 export const VALID_MOVES = ["rock", "paper", "scissors"] as const;
@@ -108,7 +108,7 @@ export const createRematchGame = ({
   const newGame: Game = {
     id: newGameId,
     rounds: oldGame.rounds,
-    currentRound: 0,
+    currentRound: 1,
     players: oldGame.players.map((p) => ({
       id: p.id === "ai-bot" ? "ai-bot" : "",
       name: p.name,

@@ -6,7 +6,7 @@ describe("createGameSchema", () => {
     it("accepts a valid name", () => {
       const result = createGameSchema.safeParse({
         playerName: "Alice",
-        rounds: "3",
+        rounds: 3,
       });
       expect(result.success).toBe(true);
     });
@@ -14,7 +14,7 @@ describe("createGameSchema", () => {
     it("rejects an empty name", () => {
       const result = createGameSchema.safeParse({
         playerName: "",
-        rounds: "3",
+        rounds: 3,
       });
       expect(result.success).toBe(false);
       expect(result.error?.issues[0].message).toBe(
@@ -25,7 +25,7 @@ describe("createGameSchema", () => {
     it("rejects a name longer than 20 characters", () => {
       const result = createGameSchema.safeParse({
         playerName: "A".repeat(21),
-        rounds: "3",
+        rounds: 3,
       });
       expect(result.success).toBe(false);
       expect(result.error?.issues[0].message).toBe(
@@ -36,18 +36,14 @@ describe("createGameSchema", () => {
     it("accepts a name of exactly 20 characters", () => {
       const result = createGameSchema.safeParse({
         playerName: "A".repeat(20),
-        rounds: "3",
+        rounds: 3,
       });
       expect(result.success).toBe(true);
     });
   });
 
   describe("rounds", () => {
-    it.each([
-      "1",
-      "3",
-      "5",
-    ])('accepts "%s" as a valid round count', (rounds) => {
+    it.each([1, 3, 5])("accepts %i as a valid round count", (rounds) => {
       const result = createGameSchema.safeParse({
         playerName: "Alice",
         rounds,
@@ -58,7 +54,7 @@ describe("createGameSchema", () => {
     it("rejects an invalid round value", () => {
       const result = createGameSchema.safeParse({
         playerName: "Alice",
-        rounds: "7",
+        rounds: 7,
       });
       expect(result.success).toBe(false);
       expect(result.error?.issues[0].message).toBe(
