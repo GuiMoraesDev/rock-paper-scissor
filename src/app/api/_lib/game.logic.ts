@@ -1,5 +1,5 @@
 import type { Game } from "@/@types/game.types";
-import { generateGameId } from "../(_src)/(modules)/services/generateGameId.service";
+import { generateGameId } from "@/lib/services/generateGameId.service";
 import { createPlayerToken } from "./auth";
 import {
   deleteGame,
