@@ -1,4 +1,5 @@
 import type { Game } from "@/@types/game.types";
+import { generateGameId } from "../(_src)/(modules)/services/generateGameId.service";
 import { createPlayerToken } from "./auth";
 import {
   deleteGame,
@@ -11,21 +12,6 @@ import {
 import { moveConnectionsToGame, sendToPlayer } from "./sse-connections";
 
 export const VALID_MOVES = ["rock", "paper", "scissors"] as const;
-
-export const generateGameId = (): string => {
-  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  const maxAttempts = 100;
-
-  for (let attempt = 0; attempt < maxAttempts; attempt++) {
-    let id = "";
-    for (let i = 0; i < 6; i++) {
-      id += chars[Math.floor(Math.random() * chars.length)];
-    }
-    if (!hasGame(id)) return id;
-  }
-
-  throw new Error("Failed to generate unique game ID after maximum attempts");
-};
 
 type ResolveRoundParams = { move1: string; move2: string };
 
@@ -101,7 +87,7 @@ export const createRematchGame = ({
   oldGameId,
 }: CreateRematchGameParams): void => {
   const isAIGame = oldGame.aiDifficulty !== undefined;
-  const newGameId = generateGameId();
+  const newGameId = generateGameId({ isUnique: (id) => !hasGame(id) });
 
   const tokenMapping: TokenMapping[] = [];
 
