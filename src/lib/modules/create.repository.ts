@@ -6,7 +6,7 @@ import {
   saveGame,
   savePlayerToken,
 } from "@/app/api/_lib/game.repository";
-import { generateGameId } from "../../services/generateGameId.service";
+import { generateGameId } from "../services/generateGameId.service";
 
 type CreateGameParams = {
   playerName: string;
