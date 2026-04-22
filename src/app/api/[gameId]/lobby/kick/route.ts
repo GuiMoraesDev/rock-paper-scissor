@@ -18,7 +18,7 @@ type RouteContext = { params: Promise<{ gameId: string }> };
 export const POST = async (request: Request, context: RouteContext) => {
   const { gameId } = await context.params;
 
-  const auth = authenticatePlayer(request, gameId, ["OWNER"]);
+  const auth = authenticatePlayer({ request, gameId, allowedRoles: ["OWNER"] });
   if (!auth.success) return auth.response;
 
   try {
@@ -35,20 +35,25 @@ export const POST = async (request: Request, context: RouteContext) => {
     }
 
     const kicked = game.players[1];
-    const kickedToken = findTokenByGameAndPlayer(gameId, 1);
+    const kickedToken = findTokenByGameAndPlayer({ gameId, playerIndex: 1 });
 
     game.players.splice(1, 1);
 
     if (kickedToken) {
-      sendToPlayer(gameId, kickedToken, "player-kicked", {
-        message: "You have been kicked from the game.",
+      sendToPlayer({
+        gameId,
+        token: kickedToken,
+        event: "player-kicked",
+        data: { message: "You have been kicked from the game." },
       });
-      removeConnection(gameId, kickedToken);
+      removeConnection({ gameId, token: kickedToken });
       deletePlayerToken(kickedToken);
     }
 
-    broadcastToGame(gameId, "game-updated", {
-      game: sanitizeGame({ game }),
+    broadcastToGame({
+      gameId,
+      event: "game-updated",
+      data: { game: sanitizeGame({ game }) },
     });
 
     console.log(`${kicked.name} was kicked from game ${gameId}`);

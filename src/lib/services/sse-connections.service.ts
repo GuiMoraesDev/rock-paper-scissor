@@ -4,11 +4,17 @@ const formatSSEMessage = (event: string, data: unknown) => {
   return `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
 };
 
-export const addConnection = (
-  gameId: string,
-  token: string,
-  controller: SSEController,
-) => {
+type AddConnectionParams = {
+  gameId: string;
+  token: string;
+  controller: SSEController;
+};
+
+export const addConnection = ({
+  gameId,
+  token,
+  controller,
+}: AddConnectionParams) => {
   let gameConns = connections.get(gameId);
   if (!gameConns) {
     gameConns = new Map();
@@ -17,7 +23,9 @@ export const addConnection = (
   gameConns.set(token, controller);
 };
 
-export const removeConnection = (gameId: string, token: string) => {
+type RemoveConnectionParams = { gameId: string; token: string };
+
+export const removeConnection = ({ gameId, token }: RemoveConnectionParams) => {
   const gameConns = connections.get(gameId);
   if (!gameConns) return;
   gameConns.delete(token);
@@ -26,7 +34,9 @@ export const removeConnection = (gameId: string, token: string) => {
   }
 };
 
-export const hasConnection = (gameId: string, token: string) => {
+type HasConnectionParams = { gameId: string; token: string };
+
+export const hasConnection = ({ gameId, token }: HasConnectionParams) => {
   return connections.get(gameId)?.has(token) ?? false;
 };
 
@@ -34,11 +44,13 @@ export const getGameConnectionCount = (gameId: string) => {
   return connections.get(gameId)?.size ?? 0;
 };
 
-export const broadcastToGame = (
-  gameId: string,
-  event: string,
-  data: unknown,
-) => {
+type BroadcastToGameParams = { gameId: string; event: string; data: unknown };
+
+export const broadcastToGame = ({
+  gameId,
+  event,
+  data,
+}: BroadcastToGameParams) => {
   const gameConns = connections.get(gameId);
   if (!gameConns) return;
 
@@ -59,12 +71,19 @@ export const broadcastToGame = (
   });
 };
 
-export const sendToPlayer = (
-  gameId: string,
-  token: string,
-  event: string,
-  data: unknown,
-) => {
+type SendToPlayerParams = {
+  gameId: string;
+  token: string;
+  event: string;
+  data: unknown;
+};
+
+export const sendToPlayer = ({
+  gameId,
+  token,
+  event,
+  data,
+}: SendToPlayerParams) => {
   const gameConns = connections.get(gameId);
   if (!gameConns) return;
 
@@ -82,7 +101,12 @@ export const sendToPlayer = (
   }
 };
 
-export const moveConnectionsToGame = (oldGameId: string, newGameId: string) => {
+type MoveConnectionsToGameParams = { oldGameId: string; newGameId: string };
+
+export const moveConnectionsToGame = ({
+  oldGameId,
+  newGameId,
+}: MoveConnectionsToGameParams) => {
   const oldConns = connections.get(oldGameId);
   if (!oldConns) return;
 

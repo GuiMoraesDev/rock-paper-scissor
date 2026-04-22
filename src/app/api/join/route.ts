@@ -10,8 +10,10 @@ export const POST = async (request: Request) => {
     const parsed = joinGameSchema.parse(body);
     const result = joinGame(parsed);
 
-    broadcastToGame(result.gameId, "game-updated", {
-      game: result.game,
+    broadcastToGame({
+      gameId: result.gameId,
+      event: "game-updated",
+      data: { game: result.game },
     });
 
     console.log(`${parsed.playerName} joined game ${result.gameId}`);

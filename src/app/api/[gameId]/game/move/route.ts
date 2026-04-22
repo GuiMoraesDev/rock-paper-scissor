@@ -16,7 +16,11 @@ type RouteContext = { params: Promise<{ gameId: string }> };
 export const POST = async (request: Request, context: RouteContext) => {
   const { gameId } = await context.params;
 
-  const auth = authenticatePlayer(request, gameId, ["OWNER", "GUEST"]);
+  const auth = authenticatePlayer({
+    request,
+    gameId,
+    allowedRoles: ["OWNER", "GUEST"],
+  });
   if (!auth.success) return auth.response;
 
   const { meta } = auth;
@@ -38,8 +42,10 @@ export const POST = async (request: Request, context: RouteContext) => {
 
     game.players[meta.playerIndex].move = move;
 
-    broadcastToGame(gameId, "game-updated", {
-      game: sanitizeGame({ game }),
+    broadcastToGame({
+      gameId,
+      event: "game-updated",
+      data: { game: sanitizeGame({ game }) },
     });
 
     if (game.players[0].move && game.players[1].move) {
@@ -60,9 +66,10 @@ export const POST = async (request: Request, context: RouteContext) => {
       game.roundResults.push(roundResult);
       game.status = "round-result";
 
-      broadcastToGame(gameId, "round-result", {
-        game: sanitizeGameFull({ game }),
-        roundResult,
+      broadcastToGame({
+        gameId,
+        event: "round-result",
+        data: { game: sanitizeGameFull({ game }), roundResult },
       });
 
       if (game.currentRound >= game.rounds) {
@@ -77,8 +84,10 @@ export const POST = async (request: Request, context: RouteContext) => {
               ? "player2"
               : "draw";
 
-        broadcastToGame(gameId, "game-finished", {
-          game: sanitizeGameFull({ game }),
+        broadcastToGame({
+          gameId,
+          event: "game-finished",
+          data: { game: sanitizeGameFull({ game }) },
         });
       }
     }

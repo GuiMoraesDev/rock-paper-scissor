@@ -1,7 +1,9 @@
 import type { Game } from "@/@types/game.types";
 import { games } from "../models/games.model";
 
-export const setGame = (gameId: Game["id"], game: Game): void => {
+type SetGameParams = { gameId: Game["id"]; game: Game };
+
+export const setGame = ({ gameId, game }: SetGameParams): void => {
   games.set(gameId, game);
 };
 

@@ -18,7 +18,11 @@ type RouteContext = { params: Promise<{ gameId: string }> };
 export const POST = async (request: Request, context: RouteContext) => {
   const { gameId } = await context.params;
 
-  const auth = authenticatePlayer(request, gameId, ["OWNER", "GUEST"]);
+  const auth = authenticatePlayer({
+    request,
+    gameId,
+    allowedRoles: ["OWNER", "GUEST"],
+  });
   if (!auth.success) return auth.response;
 
   const { meta, token } = auth;
@@ -33,7 +37,11 @@ export const POST = async (request: Request, context: RouteContext) => {
     const isCreator = meta.role === "OWNER";
 
     if (isCreator) {
-      broadcastToGame(gameId, "player-disconnected", { playerName });
+      broadcastToGame({
+        gameId,
+        event: "player-disconnected",
+        data: { playerName },
+      });
       deleteTokensByGame(gameId);
       deleteGame(gameId);
       removeGameConnections(gameId);
@@ -42,9 +50,11 @@ export const POST = async (request: Request, context: RouteContext) => {
       game.players.splice(meta.playerIndex, 1);
       game.status = "waiting";
       deletePlayerToken(token);
-      removeConnection(gameId, token);
-      broadcastToGame(gameId, "game-updated", {
-        game: sanitizeGame({ game }),
+      removeConnection({ gameId, token });
+      broadcastToGame({
+        gameId,
+        event: "game-updated",
+        data: { game: sanitizeGame({ game }) },
       });
       console.log(`${playerName} left game ${gameId}`);
     }

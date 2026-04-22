@@ -12,7 +12,11 @@ type RouteContext = { params: Promise<{ gameId: string }> };
 export const POST = async (request: Request, context: RouteContext) => {
   const { gameId } = await context.params;
 
-  const auth = authenticatePlayer(request, gameId, ["OWNER", "GUEST"]);
+  const auth = authenticatePlayer({
+    request,
+    gameId,
+    allowedRoles: ["OWNER", "GUEST"],
+  });
   if (!auth.success) return auth.response;
 
   const { meta } = auth;
@@ -26,14 +30,19 @@ export const POST = async (request: Request, context: RouteContext) => {
       );
     }
 
-    const requesterToken = findTokenByGameAndPlayer(
+    const requesterToken = findTokenByGameAndPlayer({
       gameId,
-      game.rematchRequestedBy,
-    );
+      playerIndex: game.rematchRequestedBy,
+    });
 
     if (requesterToken) {
-      sendToPlayer(gameId, requesterToken, "rematch-denied", {
-        playerName: game.players[meta.playerIndex]?.name ?? "Opponent",
+      sendToPlayer({
+        gameId,
+        token: requesterToken,
+        event: "rematch-denied",
+        data: {
+          playerName: game.players[meta.playerIndex]?.name ?? "Opponent",
+        },
       });
     }
 

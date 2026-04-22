@@ -35,10 +35,9 @@ export const joinGame = ({ gameId, playerName }: JoinGameSchemaProps) => {
     score: 0,
   });
 
-  setPlayerToken(playerToken, {
-    gameId: game.id,
-    playerIndex: 1,
-    role: "GUEST",
+  setPlayerToken({
+    token: playerToken,
+    meta: { gameId: game.id, playerIndex: 1, role: "GUEST" },
   });
 
   console.log(`${playerName} joined game ${game.id}`);

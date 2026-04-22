@@ -113,12 +113,15 @@ export const createRematchGame = ({
     }),
   };
 
-  setGame(newGameId, newGame);
+  setGame({ gameId: newGameId, game: newGame });
 
   for (let i = 0; i < oldGame.players.length; i++) {
     if (oldGame.players[i].id === "ai-bot") continue;
 
-    const oldToken = findTokenByGameAndPlayer(oldGameId, i);
+    const oldToken = findTokenByGameAndPlayer({
+      gameId: oldGameId,
+      playerIndex: i,
+    });
     if (!oldToken) continue;
 
     const newToken = createPlayerToken({
@@ -127,26 +130,34 @@ export const createRematchGame = ({
     });
     newGame.players[i].id = newToken;
 
-    setPlayerToken(newToken, {
-      gameId: newGameId,
-      playerIndex: i,
-      role: i === 0 ? "OWNER" : "GUEST",
+    setPlayerToken({
+      token: newToken,
+      meta: {
+        gameId: newGameId,
+        playerIndex: i,
+        role: i === 0 ? "OWNER" : "GUEST",
+      },
     });
 
     tokenMapping.push({ oldToken, newToken, playerIndex: i });
   }
 
   // Move SSE connections from old game to new game
-  moveConnectionsToGame(oldGameId, newGameId);
+  moveConnectionsToGame({ oldGameId, newGameId });
 
   // Send per-player rematch event with their new individual token
   const sanitizedGame = sanitizeGame({ game: newGame });
   for (const { oldToken, newToken } of tokenMapping) {
     // After moveConnectionsToGame, connections are keyed by oldToken in the new game room
-    sendToPlayer(newGameId, oldToken, "rematch-game-created", {
+    sendToPlayer({
       gameId: newGameId,
-      game: sanitizedGame,
-      playerToken: newToken,
+      token: oldToken,
+      event: "rematch-game-created",
+      data: {
+        gameId: newGameId,
+        game: sanitizedGame,
+        playerToken: newToken,
+      },
     });
   }
 

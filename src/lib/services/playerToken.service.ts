@@ -94,11 +94,17 @@ type AuthResult =
   | { success: true; meta: PlayerMeta; token: string }
   | { success: false; response: Response };
 
-export const authenticatePlayer = (
-  request: Request,
-  routeGameId: string,
-  allowedRoles: PlayerMeta["role"][],
-): AuthResult => {
+type AuthenticatePlayerParams = {
+  request: Request;
+  gameId: string;
+  allowedRoles: PlayerMeta["role"][];
+};
+
+export const authenticatePlayer = ({
+  request,
+  gameId,
+  allowedRoles,
+}: AuthenticatePlayerParams): AuthResult => {
   const token = request.headers.get("X-Player-Token");
   if (!token) {
     return {
@@ -124,7 +130,7 @@ export const authenticatePlayer = (
   const { meta } = verified;
 
   // Verify token's gameId matches the route param
-  if (meta.gameId !== routeGameId) {
+  if (meta.gameId !== gameId) {
     return {
       success: false,
       response: Response.json(
@@ -135,7 +141,7 @@ export const authenticatePlayer = (
   }
 
   // Verify game still exists
-  if (!getGameById({ id: routeGameId })) {
+  if (!getGameById({ id: gameId })) {
     return {
       success: false,
       response: Response.json({ error: "Game not found" }, { status: 404 }),
@@ -156,10 +162,12 @@ export const authenticatePlayer = (
   return { success: true, meta, token };
 };
 
-export const authenticateSSE = (
-  request: Request,
-  routeGameId: string,
-): AuthResult => {
+type AuthenticateSSEParams = { request: Request; gameId: string };
+
+export const authenticateSSE = ({
+  request,
+  gameId,
+}: AuthenticateSSEParams): AuthResult => {
   const url = new URL(request.url);
   const token = url.searchParams.get("token");
   if (!token) {
@@ -185,7 +193,7 @@ export const authenticateSSE = (
 
   const { meta } = verified;
 
-  if (meta.gameId !== routeGameId) {
+  if (meta.gameId !== gameId) {
     return {
       success: false,
       response: Response.json(
@@ -195,7 +203,7 @@ export const authenticateSSE = (
     };
   }
 
-  if (!getGameById({ id: routeGameId })) {
+  if (!getGameById({ id: gameId })) {
     return {
       success: false,
       response: Response.json({ error: "Game not found" }, { status: 404 }),
@@ -209,7 +217,9 @@ export const getPlayerMeta = (token: Token): PlayerMeta | undefined => {
   return playerTokens.get(token);
 };
 
-export const setPlayerToken = (token: Token, meta: PlayerMeta): void => {
+type SetPlayerTokenParams = { token: Token; meta: PlayerMeta };
+
+export const setPlayerToken = ({ token, meta }: SetPlayerTokenParams): void => {
   playerTokens.set(token, meta);
 };
 
@@ -217,10 +227,15 @@ export const deletePlayerToken = (token: Token): void => {
   playerTokens.delete(token);
 };
 
-export const findTokenByGameAndPlayer = (
-  gameId: Game["id"],
-  playerIndex: number,
-): Token | undefined => {
+type FindTokenByGameAndPlayerParams = {
+  gameId: Game["id"];
+  playerIndex: number;
+};
+
+export const findTokenByGameAndPlayer = ({
+  gameId,
+  playerIndex,
+}: FindTokenByGameAndPlayerParams): Token | undefined => {
   let found: string | undefined;
 
   playerTokens.forEach((meta, token) => {

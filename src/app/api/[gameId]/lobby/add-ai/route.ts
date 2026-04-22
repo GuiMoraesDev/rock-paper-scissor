@@ -10,7 +10,7 @@ type RouteContext = { params: Promise<{ gameId: string }> };
 export const POST = async (request: Request, context: RouteContext) => {
   const { gameId } = await context.params;
 
-  const auth = authenticatePlayer(request, gameId, ["OWNER"]);
+  const auth = authenticatePlayer({ request, gameId, allowedRoles: ["OWNER"] });
   if (!auth.success) return auth.response;
 
   try {
@@ -49,8 +49,10 @@ export const POST = async (request: Request, context: RouteContext) => {
     game.aiDifficulty = difficulty;
     game.aiMoveHistory = Array.isArray(moveHistory) ? moveHistory : [];
 
-    broadcastToGame(gameId, "game-updated", {
-      game: sanitizeGame({ game }),
+    broadcastToGame({
+      gameId,
+      event: "game-updated",
+      data: { game: sanitizeGame({ game }) },
     });
 
     console.log(`AI (${difficulty}) added to game ${gameId}`);

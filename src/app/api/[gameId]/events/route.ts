@@ -25,7 +25,7 @@ type RouteContext = { params: Promise<{ gameId: string }> };
 export const GET = async (request: Request, context: RouteContext) => {
   const { gameId } = await context.params;
 
-  const auth = authenticateSSE(request, gameId);
+  const auth = authenticateSSE({ request, gameId });
   if (!auth.success) return auth.response;
 
   const { meta, token } = auth;
@@ -37,7 +37,7 @@ export const GET = async (request: Request, context: RouteContext) => {
 
   const stream = new ReadableStream({
     start(controller) {
-      addConnection(gameId, token, controller);
+      addConnection({ gameId, token, controller });
 
       // Send initial game state
       const game = getGameById({ id: gameId });
@@ -67,7 +67,7 @@ export const GET = async (request: Request, context: RouteContext) => {
       // Handle client disconnect via AbortSignal
       request.signal.addEventListener("abort", () => {
         clearInterval(heartbeat);
-        removeConnection(gameId, token);
+        removeConnection({ gameId, token });
 
         const disconnectedGame = getGameById({ id: gameId });
         // Only broadcast if the player token still exists — if it was already
@@ -78,7 +78,11 @@ export const GET = async (request: Request, context: RouteContext) => {
             disconnectedGame.players[meta.playerIndex]?.name ??
             "Unknown player";
 
-          broadcastToGame(gameId, "player-disconnected", { playerName });
+          broadcastToGame({
+            gameId,
+            event: "player-disconnected",
+            data: { playerName },
+          });
 
           // Schedule cleanup after timeout
           const timer = setTimeout(() => {
@@ -88,7 +92,7 @@ export const GET = async (request: Request, context: RouteContext) => {
             }
           }, DISCONNECT_TIMEOUT_MS);
 
-          setDisconnectTimer(token, timer);
+          setDisconnectTimer({ token, timer });
         }
       });
     },

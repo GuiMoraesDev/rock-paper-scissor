@@ -40,8 +40,11 @@ export const createGame = ({
     status: "waiting",
   };
 
-  setGame(gameId, game);
-  setPlayerToken(playerToken, { gameId, playerIndex: 0, role: "OWNER" });
+  setGame({ gameId, game });
+  setPlayerToken({
+    token: playerToken,
+    meta: { gameId, playerIndex: 0, role: "OWNER" },
+  });
 
   return { gameId, playerToken, game: sanitizeGame({ game }) };
 };

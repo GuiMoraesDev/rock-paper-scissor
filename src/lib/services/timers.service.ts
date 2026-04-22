@@ -1,7 +1,12 @@
 import type { Token } from "@/@types/game.types";
 import { disconnectTimers } from "../models/disconnectTimers.model";
 
-export const setDisconnectTimer = (token: Token, timer: NodeJS.Timeout) => {
+type SetDisconnectTimerParams = { token: Token; timer: NodeJS.Timeout };
+
+export const setDisconnectTimer = ({
+  token,
+  timer,
+}: SetDisconnectTimerParams) => {
   disconnectTimers.set(token, timer);
 };
 
