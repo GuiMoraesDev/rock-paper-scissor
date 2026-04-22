@@ -39,13 +39,17 @@ Orchestrate services into single domain operations for a route. Each repository 
 
 - **`create.repository.ts`** — `createGame`: generates a unique game ID, mints the owner token, initializes the `Game` record, registers it in the game store and token store.
 - **`join.repository.ts`** — `joinGame`: validates game state, mints the guest token, appends the player to the game, registers the token.
-
-> **In progress:** remaining in-game routes (`[gameId]/lobby/*`, `[gameId]/game/*`, `[gameId]/results/rematch/*`) still call `api/_lib/` directly. They will be migrated to repositories here.
+- **`lobby.repository.ts`** — `markPlayerReady`, `addAIPlayer`, `kickPlayer`, `leaveGame`: lobby lifecycle actions before the game starts.
+- **`game.repository.ts`** — `submitMove`, `advanceToNextRound`: in-round gameplay actions.
+- **`rematch.repository.ts`** — `requestRematch`, `acceptRematch`, `denyRematch`: post-game rematch flow.
 
 ## Utils
 
 - **`errors.ts`** — `ApiError` class (extends `Error` with a `.status` field). Throw these from repositories/services; catch them in `handleApiError`.
 - **`capture-error.ts`** — `handleApiError` (returns a `NextResponse` from any thrown error: `ApiError` → status code, `ZodError` → 400, unknown → 500 + Sentry capture) and `captureApiError` (sends to Sentry).
+- **`sanitize-game.ts`** — `sanitizeGame({ game, revealMoves? })`: strips server-only fields for SSE payloads. Pass `revealMoves: true` for round-result and game-finished events.
+- **`resolve-round.ts`** — `resolveRound({ player1Move, player2Move })`: pure win/loss/draw logic.
+- **`generate-ai-move.ts`** — `generateAIMove({ difficulty, moveHistory, roundResults })`: AI move prediction with recency, transition, and sequence strategies.
 
 ## Client-side module
 
