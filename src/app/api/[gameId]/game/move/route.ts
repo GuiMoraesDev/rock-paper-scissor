@@ -1,15 +1,9 @@
 import { NextResponse } from "next/server";
-import type { Game } from "@/@types/game.types";
-import { getGameById } from "@/lib/services/game.service";
+import { submitMove } from "@/lib/repositories/game.repository";
 import { authenticatePlayer } from "@/lib/services/playerToken.service";
 import { broadcastToGame } from "@/lib/services/sse-connections.service";
-import { captureApiError } from "@/lib/utils/capture-error";
-import {
-  resolveRound,
-  sanitizeGame,
-  sanitizeGameFull,
-  VALID_MOVES,
-} from "../../../_lib/game.logic";
+import { handleApiError } from "@/lib/utils/capture-error";
+import { makeMoveSchema } from "@/schemas/makeMove/schema";
 
 type RouteContext = { params: Promise<{ gameId: string }> };
 
@@ -26,79 +20,35 @@ export const POST = async (request: Request, context: RouteContext) => {
   const { meta } = auth;
 
   try {
-    const { move } = await request.json();
+    const body = await request.json();
+    const { move } = makeMoveSchema.parse(body);
 
-    if (!VALID_MOVES.includes(move)) {
-      return NextResponse.json({ error: "Invalid move" }, { status: 400 });
-    }
-
-    const game = getGameById({ id: gameId });
-    if (!game || game.status !== "playing") {
-      return NextResponse.json(
-        { error: "Game is not in playing state" },
-        { status: 409 },
-      );
-    }
-
-    game.players[meta.playerIndex].move = move;
+    const result = submitMove({ gameId, playerIndex: meta.playerIndex, move });
 
     broadcastToGame({
       gameId,
       event: "game-updated",
-      data: { game: sanitizeGame({ game }) },
+      data: { game: result.game },
     });
 
-    if (game.players[0].move && game.players[1].move) {
-      const result = resolveRound({
-        move1: game.players[0].move,
-        move2: game.players[1].move,
-      });
-
-      const roundResult: Game["roundResults"][number] = {
-        round: game.currentRound,
-        moves: [game.players[0].move, game.players[1].move],
-        winner: result,
-      };
-
-      if (result === "player1") game.players[0].score++;
-      if (result === "player2") game.players[1].score++;
-
-      game.roundResults.push(roundResult);
-      game.status = "round-result";
-
+    if (result.isRoundComplete && result.roundResult && result.fullGame) {
       broadcastToGame({
         gameId,
         event: "round-result",
-        data: { game: sanitizeGameFull({ game }), roundResult },
+        data: { game: result.fullGame, roundResult: result.roundResult },
       });
+    }
 
-      if (game.currentRound >= game.rounds) {
-        game.status = "finished";
-
-        const p1Score = game.players[0].score;
-        const p2Score = game.players[1].score;
-        game.winner =
-          p1Score > p2Score
-            ? "player1"
-            : p2Score > p1Score
-              ? "player2"
-              : "draw";
-
-        broadcastToGame({
-          gameId,
-          event: "game-finished",
-          data: { game: sanitizeGameFull({ game }) },
-        });
-      }
+    if (result.isFinished && result.fullGame) {
+      broadcastToGame({
+        gameId,
+        event: "game-finished",
+        data: { game: result.fullGame },
+      });
     }
 
     return NextResponse.json({ success: true });
   } catch (error) {
-    captureApiError({ error, context: { gameId } });
-    console.error("Error on make-move:", error);
-    return NextResponse.json(
-      { error: "Failed to process move" },
-      { status: 500 },
-    );
+    return handleApiError({ error, fallback: "Failed to process move" });
   }
 };
