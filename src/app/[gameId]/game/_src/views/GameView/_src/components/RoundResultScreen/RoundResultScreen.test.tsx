@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { GameState, RoundResult } from "@/lib/types";
+import type { GameState, RoundResult } from "@/@types/game.types";
 import * as GameSSEProviderModule from "../../../../../../../_src/providers/GameSSEProvider";
 import * as useNextRoundMutationModule from "../../../../../hooks/useNextRoundMutation";
 import { RoundResultScreen } from "./RoundResultScreen";

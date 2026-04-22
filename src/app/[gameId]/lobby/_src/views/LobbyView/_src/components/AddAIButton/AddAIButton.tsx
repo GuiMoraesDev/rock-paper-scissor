@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import type { AIDifficulty } from "@/@types/game.types";
 import { Button } from "@/components/atoms/Button";
 import { getAIMoveHistory } from "@/lib/game-api";
-import type { AIDifficulty } from "@/lib/types";
 import { useAddAIPlayerMutation } from "../../../../../hooks/useAddAIPlayerMutation";
 import { AIDifficultyModal } from "./_src/components/AIDifficultyModal";
 

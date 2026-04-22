@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { useRouter } from "next/navigation";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { GameState } from "@/lib/types";
+import type { GameState } from "@/@types/game.types";
 import * as GameSSEProviderModule from "../../../../_src/providers/GameSSEProvider";
 import * as useAcceptRematchMutationModule from "../../hooks/useAcceptRematchMutation";
 import * as useDenyRematchMutationModule from "../../hooks/useDenyRematchMutation";

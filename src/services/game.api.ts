@@ -1,4 +1,4 @@
-import type { Move } from "@/lib/types";
+import type { Move } from "@/@types/game.types";
 import { api } from "./api";
 
 type MakeMovePayload = { gameId: string; move: Move };

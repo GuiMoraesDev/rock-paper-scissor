@@ -3,11 +3,10 @@
 import clsx from "clsx";
 import { motion } from "framer-motion";
 import { useState } from "react";
-import { moveEmojiMap } from "@/lib/gameplay";
-import type { Move } from "@/lib/types";
+import type { Move } from "@/@types/game.types";
+import { MOVES_OPTIONS, moveEmojiMap } from "@/constants/moves.constants";
 import { useGameSSE } from "../../../../../../../_src/providers/GameSSEProvider";
 import { useMakeMovesMutation } from "../../../../../hooks/useMakeMovesMutation";
-import { MOVES_OPTIONS } from "../../constants/gameplay";
 
 type GamePlayProps = {
   gameId: string;

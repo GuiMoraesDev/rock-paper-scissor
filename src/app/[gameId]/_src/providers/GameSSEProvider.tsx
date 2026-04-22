@@ -10,6 +10,7 @@ import {
   useRef,
   useState,
 } from "react";
+import type { GameState, Move, RoundResult } from "@/@types/game.types";
 import { toast } from "@/components/atoms/Toaster";
 import {
   clearPlayerToken,
@@ -17,7 +18,6 @@ import {
   getPlayerToken,
   setPlayerToken,
 } from "@/lib/game-api";
-import type { GameState, Move, RoundResult } from "@/lib/types";
 import { useGameNotFound } from "./GameNotFoundProvider";
 
 const STORAGE_KEY = "rps-ai-move-history";

@@ -1,3 +1,5 @@
+import type { Move } from "@/@types/game.types";
+
 const TOKEN_STORAGE_KEY = "rps-player-token";
 const GAME_ID_STORAGE_KEY = "rps-game-id";
 
@@ -34,8 +36,6 @@ export function getStoredGameId(): string | null {
     return null;
   }
 }
-
-import type { Move } from "@/lib/types";
 
 const STORAGE_KEY = "rps-ai-move-history";
 

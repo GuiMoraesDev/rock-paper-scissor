@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { GameState } from "@/lib/types";
+import type { GameState } from "@/@types/game.types";
 import * as GameSSEProviderModule from "../../../../../../../_src/providers/GameSSEProvider";
 import * as useMakeMovesMutationModule from "../../../../../hooks/useMakeMovesMutation";
 import { GamePlay } from "./GamePlay";

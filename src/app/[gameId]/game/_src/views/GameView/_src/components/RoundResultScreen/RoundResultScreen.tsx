@@ -4,7 +4,7 @@ import clsx from "clsx";
 import { motion } from "framer-motion";
 import { useMemo } from "react";
 import { Button } from "@/components/atoms/Button";
-import { moveEmojiMap } from "@/lib/gameplay";
+import { moveEmojiMap } from "@/constants/moves.constants";
 import { useGameSSE } from "../../../../../../../_src/providers/GameSSEProvider";
 import { useNextRoundMutation } from "../../../../../hooks/useNextRoundMutation";
 
