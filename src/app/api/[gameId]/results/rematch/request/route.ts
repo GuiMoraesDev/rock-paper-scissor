@@ -1,9 +1,12 @@
 import { NextResponse } from "next/server";
-import { authenticatePlayer } from "../../../../_lib/auth";
-import { captureApiError } from "../../../../_lib/capture-error";
+import { getGameById } from "@/lib/services/game.service";
+import {
+  authenticatePlayer,
+  findTokenByGameAndPlayer,
+} from "@/lib/services/playerToken.service";
+import { sendToPlayer } from "@/lib/services/sse-connections.service";
+import { captureApiError } from "@/lib/utils/capture-error";
 import { createRematchGame } from "../../../../_lib/game.logic";
-import { findGame, findTokenByPlayer } from "../../../../_lib/game.repository";
-import { sendToPlayer } from "../../../../_lib/sse-connections";
 
 type RouteContext = { params: Promise<{ gameId: string }> };
 
@@ -16,7 +19,7 @@ export const POST = async (request: Request, context: RouteContext) => {
   const { meta } = auth;
 
   try {
-    const game = findGame(gameId);
+    const game = getGameById({ id: gameId });
     if (!game || game.status !== "finished") {
       return NextResponse.json(
         { error: "Game is not finished" },
@@ -35,7 +38,7 @@ export const POST = async (request: Request, context: RouteContext) => {
     const playerName = game.players[meta.playerIndex]?.name ?? "Unknown";
 
     const opponentIndex = meta.playerIndex === 0 ? 1 : 0;
-    const opponentToken = findTokenByPlayer(gameId, opponentIndex);
+    const opponentToken = findTokenByGameAndPlayer(gameId, opponentIndex);
 
     if (opponentToken) {
       sendToPlayer(gameId, opponentToken, "rematch-requested", {

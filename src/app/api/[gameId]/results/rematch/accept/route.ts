@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import { authenticatePlayer } from "../../../../_lib/auth";
-import { captureApiError } from "../../../../_lib/capture-error";
+import { getGameById } from "@/lib/services/game.service";
+import { authenticatePlayer } from "@/lib/services/playerToken.service";
+import { captureApiError } from "@/lib/utils/capture-error";
 import { createRematchGame } from "../../../../_lib/game.logic";
-import { findGame } from "../../../../_lib/game.repository";
 
 type RouteContext = { params: Promise<{ gameId: string }> };
 
@@ -13,7 +13,7 @@ export const POST = async (request: Request, context: RouteContext) => {
   if (!auth.success) return auth.response;
 
   try {
-    const oldGame = findGame(gameId);
+    const oldGame = getGameById({ id: gameId });
     if (!oldGame || oldGame.rematchRequestedBy === undefined) {
       return NextResponse.json(
         { error: "No rematch request pending" },

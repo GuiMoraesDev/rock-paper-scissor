@@ -1,27 +1,18 @@
 import { NextResponse } from "next/server";
-import { captureApiError } from "@/app/api/_lib/capture-error";
-import { createGame } from "@/lib/modules/create.repository";
+import { createGame } from "@/lib/repositories/create.repository";
+import { handleApiError } from "@/lib/utils/capture-error";
 import { createGameSchema } from "@/schemas/createGame/schema";
 
 export const POST = async (request: Request) => {
   try {
-    const { playerName, rounds } = await request.json();
+    const body = await request.json();
+    const parsed = createGameSchema.parse(body);
+    const result = createGame(parsed);
 
-    createGameSchema.parse({ playerName, rounds });
-
-    const result = createGame({ playerName, rounds });
-
-    console.log(`Game ${result.gameId} created by ${playerName}`);
+    console.log(`Game ${result.gameId} created by ${parsed.playerName}`);
 
     return NextResponse.json(result);
   } catch (error) {
-    captureApiError({ error });
-
-    console.error("Error creating game:", error);
-
-    return NextResponse.json(
-      { error: "Failed to create game" },
-      { status: 500 },
-    );
+    return handleApiError({ error, fallback: "Failed to create game" });
   }
 };

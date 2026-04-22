@@ -1,17 +1,17 @@
 import { NextResponse } from "next/server";
-import { authenticatePlayer } from "../../../_lib/auth";
-import { captureApiError } from "../../../_lib/capture-error";
-import { sanitizeGame } from "../../../_lib/game.logic";
+import { getGameById } from "@/lib/services/game.service";
 import {
-  findGame,
-  findTokenByPlayer,
-  removePlayerToken,
-} from "../../../_lib/game.repository";
+  authenticatePlayer,
+  deletePlayerToken,
+  findTokenByGameAndPlayer,
+} from "@/lib/services/playerToken.service";
 import {
   broadcastToGame,
   removeConnection,
   sendToPlayer,
-} from "../../../_lib/sse-connections";
+} from "@/lib/services/sse-connections.service";
+import { captureApiError } from "@/lib/utils/capture-error";
+import { sanitizeGame } from "../../../_lib/game.logic";
 
 type RouteContext = { params: Promise<{ gameId: string }> };
 
@@ -22,7 +22,7 @@ export const POST = async (request: Request, context: RouteContext) => {
   if (!auth.success) return auth.response;
 
   try {
-    const game = findGame(gameId);
+    const game = getGameById({ id: gameId });
     if (!game || game.players.length < 2) {
       return NextResponse.json({ error: "No player to kick" }, { status: 409 });
     }
@@ -35,7 +35,7 @@ export const POST = async (request: Request, context: RouteContext) => {
     }
 
     const kicked = game.players[1];
-    const kickedToken = findTokenByPlayer(gameId, 1);
+    const kickedToken = findTokenByGameAndPlayer(gameId, 1);
 
     game.players.splice(1, 1);
 
@@ -44,7 +44,7 @@ export const POST = async (request: Request, context: RouteContext) => {
         message: "You have been kicked from the game.",
       });
       removeConnection(gameId, kickedToken);
-      removePlayerToken(kickedToken);
+      deletePlayerToken(kickedToken);
     }
 
     broadcastToGame(gameId, "game-updated", {

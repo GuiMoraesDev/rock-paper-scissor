@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
+import { getGameById } from "@/lib/services/game.service";
+import { authenticatePlayer } from "@/lib/services/playerToken.service";
+import { broadcastToGame } from "@/lib/services/sse-connections.service";
+import { captureApiError } from "@/lib/utils/capture-error";
 import { generateAIMove } from "../../../_lib/ai-strategy";
-import { authenticatePlayer } from "../../../_lib/auth";
-import { captureApiError } from "../../../_lib/capture-error";
 import { getAIMoveHistory, sanitizeGame } from "../../../_lib/game.logic";
-import { findGame } from "../../../_lib/game.repository";
-import { broadcastToGame } from "../../../_lib/sse-connections";
 
 type RouteContext = { params: Promise<{ gameId: string }> };
 
@@ -15,7 +15,7 @@ export const POST = async (request: Request, context: RouteContext) => {
   if (!auth.success) return auth.response;
 
   try {
-    const game = findGame(gameId);
+    const game = getGameById({ id: gameId });
     if (!game || game.status !== "round-result") {
       return NextResponse.json(
         { error: "Game is not in round-result state" },

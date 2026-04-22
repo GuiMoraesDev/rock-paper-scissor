@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
-import { authenticatePlayer } from "../../../_lib/auth";
-import { captureApiError } from "../../../_lib/capture-error";
+import { getGameById } from "@/lib/services/game.service";
+import { authenticatePlayer } from "@/lib/services/playerToken.service";
+import { broadcastToGame } from "@/lib/services/sse-connections.service";
+import { captureApiError } from "@/lib/utils/capture-error";
 import { sanitizeGame } from "../../../_lib/game.logic";
-import { findGame } from "../../../_lib/game.repository";
-import { broadcastToGame } from "../../../_lib/sse-connections";
 
 type RouteContext = { params: Promise<{ gameId: string }> };
 
@@ -23,7 +23,7 @@ export const POST = async (request: Request, context: RouteContext) => {
       );
     }
 
-    const game = findGame(gameId);
+    const game = getGameById({ id: gameId });
     if (!game) {
       return NextResponse.json({ error: "Game not found" }, { status: 404 });
     }

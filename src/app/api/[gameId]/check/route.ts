@@ -1,8 +1,9 @@
-import { gameExists } from "../../_lib/game.repository";
+import { hasGame } from "@/lib/services/game.service";
 
 type RouteContext = { params: Promise<{ gameId: string }> };
 
 export const GET = async (_request: Request, context: RouteContext) => {
   const { gameId } = await context.params;
-  return Response.json({ exists: gameExists(gameId) });
+
+  return Response.json({ exists: hasGame(gameId) });
 };

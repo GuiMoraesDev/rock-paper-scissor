@@ -1,8 +1,11 @@
 import { NextResponse } from "next/server";
-import { authenticatePlayer } from "../../../../_lib/auth";
-import { captureApiError } from "../../../../_lib/capture-error";
-import { findGame, findTokenByPlayer } from "../../../../_lib/game.repository";
-import { sendToPlayer } from "../../../../_lib/sse-connections";
+import { getGameById } from "@/lib/services/game.service";
+import {
+  authenticatePlayer,
+  findTokenByGameAndPlayer,
+} from "@/lib/services/playerToken.service";
+import { sendToPlayer } from "@/lib/services/sse-connections.service";
+import { captureApiError } from "@/lib/utils/capture-error";
 
 type RouteContext = { params: Promise<{ gameId: string }> };
 
@@ -15,7 +18,7 @@ export const POST = async (request: Request, context: RouteContext) => {
   const { meta } = auth;
 
   try {
-    const game = findGame(gameId);
+    const game = getGameById({ id: gameId });
     if (!game || game.rematchRequestedBy === undefined) {
       return NextResponse.json(
         { error: "No rematch request pending" },
@@ -23,7 +26,10 @@ export const POST = async (request: Request, context: RouteContext) => {
       );
     }
 
-    const requesterToken = findTokenByPlayer(gameId, game.rematchRequestedBy);
+    const requesterToken = findTokenByGameAndPlayer(
+      gameId,
+      game.rematchRequestedBy,
+    );
 
     if (requesterToken) {
       sendToPlayer(gameId, requesterToken, "rematch-denied", {

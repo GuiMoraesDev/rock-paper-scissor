@@ -1,15 +1,15 @@
 import { NextResponse } from "next/server";
 import type { Game } from "@/@types/game.types";
-import { authenticatePlayer } from "../../../_lib/auth";
-import { captureApiError } from "../../../_lib/capture-error";
+import { getGameById } from "@/lib/services/game.service";
+import { authenticatePlayer } from "@/lib/services/playerToken.service";
+import { broadcastToGame } from "@/lib/services/sse-connections.service";
+import { captureApiError } from "@/lib/utils/capture-error";
 import {
   resolveRound,
   sanitizeGame,
   sanitizeGameFull,
   VALID_MOVES,
 } from "../../../_lib/game.logic";
-import { findGame } from "../../../_lib/game.repository";
-import { broadcastToGame } from "../../../_lib/sse-connections";
 
 type RouteContext = { params: Promise<{ gameId: string }> };
 
@@ -28,7 +28,7 @@ export const POST = async (request: Request, context: RouteContext) => {
       return NextResponse.json({ error: "Invalid move" }, { status: 400 });
     }
 
-    const game = findGame(gameId);
+    const game = getGameById({ id: gameId });
     if (!game || game.status !== "playing") {
       return NextResponse.json(
         { error: "Game is not in playing state" },

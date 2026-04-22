@@ -1,15 +1,20 @@
 import type { Game } from "@/@types/game.types";
-import { generateGameId } from "@/lib/services/generateGameId.service";
-import { createPlayerToken } from "./auth";
 import {
   deleteGame,
-  deleteTokensByGame,
-  findTokenByGameAndPlayer,
+  generateGameId,
   hasGame,
   setGame,
+} from "@/lib/services/game.service";
+import {
+  createPlayerToken,
+  deleteTokensByGame,
+  findTokenByGameAndPlayer,
   setPlayerToken,
-} from "./game.store";
-import { moveConnectionsToGame, sendToPlayer } from "./sse-connections";
+} from "@/lib/services/playerToken.service";
+import {
+  moveConnectionsToGame,
+  sendToPlayer,
+} from "@/lib/services/sse-connections.service";
 
 export const VALID_MOVES = ["rock", "paper", "scissors"] as const;
 
@@ -65,9 +70,7 @@ export const sanitizeGameFull = ({ game }: SanitizeGameParams) => ({
 
 type GetAIMoveHistoryParams = { game: Game };
 
-export const getAIMoveHistory = ({
-  game,
-}: GetAIMoveHistoryParams): string[] => {
+export const getAIMoveHistory = ({ game }: GetAIMoveHistoryParams) => {
   const currentGameMoves = game.roundResults.map((r) => r.moves[0]);
   const pastMoves = game.aiMoveHistory ?? [];
 
@@ -118,7 +121,10 @@ export const createRematchGame = ({
     const oldToken = findTokenByGameAndPlayer(oldGameId, i);
     if (!oldToken) continue;
 
-    const newToken = createPlayerToken(newGameId, i);
+    const newToken = createPlayerToken({
+      gameId: newGameId,
+      playerIndex: i,
+    });
     newGame.players[i].id = newToken;
 
     setPlayerToken(newToken, {

@@ -1,18 +1,19 @@
-import { authenticateSSE } from "../../_lib/auth";
-import { sanitizeGame, sanitizeGameFull } from "../../_lib/game.logic";
+import { deleteGame, getGameById } from "@/lib/services/game.service";
 import {
-  cancelDisconnectCleanup,
-  findGame,
-  findPlayerMeta,
-  removeGame,
-  scheduleDisconnectCleanup,
-} from "../../_lib/game.repository";
+  authenticateSSE,
+  getPlayerMeta,
+} from "@/lib/services/playerToken.service";
 import {
   addConnection,
   broadcastToGame,
   getGameConnectionCount,
   removeConnection,
-} from "../../_lib/sse-connections";
+} from "@/lib/services/sse-connections.service";
+import {
+  clearDisconnectTimer,
+  setDisconnectTimer,
+} from "@/lib/services/timers.service";
+import { sanitizeGame, sanitizeGameFull } from "../../_lib/game.logic";
 
 export const dynamic = "force-dynamic";
 
@@ -30,7 +31,7 @@ export const GET = async (request: Request, context: RouteContext) => {
   const { meta, token } = auth;
 
   // Cancel any pending disconnect timer for this player
-  cancelDisconnectCleanup(token);
+  clearDisconnectTimer(token);
 
   const encoder = new TextEncoder();
 
@@ -39,7 +40,7 @@ export const GET = async (request: Request, context: RouteContext) => {
       addConnection(gameId, token, controller);
 
       // Send initial game state
-      const game = findGame(gameId);
+      const game = getGameById({ id: gameId });
       if (game) {
         const sanitized =
           game.status === "round-result" || game.status === "finished"
@@ -50,6 +51,7 @@ export const GET = async (request: Request, context: RouteContext) => {
           game: sanitized,
           playerIndex: meta.playerIndex,
         })}\n\n`;
+
         controller.enqueue(encoder.encode(message));
       }
 
@@ -67,11 +69,11 @@ export const GET = async (request: Request, context: RouteContext) => {
         clearInterval(heartbeat);
         removeConnection(gameId, token);
 
-        const disconnectedGame = findGame(gameId);
+        const disconnectedGame = getGameById({ id: gameId });
         // Only broadcast if the player token still exists — if it was already
         // deleted (intentional leave via the leave API), skip the broadcast to
         // avoid overriding the game-updated event the owner already received.
-        if (disconnectedGame && findPlayerMeta(token)) {
+        if (disconnectedGame && getPlayerMeta(token)) {
           const playerName =
             disconnectedGame.players[meta.playerIndex]?.name ??
             "Unknown player";
@@ -81,12 +83,12 @@ export const GET = async (request: Request, context: RouteContext) => {
           // Schedule cleanup after timeout
           const timer = setTimeout(() => {
             if (getGameConnectionCount(gameId) === 0) {
-              removeGame(gameId);
+              deleteGame(gameId);
               console.log(`Game ${gameId} cleaned up after disconnect timeout`);
             }
           }, DISCONNECT_TIMEOUT_MS);
 
-          scheduleDisconnectCleanup(token, timer);
+          setDisconnectTimer(token, timer);
         }
       });
     },

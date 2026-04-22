@@ -1,18 +1,19 @@
+import type { Move } from "@/@types/game.types";
 import { VALID_MOVES } from "./game.logic";
 
-const COUNTER_MOVE: Record<string, string> = {
+const COUNTER_MOVE: Record<Move, Move> = {
   rock: "paper",
   paper: "scissors",
   scissors: "rock",
 };
 
-type Prediction = { move: string; confidence: number };
+type Prediction = { move: Move; confidence: number };
 
-type RoundResultInput = { moves: [string, string]; winner: string };
+type RoundResultInput = { moves: [Move, Move]; winner: string };
 
 const RECENCY_DECAY = 0.85;
 
-type PredictByHistoryParams = { history: string[] };
+type PredictByHistoryParams = { history: Move[] };
 
 export const predictByRecency = ({
   history,
@@ -28,12 +29,12 @@ export const predictByRecency = ({
     totalWeight += weight;
   }
 
-  let bestMove: string | null = null;
+  let bestMove: Move | null = null;
   let bestWeight = 0;
   for (const [move, weight] of Object.entries(weights)) {
     if (weight > bestWeight) {
       bestWeight = weight;
-      bestMove = move;
+      bestMove = move as Move;
     }
   }
 
@@ -59,13 +60,13 @@ export const predictByTransition = ({
   if (!nextMoves) return null;
 
   let totalFromLast = 0;
-  let bestMove: string | null = null;
+  let bestMove: Move | null = null;
   let bestCount = 0;
   for (const [move, count] of Object.entries(nextMoves)) {
     totalFromLast += count;
     if (count > bestCount) {
       bestCount = count;
-      bestMove = move;
+      bestMove = move as Move;
     }
   }
 
@@ -144,12 +145,12 @@ const pickBestPrediction = ({
   return best;
 };
 
-const randomMove = (): string =>
+const randomMove = (): Move =>
   VALID_MOVES[Math.floor(Math.random() * VALID_MOVES.length)];
 
 type GenerateAIMoveParams = {
   difficulty: "easy" | "normal" | "hard";
-  moveHistory: string[];
+  moveHistory: Move[];
   roundResults?: RoundResultInput[];
 };
 
@@ -157,7 +158,7 @@ export const generateAIMove = ({
   difficulty,
   moveHistory,
   roundResults,
-}: GenerateAIMoveParams): string => {
+}: GenerateAIMoveParams): Move => {
   if (difficulty === "easy") {
     return randomMove();
   }
