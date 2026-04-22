@@ -72,12 +72,42 @@ Players are identified by **HMAC-signed tokens** that bind `gameId + playerIndex
 
 `src/providers/QueryProvider.tsx` — Wraps the app with `QueryClientProvider` from TanStack React Query (mutations retry disabled by default).
 
-## API Routes
+## Server-side Architecture
 
-Game logic lives in `src/app/api/`:
+The server layer follows an MVC pattern organized under `src/lib/` (models, services, repositories) with thin route handlers in `src/app/api/`.
 
-- `api/_lib/` — Server-side infrastructure: game store, game logic, AI strategy, SSE connection management, HMAC auth
-- `api/create/` and `api/join/` — Public routes (no token needed)
+### Layer responsibilities
+
+| Layer | Location | Role |
+|---|---|---|
+| Models | `src/lib/models/` | In-memory `Map` singletons — raw data stores |
+| Services | `src/lib/services/` | Named functions over a single model — no HTTP concerns |
+| Repositories | `src/lib/repositories/` | Compose services into one domain action per route |
+| Routes | `src/app/api/` | Parse request, call repository, return response |
+
+**Layer order:** routes → repositories → services → models. Never skip a layer (routes must not import models directly).
+
+### `src/lib/` modules
+
+- `models/games.model.ts` — `Map<gameId, Game>`
+- `models/connections.model.ts` — `Map<gameId, Map<token, SSEController>>`
+- `models/playerTokens.model.ts` — `Map<token, PlayerMeta>`
+- `models/disconnectTimers.model.ts` — `Map<token, NodeJS.Timeout>`
+- `services/game.service.ts` — game CRUD + ID generation
+- `services/playerToken.service.ts` — HMAC token lifecycle, `authenticatePlayer`, `authenticateSSE`
+- `services/sse-connections.service.ts` — connection management, `broadcastToGame`, `sendToPlayer`
+- `services/timers.service.ts` — disconnect grace-period timers
+- `repositories/create.repository.ts` — `createGame` (create + join flows)
+- `repositories/join.repository.ts` — `joinGame`
+- `utils/errors.ts` — `ApiError` (extends `Error` with `.status`)
+- `utils/capture-error.ts` — `handleApiError`, `captureApiError` (Sentry)
+
+> **In progress:** `[gameId]/lobby/*`, `[gameId]/game/*`, and `[gameId]/results/rematch/*` routes still call `api/_lib/` directly and will be migrated to repositories in `src/lib/repositories/`.
+
+### API Routes
+
+- `api/_lib/` — Legacy server-side infrastructure being migrated to `src/lib/`. Contains game logic (`game.logic.ts`) still used by in-game routes.
+- `api/create/` and `api/join/` — Public routes (no token needed); delegate to `src/lib/repositories/`
 - `api/[gameId]/events/` — SSE stream (GET, requires token as query param)
 - `api/[gameId]/check/` — Game existence check (GET, no token)
 - `api/[gameId]/lobby/{action}/` — Lobby actions: `ready`, `add-ai`, `kick`, `leave` (POST, requires `X-Player-Token`)
