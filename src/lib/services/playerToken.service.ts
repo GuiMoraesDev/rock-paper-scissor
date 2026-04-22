@@ -22,15 +22,12 @@ const sign = (data: string): string => {
     .digest("base64url");
 };
 
-type CreatePlayerTokenProps = {
-  gameId: Game["id"];
-  playerIndex: number;
-};
+type PlayerSlotParams = { gameId: Game["id"]; playerIndex: number };
 
 export const createPlayerToken = ({
   gameId,
   playerIndex,
-}: CreatePlayerTokenProps): string => {
+}: PlayerSlotParams): string => {
   const payload: TokenPayload = {
     gameId,
     playerIndex,
@@ -227,15 +224,10 @@ export const deletePlayerToken = (token: Token): void => {
   playerTokens.delete(token);
 };
 
-type FindTokenByGameAndPlayerParams = {
-  gameId: Game["id"];
-  playerIndex: number;
-};
-
 export const findTokenByGameAndPlayer = ({
   gameId,
   playerIndex,
-}: FindTokenByGameAndPlayerParams): Token | undefined => {
+}: PlayerSlotParams): Token | undefined => {
   let found: string | undefined;
 
   playerTokens.forEach((meta, token) => {

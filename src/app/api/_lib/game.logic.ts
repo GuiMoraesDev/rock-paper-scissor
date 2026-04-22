@@ -113,7 +113,7 @@ export const createRematchGame = ({
     }),
   };
 
-  setGame({ gameId: newGameId, game: newGame });
+  setGame({ game: newGame });
 
   for (let i = 0; i < oldGame.players.length; i++) {
     if (oldGame.players[i].id === "ai-bot") continue;

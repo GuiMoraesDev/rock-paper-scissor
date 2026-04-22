@@ -4,11 +4,9 @@ const formatSSEMessage = (event: string, data: unknown) => {
   return `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
 };
 
-type AddConnectionParams = {
-  gameId: string;
-  token: string;
-  controller: SSEController;
-};
+type GameConnectionParams = { gameId: string; token: string };
+
+type AddConnectionParams = GameConnectionParams & { controller: SSEController };
 
 export const addConnection = ({
   gameId,
@@ -23,9 +21,7 @@ export const addConnection = ({
   gameConns.set(token, controller);
 };
 
-type RemoveConnectionParams = { gameId: string; token: string };
-
-export const removeConnection = ({ gameId, token }: RemoveConnectionParams) => {
+export const removeConnection = ({ gameId, token }: GameConnectionParams) => {
   const gameConns = connections.get(gameId);
   if (!gameConns) return;
   gameConns.delete(token);
@@ -34,9 +30,7 @@ export const removeConnection = ({ gameId, token }: RemoveConnectionParams) => {
   }
 };
 
-type HasConnectionParams = { gameId: string; token: string };
-
-export const hasConnection = ({ gameId, token }: HasConnectionParams) => {
+export const hasConnection = ({ gameId, token }: GameConnectionParams) => {
   return connections.get(gameId)?.has(token) ?? false;
 };
 
@@ -71,9 +65,7 @@ export const broadcastToGame = ({
   });
 };
 
-type SendToPlayerParams = {
-  gameId: string;
-  token: string;
+type SendToPlayerParams = GameConnectionParams & {
   event: string;
   data: unknown;
 };
