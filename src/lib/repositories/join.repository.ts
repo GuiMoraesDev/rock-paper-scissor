@@ -1,5 +1,5 @@
-import { sanitizeGame } from "@/app/api/_lib/game.logic";
 import { ApiError } from "@/lib/utils/errors";
+import { sanitizeGame } from "@/lib/utils/sanitize-game";
 import type { JoinGameSchemaProps } from "@/schemas/joinGame/schema";
 import { getGameById } from "../services/game.service";
 import {

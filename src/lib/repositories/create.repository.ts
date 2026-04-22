@@ -1,5 +1,5 @@
-import type { Game } from "@/@types/game.types";
-import { sanitizeGame } from "@/app/api/_lib/game.logic";
+import type { Game, GameState } from "@/@types/game.types";
+import { sanitizeGame } from "@/lib/utils/sanitize-game";
 import type { CreateGameSchemaProps } from "@/schemas/createGame/schema";
 import { generateGameId, hasGame, setGame } from "../services/game.service";
 import {
@@ -10,7 +10,7 @@ import {
 type CreateGameResult = {
   gameId: string;
   playerToken: string;
-  game: ReturnType<typeof sanitizeGame>;
+  game: GameState;
 };
 
 export const createGame = ({

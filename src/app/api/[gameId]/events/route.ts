@@ -13,7 +13,7 @@ import {
   clearDisconnectTimer,
   setDisconnectTimer,
 } from "@/lib/services/timers.service";
-import { sanitizeGame, sanitizeGameFull } from "../../_lib/game.logic";
+import { sanitizeGame } from "@/lib/utils/sanitize-game";
 
 export const dynamic = "force-dynamic";
 
@@ -42,10 +42,11 @@ export const GET = async (request: Request, context: RouteContext) => {
       // Send initial game state
       const game = getGameById({ id: gameId });
       if (game) {
-        const sanitized =
-          game.status === "round-result" || game.status === "finished"
-            ? sanitizeGameFull({ game })
-            : sanitizeGame({ game });
+        const sanitized = sanitizeGame({
+          game,
+          revealMoves:
+            game.status === "round-result" || game.status === "finished",
+        });
 
         const message = `event: game-state\ndata: ${JSON.stringify({
           game: sanitized,
