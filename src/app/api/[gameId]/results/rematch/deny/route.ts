@@ -1,11 +1,8 @@
 import { NextResponse } from "next/server";
-import { getGameById } from "@/lib/services/game.service";
-import {
-  authenticatePlayer,
-  findTokenByGameAndPlayer,
-} from "@/lib/services/playerToken.service";
+import { denyRematch } from "@/lib/repositories/rematch.repository";
+import { authenticatePlayer } from "@/lib/services/playerToken.service";
 import { sendToPlayer } from "@/lib/services/sse-connections.service";
-import { captureApiError } from "@/lib/utils/capture-error";
+import { handleApiError } from "@/lib/utils/capture-error";
 
 type RouteContext = { params: Promise<{ gameId: string }> };
 
@@ -22,40 +19,19 @@ export const POST = async (request: Request, context: RouteContext) => {
   const { meta } = auth;
 
   try {
-    const game = getGameById({ id: gameId });
-    if (!game || game.rematchRequestedBy === undefined) {
-      return NextResponse.json(
-        { error: "No rematch request pending" },
-        { status: 409 },
-      );
-    }
+    const result = denyRematch({ gameId, playerIndex: meta.playerIndex });
 
-    const requesterToken = findTokenByGameAndPlayer({
-      gameId,
-      playerIndex: game.rematchRequestedBy,
-    });
-
-    if (requesterToken) {
+    if (result.requesterToken) {
       sendToPlayer({
         gameId,
-        token: requesterToken,
+        token: result.requesterToken,
         event: "rematch-denied",
-        data: {
-          playerName: game.players[meta.playerIndex]?.name ?? "Opponent",
-        },
+        data: { playerName: result.denyingPlayerName },
       });
     }
 
-    game.rematchRequestedBy = undefined;
-    console.log(`Rematch denied in game ${gameId}`);
-
     return NextResponse.json({ success: true });
   } catch (error) {
-    captureApiError({ error, context: { gameId } });
-    console.error("Error on rematch-denied:", error);
-    return NextResponse.json(
-      { error: "Failed to deny rematch" },
-      { status: 500 },
-    );
+    return handleApiError({ error, fallback: "Failed to deny rematch" });
   }
 };
