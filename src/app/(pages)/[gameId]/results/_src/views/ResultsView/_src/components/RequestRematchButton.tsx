@@ -1,4 +1,4 @@
-import { useGameSSE } from "@/app/[gameId]/_src/providers/GameSSEProvider";
+import { useGameSSE } from "@/app/(pages)/[gameId]/_src/providers/GameSSEProvider";
 import { Button } from "@/components/atoms/Button";
 import { useRequestRematchMutation } from "../../../../hooks/useRequestRematchMutation";
 
