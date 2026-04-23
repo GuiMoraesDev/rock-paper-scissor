@@ -1,5 +1,6 @@
 import type { Game, GameState, Move, RoundResult } from "@/@types/game.types";
 import { MOVES_OPTIONS } from "@/constants/moves.constants";
+import { trackAction } from "@/lib/monitoring";
 import { getGameById } from "@/lib/services/game.service";
 import { ApiError } from "@/lib/utils/errors";
 import { generateAIMove } from "@/lib/utils/generate-ai-move";
@@ -37,6 +38,10 @@ export const submitMove = ({
     throw new ApiError("Game is not in playing state", 409);
 
   game.players[playerIndex].move = move;
+  trackAction({
+    action: "move_submitted",
+    attributes: { gameId, move, playerIndex },
+  });
 
   const player1Move = game.players[0].move;
   const player2Move = game.players[1].move;
@@ -71,6 +76,10 @@ export const submitMove = ({
     game.winner =
       p1Score > p2Score ? "player1" : p2Score > p1Score ? "player2" : "draw";
     game.status = "finished";
+    trackAction({
+      action: "game_finished",
+      attributes: { gameId, winner: game.winner },
+    });
   }
 
   return {
@@ -99,6 +108,7 @@ export const advanceToNextRound = ({
   for (const player of game.players) {
     player.move = null;
   }
+  trackAction({ action: "round_advanced", attributes: { gameId } });
 
   if (game.aiDifficulty) {
     const history = buildAIMoveHistory({ game });

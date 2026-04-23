@@ -1,3 +1,4 @@
+import { log, trackAction } from "@/lib/monitoring";
 import { ApiError } from "@/lib/utils/errors";
 import { sanitizeGame } from "@/lib/utils/sanitize-game";
 import type { JoinGameSchemaProps } from "@/schemas/joinGame/schema";
@@ -40,7 +41,11 @@ export const joinGame = ({ gameId, playerName }: JoinGameSchemaProps) => {
     meta: { gameId: game.id, playerIndex: 1, role: "GUEST" },
   });
 
-  console.log(`${playerName} joined game ${game.id}`);
+  log.info({
+    message: "Player joined game",
+    context: { gameId: game.id, playerName },
+  });
+  trackAction({ action: "game_joined", attributes: { gameId: game.id } });
 
   return {
     gameId: game.id,

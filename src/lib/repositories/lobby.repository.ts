@@ -1,4 +1,5 @@
 import type { AIDifficulty, Game, GameState, Move } from "@/@types/game.types";
+import { log, trackAction } from "@/lib/monitoring";
 import { deleteGame, getGameById } from "@/lib/services/game.service";
 import {
   deletePlayerToken,
@@ -37,6 +38,7 @@ export const markPlayerReady = ({
   if (!game) throw new ApiError("Game not found", 404);
 
   game.players[playerIndex].ready = true;
+  trackAction({ action: "player_ready", attributes: { gameId, playerIndex } });
 
   const allReady =
     game.players.length === 2 && game.players.every((p) => p.ready);
@@ -47,6 +49,10 @@ export const markPlayerReady = ({
     for (const player of game.players) {
       player.move = null;
     }
+    trackAction({
+      action: "game_started",
+      attributes: { gameId, gameType: game.aiDifficulty ? "ai" : "human" },
+    });
 
     if (game.aiDifficulty) {
       const history = buildAIMoveHistory({ game });
@@ -88,6 +94,12 @@ export const addAIPlayer = ({
   game.aiDifficulty = difficulty;
   game.aiMoveHistory = [];
 
+  log.info({ message: "AI player added", context: { gameId, difficulty } });
+  trackAction({
+    action: "ai_player_added",
+    attributes: { gameId, difficulty },
+  });
+
   return { game: sanitizeGame({ game }) };
 };
 
@@ -105,6 +117,7 @@ export const kickPlayer = ({ gameId }: KickPlayerParams): KickPlayerResult => {
   const kickedToken = findTokenByGameAndPlayer({ gameId, playerIndex: 1 });
 
   game.players.splice(1, 1);
+  trackAction({ action: "player_kicked", attributes: { gameId } });
 
   if (kickedToken) {
     sendToPlayer({
@@ -150,6 +163,7 @@ export const leaveGame = ({
     deleteTokensByGame(gameId);
     deleteGame(gameId);
     removeGameConnections(gameId);
+    trackAction({ action: "player_left", attributes: { gameId, role } });
     return { destroyed: true };
   }
 
@@ -157,6 +171,7 @@ export const leaveGame = ({
   game.status = "waiting";
   deletePlayerToken(token);
   removeConnection({ gameId, token });
+  trackAction({ action: "player_left", attributes: { gameId, role } });
 
   return { destroyed: false, game: sanitizeGame({ game }) };
 };

@@ -1,4 +1,5 @@
 import type { Game, GameState } from "@/@types/game.types";
+import { log, trackAction } from "@/lib/monitoring";
 import { sanitizeGame } from "@/lib/utils/sanitize-game";
 import type { CreateGameSchemaProps } from "@/schemas/createGame/schema";
 import { generateGameId, hasGame, setGame } from "../services/game.service";
@@ -45,6 +46,12 @@ export const createGame = ({
     token: playerToken,
     meta: { gameId, playerIndex: 0, role: "OWNER" },
   });
+
+  log.info({
+    message: "Game created",
+    context: { gameId, playerName, rounds },
+  });
+  trackAction({ action: "game_created", attributes: { gameId, rounds } });
 
   return { gameId, playerToken, game: sanitizeGame({ game }) };
 };

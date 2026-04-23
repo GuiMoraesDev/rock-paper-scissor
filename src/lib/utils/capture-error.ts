@@ -1,19 +1,7 @@
-import * as Sentry from "@sentry/nextjs";
 import { NextResponse } from "next/server";
 import { ZodError } from "zod";
+import { captureError, log } from "@/lib/monitoring";
 import { ApiError } from "@/lib/utils/errors";
-
-type CaptureApiErrorParams = {
-  error: unknown;
-  context?: Record<string, unknown>;
-};
-
-export const captureApiError = ({
-  error,
-  context,
-}: CaptureApiErrorParams): void => {
-  Sentry.captureException(error, context ? { extra: context } : undefined);
-};
 
 type HandleApiErrorParams = {
   error: unknown;
@@ -40,7 +28,7 @@ export const handleApiError = ({
     );
   }
 
-  console.error(fallback, error);
-  captureApiError({ error, context });
+  log.error({ message: fallback });
+  captureError({ error, context });
   return NextResponse.json({ error: fallback }, { status: 500 });
 };

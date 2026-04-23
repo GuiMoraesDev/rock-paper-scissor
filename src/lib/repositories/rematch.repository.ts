@@ -1,4 +1,5 @@
 import type { Game } from "@/@types/game.types";
+import { trackAction } from "@/lib/monitoring";
 import {
   deleteGame,
   generateGameId,
@@ -107,10 +108,12 @@ export const requestRematch = ({
 
   if (game.aiDifficulty !== undefined) {
     executeRematch({ oldGame: game, oldGameId: gameId });
+    trackAction({ action: "rematch_requested", attributes: { gameId } });
     return { isAI: true };
   }
 
   game.rematchRequestedBy = playerIndex;
+  trackAction({ action: "rematch_requested", attributes: { gameId } });
 
   const opponentToken = findTokenByGameAndPlayer({
     gameId,
@@ -133,6 +136,7 @@ export const acceptRematch = ({ gameId }: AcceptRematchParams): void => {
     throw new ApiError("No rematch request pending", 409);
 
   executeRematch({ oldGame: game, oldGameId: gameId });
+  trackAction({ action: "rematch_accepted", attributes: { gameId } });
 };
 
 type DenyRematchParams = { gameId: string; playerIndex: number };
@@ -157,6 +161,7 @@ export const denyRematch = ({
   });
 
   game.rematchRequestedBy = undefined;
+  trackAction({ action: "rematch_denied", attributes: { gameId } });
 
   return {
     requesterToken,
