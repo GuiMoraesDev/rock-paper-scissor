@@ -1,20 +1,20 @@
 import type { AIDifficulty, Game, GameState, Move } from "@/@types/game.types";
 import { log, trackAction } from "@/lib/monitoring";
-import { deleteGame, getGameById } from "@/lib/services/game.service";
+import { deleteGame, getGameById } from "@/server/services/game.service";
 import {
   deletePlayerToken,
   deleteTokensByGame,
   findTokenByGameAndPlayer,
-} from "@/lib/services/playerToken.service";
+} from "@/server/services/playerToken.service";
 import {
   broadcastToGame,
   removeConnection,
   removeGameConnections,
   sendToPlayer,
-} from "@/lib/services/sse-connections.service";
-import { ApiError } from "@/lib/utils/errors";
-import { generateAIMove } from "@/lib/utils/generate-ai-move";
-import { sanitizeGame } from "@/lib/utils/sanitize-game";
+} from "@/server/services/sse-connections.service";
+import { ApiError } from "@/server/utils/errors";
+import { generateAIMove } from "@/server/utils/generate-ai-move";
+import { sanitizeGame } from "@/server/utils/sanitize-game";
 
 const AI_DIFFICULTIES: AIDifficulty[] = ["easy", "normal", "hard"];
 

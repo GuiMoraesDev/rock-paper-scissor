@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { ZodError } from "zod";
 import { captureError, log } from "@/lib/monitoring";
-import { ApiError } from "@/lib/utils/errors";
+import { ApiError } from "@/server/utils/errors";
 
 type HandleApiErrorParams = {
   error: unknown;

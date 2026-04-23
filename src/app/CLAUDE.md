@@ -11,7 +11,6 @@ Next.js 15 App Router pages. Pages are **server components by default** — only
 - `/[gameId]/lobby` (`[gameId]/lobby/page.tsx`) — Waiting room. Players ready up; owner can add AI or kick.
 - `/[gameId]/game` (`[gameId]/game/page.tsx`) — Active gameplay: move selection and round result screen.
 - `/[gameId]/results` (`[gameId]/results/page.tsx`) — Final scoreboard with rematch options.
-- `/status` (`(status)/status/page.tsx`) — Internal status dashboard (`StatusDashboard` component), grouped under the `(status)` route group (no layout impact).
 
 ## Server-first principle
 

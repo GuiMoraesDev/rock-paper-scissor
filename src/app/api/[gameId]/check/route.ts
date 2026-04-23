@@ -1,4 +1,4 @@
-import { hasGame } from "@/lib/services/game.service";
+import { hasGame } from "@/server/services/game.service";
 
 type RouteContext = { params: Promise<{ gameId: string }> };
 

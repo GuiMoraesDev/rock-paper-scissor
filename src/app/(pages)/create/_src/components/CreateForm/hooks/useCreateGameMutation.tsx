@@ -11,8 +11,9 @@ export const useCreateGameMutation = () => {
 
   return useMutation({
     mutationFn: createGame,
-    onSuccess: ({ gameId, playerToken }) => {
+    onSuccess: async ({ gameId, playerToken }) => {
       setPlayerToken(playerToken, gameId);
+
       router.push(`/${gameId}/lobby`);
     },
     onError: (err: Error) => toast.error(err.message),

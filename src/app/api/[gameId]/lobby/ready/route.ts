@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import { markPlayerReady } from "@/lib/repositories/lobby.repository";
-import { authenticatePlayer } from "@/lib/services/playerToken.service";
-import { broadcastToGame } from "@/lib/services/sse-connections.service";
-import { handleApiError } from "@/lib/utils/capture-error";
+import { markPlayerReady } from "@/server/repositories/lobby.repository";
+import { authenticatePlayer } from "@/server/services/playerToken.service";
+import { broadcastToGame } from "@/server/services/sse-connections.service";
+import { handleApiError } from "@/server/utils/capture-error";
 
 type RouteContext = { params: Promise<{ gameId: string }> };
 

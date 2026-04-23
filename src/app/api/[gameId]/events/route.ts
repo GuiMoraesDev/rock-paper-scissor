@@ -1,19 +1,19 @@
-import { deleteGame, getGameById } from "@/lib/services/game.service";
+import { deleteGame, getGameById } from "@/server/services/game.service";
 import {
   authenticateSSE,
   getPlayerMeta,
-} from "@/lib/services/playerToken.service";
+} from "@/server/services/playerToken.service";
 import {
   addConnection,
   broadcastToGame,
   getGameConnectionCount,
   removeConnection,
-} from "@/lib/services/sse-connections.service";
+} from "@/server/services/sse-connections.service";
 import {
   clearDisconnectTimer,
   setDisconnectTimer,
-} from "@/lib/services/timers.service";
-import { sanitizeGame } from "@/lib/utils/sanitize-game";
+} from "@/server/services/timers.service";
+import { sanitizeGame } from "@/server/utils/sanitize-game";
 
 export const dynamic = "force-dynamic";
 

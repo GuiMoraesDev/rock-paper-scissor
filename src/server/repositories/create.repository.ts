@@ -1,7 +1,7 @@
 import type { Game, GameState } from "@/@types/game.types";
 import { log, trackAction } from "@/lib/monitoring";
-import { sanitizeGame } from "@/lib/utils/sanitize-game";
 import type { CreateGameSchemaProps } from "@/schemas/createGame/schema";
+import { sanitizeGame } from "@/server/utils/sanitize-game";
 import { generateGameId, hasGame, setGame } from "../services/game.service";
 import {
   createPlayerToken,

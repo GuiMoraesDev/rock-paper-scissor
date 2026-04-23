@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
-import { submitMove } from "@/lib/repositories/game.repository";
-import { authenticatePlayer } from "@/lib/services/playerToken.service";
-import { broadcastToGame } from "@/lib/services/sse-connections.service";
-import { handleApiError } from "@/lib/utils/capture-error";
 import { makeMoveSchema } from "@/schemas/makeMove/schema";
+import { submitMove } from "@/server/repositories/game.repository";
+import { authenticatePlayer } from "@/server/services/playerToken.service";
+import { broadcastToGame } from "@/server/services/sse-connections.service";
+import { handleApiError } from "@/server/utils/capture-error";
 
 type RouteContext = { params: Promise<{ gameId: string }> };
 

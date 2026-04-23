@@ -1,11 +1,11 @@
 import type { Game, GameState, Move, RoundResult } from "@/@types/game.types";
 import { MOVES_OPTIONS } from "@/constants/moves.constants";
 import { trackAction } from "@/lib/monitoring";
-import { getGameById } from "@/lib/services/game.service";
-import { ApiError } from "@/lib/utils/errors";
-import { generateAIMove } from "@/lib/utils/generate-ai-move";
-import { resolveRound } from "@/lib/utils/resolve-round";
-import { sanitizeGame } from "@/lib/utils/sanitize-game";
+import { getGameById } from "@/server/services/game.service";
+import { ApiError } from "@/server/utils/errors";
+import { generateAIMove } from "@/server/utils/generate-ai-move";
+import { resolveRound } from "@/server/utils/resolve-round";
+import { sanitizeGame } from "@/server/utils/sanitize-game";
 
 type BuildAIMoveHistoryParams = { game: Game };
 

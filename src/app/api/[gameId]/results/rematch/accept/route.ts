@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { acceptRematch } from "@/lib/repositories/rematch.repository";
-import { authenticatePlayer } from "@/lib/services/playerToken.service";
-import { handleApiError } from "@/lib/utils/capture-error";
+import { acceptRematch } from "@/server/repositories/rematch.repository";
+import { authenticatePlayer } from "@/server/services/playerToken.service";
+import { handleApiError } from "@/server/utils/capture-error";
 
 type RouteContext = { params: Promise<{ gameId: string }> };
 

@@ -1,7 +1,7 @@
 import { log, trackAction } from "@/lib/monitoring";
-import { ApiError } from "@/lib/utils/errors";
-import { sanitizeGame } from "@/lib/utils/sanitize-game";
 import type { JoinGameSchemaProps } from "@/schemas/joinGame/schema";
+import { ApiError } from "@/server/utils/errors";
+import { sanitizeGame } from "@/server/utils/sanitize-game";
 import { getGameById } from "../services/game.service";
 import {
   createPlayerToken,

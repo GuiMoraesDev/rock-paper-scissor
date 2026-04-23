@@ -6,19 +6,19 @@ import {
   getGameById,
   hasGame,
   setGame,
-} from "@/lib/services/game.service";
+} from "@/server/services/game.service";
 import {
   createPlayerToken,
   deleteTokensByGame,
   findTokenByGameAndPlayer,
   setPlayerToken,
-} from "@/lib/services/playerToken.service";
+} from "@/server/services/playerToken.service";
 import {
   moveConnectionsToGame,
   sendToPlayer,
-} from "@/lib/services/sse-connections.service";
-import { ApiError } from "@/lib/utils/errors";
-import { sanitizeGame } from "@/lib/utils/sanitize-game";
+} from "@/server/services/sse-connections.service";
+import { ApiError } from "@/server/utils/errors";
+import { sanitizeGame } from "@/server/utils/sanitize-game";
 
 type ExecuteRematchParams = { oldGame: Game; oldGameId: string };
 

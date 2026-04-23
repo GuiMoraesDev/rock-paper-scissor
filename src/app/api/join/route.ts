@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import { joinGame } from "@/lib/repositories/join.repository";
-import { broadcastToGame } from "@/lib/services/sse-connections.service";
-import { handleApiError } from "@/lib/utils/capture-error";
 import { joinGameSchema } from "@/schemas/joinGame/schema";
+import { joinGame } from "@/server/repositories/join.repository";
+import { broadcastToGame } from "@/server/services/sse-connections.service";
+import { handleApiError } from "@/server/utils/capture-error";
 
 export const POST = async (request: Request) => {
   try {

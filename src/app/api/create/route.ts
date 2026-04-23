@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { createGame } from "@/lib/repositories/create.repository";
-import { handleApiError } from "@/lib/utils/capture-error";
 import { createGameSchema } from "@/schemas/createGame/schema";
+import { createGame } from "@/server/repositories/create.repository";
+import { handleApiError } from "@/server/utils/capture-error";
 
 export const POST = async (request: Request) => {
   try {
