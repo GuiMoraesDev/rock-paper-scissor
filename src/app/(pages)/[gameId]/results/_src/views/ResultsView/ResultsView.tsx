@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useCallback } from "react";
 import { Button } from "@/components/atoms/Button";
 import { moveEmojiMap } from "@/constants/moves.constants";
-import { clearPlayerToken } from "@/lib/game-api";
+import { clearPlayerToken } from "@/lib/player-session";
 import { useGameSSE } from "../../../../_src/providers/GameSSEProvider";
 import { AnswerRematchButton } from "./_src/components/AnswerRematchButton";
 import { RequestRematchButton } from "./_src/components/RequestRematchButton";

@@ -17,7 +17,7 @@ import {
   getAIMoveHistory,
   getPlayerToken,
   setPlayerToken,
-} from "@/lib/game-api";
+} from "@/lib/player-session";
 import { useGameNotFound } from "./GameNotFoundProvider";
 
 const STORAGE_KEY = "rps-ai-move-history";

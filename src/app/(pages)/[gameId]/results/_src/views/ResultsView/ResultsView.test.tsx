@@ -13,7 +13,7 @@ vi.mock("../../hooks/useRequestRematchMutation");
 vi.mock("../../hooks/useAcceptRematchMutation");
 vi.mock("../../hooks/useDenyRematchMutation");
 vi.mock("next/navigation", () => ({ useRouter: vi.fn() }));
-vi.mock("@/lib/game-api");
+vi.mock("@/lib/player-session");
 
 const createGameState = (overrides: Partial<GameState> = {}): GameState => ({
   id: "ABC123",

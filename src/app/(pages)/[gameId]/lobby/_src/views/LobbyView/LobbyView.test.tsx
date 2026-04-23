@@ -16,7 +16,7 @@ vi.mock("./_src/components/AddAIButton", () => ({
   AddAIButton: () => <button type="button">Add AI</button>,
 }));
 vi.mock("next/navigation", () => ({ useRouter: vi.fn() }));
-vi.mock("@/lib/game-api");
+vi.mock("@/lib/player-session");
 vi.mock("@/services/game.api");
 vi.mock("../../hooks/useLeaveGameMutation", () => ({
   useLeaveGameMutation: () => ({ mutate: vi.fn(), isPending: false }),

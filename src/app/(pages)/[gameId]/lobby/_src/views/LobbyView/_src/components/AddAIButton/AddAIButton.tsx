@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { AIDifficulty } from "@/@types/game.types";
 import { Button } from "@/components/atoms/Button";
-import { getAIMoveHistory } from "@/lib/game-api";
+import { getAIMoveHistory } from "@/lib/player-session";
 import { useAddAIPlayerMutation } from "../../../../../hooks/useAddAIPlayerMutation";
 import { AIDifficultyModal } from "./_src/components/AIDifficultyModal";
 

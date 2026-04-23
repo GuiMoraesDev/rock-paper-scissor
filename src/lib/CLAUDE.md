@@ -1,6 +1,6 @@
 # Lib
 
-Shared server-side infrastructure and client utilities for the app. Organized as MVC layers: models → services → repositories.
+Shared infrastructure and utilities for both server and client. Server-side code is organized as MVC layers: models → services → repositories. Client-side utilities live alongside as standalone modules.
 
 ## Structure
 
@@ -10,7 +10,7 @@ src/lib/
 ├── services/         # Business logic and data access operations
 ├── repositories/     # Orchestration layer — compose services into domain actions
 ├── utils/            # Shared utilities (error types, error handling)
-├── game-api.ts       # Client-side token and AI move history helpers
+├── player-session.ts # Client-side player session state (token, game ID, AI move history)
 ├── gameplay.ts       # Server-side game logic (AI strategy, move resolution)
 └── types.ts          # Shared game types
 ```
@@ -53,11 +53,11 @@ Orchestrate services into single domain operations for a route. Each repository 
 
 ## Client-side module
 
-- **`game-api.ts`** — Browser-only. Token management (`getPlayerToken`, `setPlayerToken`, `clearPlayerToken`, `getStoredGameId`) and AI move history (`getAIMoveHistory`). Reads/writes `sessionStorage`. Does **not** make HTTP calls — those live in `src/services/`.
+- **`player-session.ts`** — Browser-only. Manages the current player's session state in `sessionStorage`: token management (`getPlayerToken`, `setPlayerToken`, `clearPlayerToken`, `getStoredGameId`) and AI move history (`getAIMoveHistory`). Does **not** make HTTP calls — those live in `src/services/`.
 
 ## Conventions
 
 - **Layer order:** routes → repositories → services → models. Never skip a layer downward (routes must not import models directly).
 - **Single responsibility:** each service file owns one model; each repository file owns one domain action.
-- **No UI code here.** Everything in `src/lib/` is server-side infrastructure or browser-only utilities — no React imports.
+- **No UI code here.** `src/lib/` contains server-side infrastructure and browser-only utilities — no React imports in either case.
 - Game communication uses SSE (server→client) and HTTP POST (client→server) via Next.js API routes — no external server.

@@ -1,5 +1,5 @@
 import axios from "axios";
-import { getPlayerToken } from "@/lib/game-api";
+import { getPlayerToken } from "@/lib/player-session";
 
 const api = axios.create({
   headers: {

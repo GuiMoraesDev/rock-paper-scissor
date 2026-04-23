@@ -58,10 +58,10 @@ Players are identified by **HMAC-signed tokens** that bind `gameId + playerIndex
 
 ## Client-side API
 
-`src/lib/game-api.ts` — Token management and AI move history:
+`src/lib/player-session.ts` — Player session state (browser-only, reads/writes `sessionStorage`):
 
-- **Token management**: `getPlayerToken()`, `setPlayerToken()`, `clearPlayerToken()`, `getStoredGameId()` — persists HMAC-signed tokens and game ID in `sessionStorage`
-- **AI move history**: `getAIMoveHistory()` — reads the stored AI opponent move list from `sessionStorage`
+- **Token management**: `getPlayerToken()`, `setPlayerToken()`, `clearPlayerToken()`, `getStoredGameId()` — persists HMAC-signed tokens and game ID across page reloads
+- **AI move history**: `getAIMoveHistory()` — reads the stored AI opponent move list
 - SSE connection logic lives in `[gameId]/_src/providers/GameSSEProvider.tsx`
 
 `src/services/` — HTTP action helpers (one file per domain). Components never call `fetch` or axios directly.
@@ -72,9 +72,9 @@ Players are identified by **HMAC-signed tokens** that bind `gameId + playerIndex
 
 `src/providers/QueryProvider.tsx` — Wraps the app with `QueryClientProvider` from TanStack React Query (mutations retry disabled by default).
 
-## Server-side Architecture
+## lib Architecture
 
-The server layer follows an MVC pattern organized under `src/lib/` (models, services, repositories) with thin route handlers in `src/app/api/`.
+`src/lib/` is a shared module — it contains both server-side infrastructure and browser-only utilities. Server-side code follows an MVC pattern (models, services, repositories) with thin route handlers in `src/app/api/`.
 
 ### Layer responsibilities
 
