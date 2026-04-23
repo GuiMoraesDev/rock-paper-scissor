@@ -17,7 +17,10 @@ vi.mock("./_src/components/AddAIButton", () => ({
 }));
 vi.mock("next/navigation", () => ({ useRouter: vi.fn() }));
 vi.mock("@/lib/player-session");
-vi.mock("@/services/game.api");
+vi.mock("@/services/game.api", () => ({
+  makeMove: vi.fn().mockResolvedValue(undefined),
+  startNextRound: vi.fn().mockResolvedValue(undefined),
+}));
 vi.mock("../../hooks/useLeaveGameMutation", () => ({
   useLeaveGameMutation: () => ({ mutate: vi.fn(), isPending: false }),
 }));
