@@ -1,6 +1,6 @@
 # Schemas
 
-Zod validation schemas for form inputs. Used with `react-hook-form` via `zodResolver`.
+Zod validation schemas shared between client forms and API routes. Form schemas are consumed via `zodResolver` with `react-hook-form`; API route schemas are used to parse and validate request bodies server-side.
 
 ## Structure
 
@@ -8,12 +8,10 @@ Each schema lives in its own folder with a co-located unit test:
 
 ```
 schemas/
-├── createGame/
-│   ├── schema.ts
-│   └── schema.test.ts
-└── joinGame/
-    ├── schema.ts
-    └── schema.test.ts
+├── createGame/   — form + API route (/api/create)
+├── joinGame/     — form + API route (/api/join)
+├── addAI/        — API route (/api/[gameId]/lobby/add-ai)
+└── makeMove/     — API route (/api/[gameId]/game/move)
 ```
 
 ## Conventions
