@@ -1,12 +1,12 @@
 # Tech Stack
 
-**Analysis Date:** 2026-04-22
+**Analysis Date:** 2026-04-23
 
 ## Runtime & Language
 
 - **TypeScript** 5.4+ — primary language; strict mode enabled (`"strict": true` in `tsconfig.json`)
-- **JavaScript** — allowed via `allowJs: true` in tsconfig; config files (e.g., `next.config.js`, `tailwind.config.js`, `postcss.config.js`) use CJS
-- **Node.js** — runtime for Next.js API routes and build tooling
+- **JavaScript** — allowed via `allowJs: true` in tsconfig; config files (`next.config.js`, `tailwind.config.js`, `postcss.config.js`) use CJS
+- **Node.js** 24 (`.nvmrc`) — runtime for Next.js API routes and build tooling
 - **Target:** `es5` compile target with `esnext` module resolution strategy (`"moduleResolution": "bundler"`)
 
 ## Package Manager
@@ -26,27 +26,27 @@
 - `tailwind-variants` 3.2+ — component variant system (`tv()`)
 - `tailwind-merge` 3.5+ — merging conflicting Tailwind classes
 - `clsx` 2.1+ — conditional class composition
-- `framer-motion` 12.38+ — animations and transitions (globally mocked in tests)
-- `sonner` 2.0+ — toast notifications
-- `@radix-ui/react-slot` 1.2+ — Radix UI slot primitive
+- `framer-motion` 12.38+ — animations and transitions (globally mocked in tests via `vitest.setup.ts`)
+- `sonner` 2.0+ — toast notifications; wrapped at `src/components/atoms/Toaster/`
+- `@radix-ui/react-slot` 1.2+ — Radix UI slot primitive (used in Button atom)
 
 **Forms & Validation:**
 - `react-hook-form` 7.72+ — form state management
-- `@hookform/resolvers` 5.2+ — schema resolver for react-hook-form
-- `zod` 4.3+ — schema validation for forms and API request bodies
+- `@hookform/resolvers` 5.2+ — Zod resolver for react-hook-form
+- `zod` 4.3+ — schema validation for forms and API request bodies; schemas in `src/schemas/`
 
 **Data Fetching:**
 - `@tanstack/react-query` 5.97+ — server state, mutations; retry disabled by default; configured in `src/providers/QueryProvider.tsx`
-- `axios` 1.15+ — HTTP client; shared instance at `src/services/api.ts` with token injection interceptor
+- `axios` 1.15+ — HTTP client; shared instance at `src/services/api.ts` with `X-Player-Token` injection interceptor
 
 **Real-time:**
 - **SSE (Server-Sent Events)** — native browser `EventSource` / Next.js `ReadableStream`; no external library; connection managed in `src/app/(pages)/[gameId]/_src/providers/GameSSEProvider.tsx`
 
 **Security:**
-- `node:crypto` — HMAC-SHA256 token signing and `timingSafeEqual` verification (`src/lib/services/playerToken.service.ts`)
+- `node:crypto` — HMAC-SHA256 token signing and `timingSafeEqual` verification in `src/server/services/playerToken.service.ts`
 
 **Monitoring:**
-- `@sentry/nextjs` 10.48+ — error tracking, performance tracing, request error capture; configured via `sentry.server.config.ts`, `sentry.edge.config.ts`, `src/instrumentation.ts`
+- `@sentry/nextjs` 10.48+ — error tracking, performance tracing, request error capture; configured via `sentry.server.config.ts`, `sentry.edge.config.ts`
 
 ## Dev Tools
 
@@ -59,7 +59,7 @@
 
 - **Vitest** 4.1+ — unit test runner; config at `vitest.config.ts`
   - Environment: `jsdom` (via `jsdom` 29+)
-  - Setup file: `vitest.setup.ts` (mocks framer-motion, lobby/game API services)
+  - Setup file: `vitest.setup.ts` (globally mocks framer-motion)
   - Excludes `src/tests/e2e/`
 - **@testing-library/react** 16.3+ — React component testing
 - **@testing-library/jest-dom** 6.9+ — custom DOM matchers (Vitest flavor)
@@ -72,7 +72,7 @@
 ## Build & Bundling
 
 - **Next.js Turbopack** — dev mode (`--turbo` flag)
-- **Next.js Webpack** — production builds with Sentry webpack plugin (`withSentryConfig`)
+- **Next.js Webpack** — production builds with Sentry webpack plugin (`withSentryConfig` in `next.config.js`)
   - Source map upload enabled (`widenClientFileUpload: true`)
   - Sentry tunnel route: `/monitoring`
   - Debug logging tree-shaken in production
@@ -85,4 +85,4 @@
 
 ---
 
-*Stack analysis: 2026-04-22*
+*Stack analysis: 2026-04-23*
