@@ -39,4 +39,11 @@
 
 ## Traceability
 
-_Populated by roadmapper._
+| Requirement | Phase | Status |
+|-------------|-------|--------|
+| INFRA-04 | Phase 1 | Pending |
+| INFRA-06 | Phase 1 | Pending |
+| INFRA-01 | Phase 2 | Pending |
+| INFRA-02 | Phase 2 | Pending |
+| INFRA-03 | Phase 2 | Pending |
+| INFRA-05 | Phase 2 | Pending |
