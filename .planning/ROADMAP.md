@@ -25,7 +25,10 @@ Decimal phases appear between their surrounding integers in numeric order.
   1. Running `docker compose up` starts a Redis instance accessible on the expected port — no manual Redis installation required
   2. `PLAYER_TOKEN_SECRET` is defined in `.env.local` (and `.env.example`) and read by the HMAC signing code at startup — not generated at runtime
   3. Restarting the Next.js dev server does not invalidate existing player tokens (verified by creating a token, restarting, and validating the same token)
-**Plans**: TBD
+**Plans:** 1 plan
+
+Plans:
+- [ ] 01-01-PLAN.md — Stable token secret env var, env validation guards with tests, Docker Compose Redis sidecar
 
 ### Phase 2: Redis Infrastructure
 **Goal**: A fully tested, type-safe Redis foundation exists — client, key schema, serializers, and TTL helper — ready for service-layer migration
@@ -45,5 +48,5 @@ Phases execute in numeric order: 1 → 2
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Environment Setup | 0/? | Not started | - |
+| 1. Environment Setup | 0/1 | Not started | - |
 | 2. Redis Infrastructure | 0/? | Not started | - |
