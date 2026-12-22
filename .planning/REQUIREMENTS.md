@@ -11,9 +11,9 @@
 - [ ] **INFRA-01**: Developer can connect to Redis from Next.js API routes without connection leaks on hot-reload (ioredis `globalThis.__redis` singleton)
 - [ ] **INFRA-02**: All Redis key names are defined in a single canonical schema file — no hardcoded key strings scattered across services
 - [ ] **INFRA-03**: Typed serializers/deserializers exist for all Redis-stored domain types, with unit tests covering `null`, `false`, and numeric edge cases
-- [ ] **INFRA-04**: HMAC signing uses a stable `PLAYER_TOKEN_SECRET` env var — tokens survive server restarts
+- [x] **INFRA-04**: HMAC signing uses a stable `PLAYER_TOKEN_SECRET` env var — tokens survive server restarts
 - [ ] **INFRA-05**: A `refreshGameTTL` helper pipelines TTL on all game keys atomically — no partial expiry across split keys
-- [ ] **INFRA-06**: Developer can start a local Redis instance with a single `docker compose up` — no manual Redis installation required (Dockerfile + docker-compose.yml)
+- [x] **INFRA-06**: Developer can start a local Redis instance with a single `docker compose up` — no manual Redis installation required (Dockerfile + docker-compose.yml)
 
 ---
 
@@ -41,8 +41,8 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| INFRA-04 | Phase 1 | Pending |
-| INFRA-06 | Phase 1 | Pending |
+| INFRA-04 | Phase 1 | Complete |
+| INFRA-06 | Phase 1 | Complete |
 | INFRA-01 | Phase 2 | Pending |
 | INFRA-02 | Phase 2 | Pending |
 | INFRA-03 | Phase 2 | Pending |

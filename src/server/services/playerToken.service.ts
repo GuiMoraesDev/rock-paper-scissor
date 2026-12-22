@@ -3,7 +3,23 @@ import type { Game, PlayerMeta, Token } from "@/@types/game.types";
 import { playerTokens } from "../models/playerTokens.model";
 import { getGameById } from "./game.service";
 
-const SERVER_SECRET = crypto.randomBytes(32);
+const readServerSecret = (): Buffer => {
+  const secret = process.env.PLAYER_TOKEN_SECRET;
+
+  if (!secret) {
+    throw new Error("PLAYER_TOKEN_SECRET env var is not set");
+  }
+
+  if (!/^[0-9a-f]{64}$/i.test(secret)) {
+    throw new Error(
+      "PLAYER_TOKEN_SECRET must be a 64-character hex string (run: openssl rand -hex 32)",
+    );
+  }
+
+  return Buffer.from(secret, "hex");
+};
+
+const SERVER_SECRET = readServerSecret();
 
 type TokenPayload = {
   gameId: string;

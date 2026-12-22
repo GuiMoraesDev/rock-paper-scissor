@@ -21,8 +21,13 @@ Real-time multiplayer Rock Paper Scissors game built with Next.js.
 
 ```bash
 npm install
+cp .env.example .env.local
+openssl rand -hex 32   # paste into PLAYER_TOKEN_SECRET in .env.local
+docker compose up -d   # local Redis on port 6379
 npm run dev
 ```
+
+`PLAYER_TOKEN_SECRET` is required: the server refuses to start or build without a 64-character hex value.
 
 Opens at `http://localhost:3000`.
 

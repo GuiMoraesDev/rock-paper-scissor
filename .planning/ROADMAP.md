@@ -12,7 +12,7 @@ This milestone builds the Redis infrastructure layer that all future migration p
 
 Decimal phases appear between their surrounding integers in numeric order.
 
-- [ ] **Phase 1: Environment Setup** - Stable token secret env var and one-command local Redis via Docker
+- [x] **Phase 1: Environment Setup** - Stable token secret env var and one-command local Redis via Docker
 - [ ] **Phase 2: Redis Infrastructure** - HMR-safe Redis client, canonical key schema, typed serializers, and atomic TTL helper
 
 ## Phase Details
@@ -28,7 +28,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 **Plans:** 1 plan
 
 Plans:
-- [ ] 01-01-PLAN.md — Stable token secret env var, env validation guards with tests, Docker Compose Redis sidecar
+- [x] 01-01-PLAN.md — Stable token secret env var, env validation guards with tests, Docker Compose Redis sidecar
 
 ### Phase 2: Redis Infrastructure
 **Goal**: A fully tested, type-safe Redis foundation exists — client, key schema, serializers, and TTL helper — ready for service-layer migration
@@ -48,5 +48,5 @@ Phases execute in numeric order: 1 → 2
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Environment Setup | 0/1 | Not started | - |
+| 1. Environment Setup | 1/1 | Complete | 2026-12-22 |
 | 2. Redis Infrastructure | 0/? | Not started | - |
