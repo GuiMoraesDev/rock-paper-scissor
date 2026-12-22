@@ -2,7 +2,7 @@
 
 **Milestone:** v1.1 Redis Service Migration
 **Scope:** Move game and token state from in-memory Maps to Redis using the v1.0 modules
-**Status:** Complete (pending production REDIS_URL)
+**Status:** Shipped 2026-12-22
 
 ---
 
