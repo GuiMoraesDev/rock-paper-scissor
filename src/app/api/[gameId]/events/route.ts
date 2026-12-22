@@ -25,22 +25,20 @@ type RouteContext = { params: Promise<{ gameId: string }> };
 export const GET = async (request: Request, context: RouteContext) => {
   const { gameId } = await context.params;
 
-  const auth = authenticateSSE({ request, gameId });
+  const auth = await authenticateSSE({ request, gameId });
   if (!auth.success) return auth.response;
 
   const { meta, token } = auth;
 
-  // Cancel any pending disconnect timer for this player
   clearDisconnectTimer(token);
 
   const encoder = new TextEncoder();
 
   const stream = new ReadableStream({
-    start(controller) {
+    async start(controller) {
       addConnection({ gameId, token, controller });
 
-      // Send initial game state
-      const game = getGameById({ id: gameId });
+      const game = await getGameById({ id: gameId });
       if (game) {
         const sanitized = sanitizeGame({
           game,
@@ -56,7 +54,6 @@ export const GET = async (request: Request, context: RouteContext) => {
         controller.enqueue(encoder.encode(message));
       }
 
-      // Heartbeat to keep connection alive
       const heartbeat = setInterval(() => {
         try {
           controller.enqueue(encoder.encode(": heartbeat\n\n"));
@@ -65,15 +62,11 @@ export const GET = async (request: Request, context: RouteContext) => {
         }
       }, HEARTBEAT_INTERVAL_MS);
 
-      // Handle client disconnect via AbortSignal
-      request.signal.addEventListener("abort", () => {
+      request.signal.addEventListener("abort", async () => {
         clearInterval(heartbeat);
         removeConnection({ gameId, token });
 
-        const disconnectedGame = getGameById({ id: gameId });
-        // Only broadcast if the player token still exists — if it was already
-        // deleted (intentional leave via the leave API), skip the broadcast to
-        // avoid overriding the game-updated event the owner already received.
+        const disconnectedGame = await getGameById({ id: gameId });
         if (disconnectedGame && getPlayerMeta(token)) {
           const playerName =
             disconnectedGame.players[meta.playerIndex]?.name ??
@@ -85,10 +78,9 @@ export const GET = async (request: Request, context: RouteContext) => {
             data: { playerName },
           });
 
-          // Schedule cleanup after timeout
           const timer = setTimeout(() => {
             if (getGameConnectionCount(gameId) === 0) {
-              deleteGame(gameId);
+              deleteGame({ gameId });
               console.log(`Game ${gameId} cleaned up after disconnect timeout`);
             }
           }, DISCONNECT_TIMEOUT_MS);

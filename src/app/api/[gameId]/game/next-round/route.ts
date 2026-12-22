@@ -9,7 +9,7 @@ type RouteContext = { params: Promise<{ gameId: string }> };
 export const POST = async (request: Request, context: RouteContext) => {
   const { gameId } = await context.params;
 
-  const auth = authenticatePlayer({
+  const auth = await authenticatePlayer({
     request,
     gameId,
     allowedRoles: ["OWNER", "GUEST"],
@@ -17,7 +17,7 @@ export const POST = async (request: Request, context: RouteContext) => {
   if (!auth.success) return auth.response;
 
   try {
-    const result = advanceToNextRound({ gameId });
+    const result = await advanceToNextRound({ gameId });
 
     broadcastToGame({
       gameId,

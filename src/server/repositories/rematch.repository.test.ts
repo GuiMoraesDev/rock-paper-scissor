@@ -1,0 +1,62 @@
+import { describe, expect, it, vi } from "vitest";
+import { getGameById, hasGame } from "@/server/services/game.service";
+import { findTokenByGameAndPlayer } from "@/server/services/playerToken.service";
+import { submitMove } from "./game.repository";
+import { markPlayerReady } from "./lobby.repository";
+import {
+  acceptRematch,
+  denyRematch,
+  requestRematch,
+} from "./rematch.repository";
+import { startTwoPlayerGame } from "./test-helpers";
+
+vi.mock("@/lib/monitoring", () => ({
+  log: { info: vi.fn(), error: vi.fn() },
+  trackAction: vi.fn(),
+}));
+
+const sendToPlayer = vi.hoisted(() => vi.fn());
+
+vi.mock("@/server/services/sse-connections.service", () => ({
+  moveConnectionsToGame: vi.fn(),
+  sendToPlayer,
+}));
+
+const finishGame = async () => {
+  const gameId = await startTwoPlayerGame({ rounds: 1 });
+  await markPlayerReady({ gameId, playerIndex: 0 });
+  await markPlayerReady({ gameId, playerIndex: 1 });
+  await submitMove({ gameId, playerIndex: 0, move: "rock" });
+  await submitMove({ gameId, playerIndex: 1, move: "paper" });
+  return gameId;
+};
+
+describe("rematch.repository", () => {
+  it("creates the new game with the new token ids and deletes the old one", async () => {
+    const gameId = await finishGame();
+    await requestRematch({ gameId, playerIndex: 0 });
+
+    await acceptRematch({ gameId });
+
+    const newGameId = sendToPlayer.mock.lastCall?.[0].data.gameId;
+    const newGame = await getGameById({ id: newGameId });
+    const ownerToken = await findTokenByGameAndPlayer({
+      gameId: newGameId,
+      playerIndex: 0,
+    });
+    expect(await hasGame({ gameId })).toBe(false);
+    expect(newGame?.players[0].id).toBe(ownerToken);
+    expect(newGame?.players[1].id).not.toBe("");
+  });
+
+  it("clears the pending request on deny", async () => {
+    const gameId = await finishGame();
+    await requestRematch({ gameId, playerIndex: 0 });
+
+    await denyRematch({ gameId, playerIndex: 1 });
+
+    expect(
+      (await getGameById({ id: gameId }))?.rematchRequestedBy,
+    ).toBeUndefined();
+  });
+});

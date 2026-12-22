@@ -1,7 +1,7 @@
 import type { Game, GameState, Move, RoundResult } from "@/@types/game.types";
 import { MOVES_OPTIONS } from "@/constants/moves.constants";
 import { trackAction } from "@/lib/monitoring";
-import { getGameById } from "@/server/services/game.service";
+import { updateGame } from "@/server/services/game.service";
 import { ApiError } from "@/server/utils/errors";
 import { generateAIMove } from "@/server/utils/generate-ai-move";
 import { resolveRound } from "@/server/utils/resolve-round";
@@ -25,23 +25,17 @@ type SubmitMoveResult = {
   fullGame?: GameState;
 };
 
-export const submitMove = ({
-  gameId,
+type ApplyMoveParams = Omit<SubmitMoveParams, "gameId"> & { game: Game };
+
+const applyMove = ({
+  game,
   playerIndex,
   move,
-}: SubmitMoveParams): SubmitMoveResult => {
-  if (!MOVES_OPTIONS.includes(move)) throw new ApiError("Invalid move", 400);
-
-  const game = getGameById({ id: gameId });
-  if (!game) throw new ApiError("Game not found", 404);
+}: ApplyMoveParams): SubmitMoveResult => {
   if (game.status !== "playing")
     throw new ApiError("Game is not in playing state", 409);
 
   game.players[playerIndex].move = move;
-  trackAction({
-    action: "move_submitted",
-    attributes: { gameId, move, playerIndex },
-  });
 
   const player1Move = game.players[0].move;
   const player2Move = game.players[1].move;
@@ -76,10 +70,6 @@ export const submitMove = ({
     game.winner =
       p1Score > p2Score ? "player1" : p2Score > p1Score ? "player2" : "draw";
     game.status = "finished";
-    trackAction({
-      action: "game_finished",
-      attributes: { gameId, winner: game.winner },
-    });
   }
 
   return {
@@ -91,15 +81,40 @@ export const submitMove = ({
   };
 };
 
+export const submitMove = async ({
+  gameId,
+  playerIndex,
+  move,
+}: SubmitMoveParams): Promise<SubmitMoveResult> => {
+  if (!MOVES_OPTIONS.includes(move)) throw new ApiError("Invalid move", 400);
+
+  const result = await updateGame({
+    gameId,
+    mutate: (game) => applyMove({ game, playerIndex, move }),
+  });
+  if (!result) throw new ApiError("Game not found", 404);
+
+  trackAction({
+    action: "move_submitted",
+    attributes: { gameId, move, playerIndex },
+  });
+  if (result.isFinished && result.game.winner) {
+    trackAction({
+      action: "game_finished",
+      attributes: { gameId, winner: result.game.winner },
+    });
+  }
+
+  return result;
+};
+
 type AdvanceToNextRoundParams = { gameId: string };
 
 type AdvanceToNextRoundResult = { game: GameState };
 
-export const advanceToNextRound = ({
-  gameId,
-}: AdvanceToNextRoundParams): AdvanceToNextRoundResult => {
-  const game = getGameById({ id: gameId });
-  if (!game) throw new ApiError("Game not found", 404);
+type ApplyNextRoundParams = { game: Game };
+
+const applyNextRound = ({ game }: ApplyNextRoundParams): Game => {
   if (game.status !== "round-result")
     throw new ApiError("Game is not in round-result state", 409);
 
@@ -108,7 +123,6 @@ export const advanceToNextRound = ({
   for (const player of game.players) {
     player.move = null;
   }
-  trackAction({ action: "round_advanced", attributes: { gameId } });
 
   if (game.aiDifficulty) {
     const history = buildAIMoveHistory({ game });
@@ -118,6 +132,20 @@ export const advanceToNextRound = ({
       roundResults: game.roundResults,
     });
   }
+
+  return game;
+};
+
+export const advanceToNextRound = async ({
+  gameId,
+}: AdvanceToNextRoundParams): Promise<AdvanceToNextRoundResult> => {
+  const game = await updateGame({
+    gameId,
+    mutate: (draft) => applyNextRound({ game: draft }),
+  });
+  if (!game) throw new ApiError("Game not found", 404);
+
+  trackAction({ action: "round_advanced", attributes: { gameId } });
 
   return { game: sanitizeGame({ game }) };
 };

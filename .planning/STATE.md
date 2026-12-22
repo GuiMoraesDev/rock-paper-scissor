@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: milestone
-status: planned
-stopped_at: Milestone v1.1 planned
+status: executing
+stopped_at: Phase 3 complete
 last_updated: "2026-04-24T13:20:47.241Z"
-last_activity: 2026-12-22 -- Milestone v1.1 planned
+last_activity: 2026-12-22 -- Phase 3 executed
 progress:
   total_phases: 3
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 3
-  completed_plans: 0
-  percent: 0
+  completed_plans: 1
+  percent: 33
 ---
 
 # Project State
@@ -21,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-04-23)
 
 **Core value:** Game state survives server restarts and is shared across all server instances — no player ever loses a game in progress due to infrastructure.
-**Current focus:** v1.1 Phase 3 — Async services and explicit write-back
+**Current focus:** v1.1 Phase 4 — Game state in Redis
 
 ## Current Position
 
-Phase: 3 (first of v1.1: 3–5)
+Phase: 4 (v1.1: 3–5)
 Plan: Not started
 Status: Ready to execute
-Last activity: 2026-12-22 -- Milestone v1.1 planned
+Last activity: 2026-12-22 -- Phase 3 executed
 
-Progress: [░░░░░░░░░░] 0%
+Progress: [███░░░░░░░] 33%
 
 ## Performance Metrics
 
@@ -74,5 +74,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-04-23T18:04:53.376Z
-Stopped at: Milestone v1.1 planned
+Stopped at: Phase 3 complete
 Resume file: .planning/phases/01-environment-setup/01-CONTEXT.md
