@@ -1,0 +1,29 @@
+import { describe, expect, it, vi } from "vitest";
+import { refreshGameTTL } from "./refresh-game-ttl";
+
+const transaction = { expire: vi.fn(), exec: vi.fn() };
+const client = {
+  smembers: vi.fn(async () => ["t1", "t2"]),
+  multi: vi.fn(() => transaction),
+};
+transaction.expire.mockReturnValue(transaction);
+
+vi.mock("./client", () => ({ getRedisClient: () => client }));
+
+describe("refreshGameTTL", () => {
+  it("expires every game and token key in one transaction", async () => {
+    await refreshGameTTL({ gameId: "ABC123", ttlSeconds: 300 });
+
+    expect(client.smembers).toHaveBeenCalledWith("game:ABC123:tokens");
+    expect(client.multi).toHaveBeenCalledTimes(1);
+    expect(transaction.expire.mock.calls).toEqual([
+      ["game:ABC123:meta", 300],
+      ["game:ABC123:players", 300],
+      ["game:ABC123:rounds", 300],
+      ["game:ABC123:tokens", 300],
+      ["token:t1", 300],
+      ["token:t2", 300],
+    ]);
+    expect(transaction.exec).toHaveBeenCalledTimes(1);
+  });
+});

@@ -13,7 +13,7 @@ This milestone builds the Redis infrastructure layer that all future migration p
 Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Environment Setup** - Stable token secret env var and one-command local Redis via Docker
-- [ ] **Phase 2: Redis Infrastructure** - HMR-safe Redis client, canonical key schema, typed serializers, and atomic TTL helper
+- [x] **Phase 2: Redis Infrastructure** - HMR-safe Redis client, canonical key schema, typed serializers, and atomic TTL helper
 
 ## Phase Details
 
@@ -39,7 +39,10 @@ Plans:
   2. All Redis key names used anywhere in the codebase are imported from `redis/keys.ts` — no hardcoded key strings exist outside that file
   3. Unit tests for serializers pass for all edge cases: `null`, `false`, `0`, and empty strings round-trip correctly through serialize → deserialize
   4. Calling `refreshGameTTL` with a valid game ID issues a single pipelined `EXPIRE` command for every game key atomically — no partial TTL state is possible
-**Plans**: TBD
+**Plans:** 1 plan
+
+Plans:
+- [x] 02-01-PLAN.md — ioredis singleton, key builders, game and player-meta serializers, refreshGameTTL
 
 ## Progress
 
@@ -49,4 +52,4 @@ Phases execute in numeric order: 1 → 2
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Environment Setup | 1/1 | Complete | 2026-12-22 |
-| 2. Redis Infrastructure | 0/? | Not started | - |
+| 2. Redis Infrastructure | 1/1 | Complete | 2026-12-22 |

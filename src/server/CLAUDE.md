@@ -41,6 +41,16 @@ One file per route domain. Each exported function maps to one API action.
 - `game.repository.ts` — `submitMove`, `advanceToNextRound`
 - `rematch.repository.ts` — `requestRematch`, `acceptRematch`, `denyRematch`
 
+## Redis
+
+Infrastructure for the Redis migration. Not wired into services yet.
+
+- `client.ts` — `getRedisClient` — ioredis singleton cached on `globalThis.__redis` (HMR-safe, lazy connect, reads `REDIS_URL`)
+- `keys.ts` — `buildGameKeys`, `buildTokenKey` — the only place Redis key strings are built
+- `game.serializer.ts` — `serializeGame`, `deserializeGame` — `Game` ↔ meta hash + players/rounds JSON lists
+- `player-meta.serializer.ts` — `serializePlayerMeta`, `deserializePlayerMeta` — `PlayerMeta` ↔ hash
+- `refresh-game-ttl.ts` — `refreshGameTTL` — sets the TTL on every game key and its tokens in one `MULTI`
+
 ## Utils
 
 Pure functions — no model or service imports.
