@@ -15,7 +15,6 @@ Pure server-side module. No browser APIs, no HTTP concerns. Follows a strict lay
 
 ## Models
 
-- `games.model.ts` — `games: Map<gameId, Game>`
 - `connections.model.ts` — `connections: Map<gameId, Map<token, SSEController>>`
 - `playerTokens.model.ts` — `playerTokens: Map<token, PlayerMeta>`
 - `disconnectTimers.model.ts` — `disconnectTimers: Map<token, NodeJS.Timeout>`
@@ -26,7 +25,7 @@ Models are singletons. Only services import them.
 
 Each service owns exactly one model.
 
-- `game.service.ts` — `setGame`, `deleteGame`, `hasGame`, `getGameById`, `updateGame`, `generateGameId` — all async; reads return copies, so every mutation goes through `updateGame` (or an explicit `setGame`). Keep side effects (`trackAction`, broadcasts, token writes) outside `mutate`
+- `game.service.ts` — `setGame`, `deleteGame`, `hasGame`, `getGameById`, `updateGame`, `markGameAbandoned`, `generateGameId` — all async; reads return copies, so every mutation goes through `updateGame` (or an explicit `setGame`). Keep side effects (`trackAction`, broadcasts, token writes) outside `mutate`
 - `playerToken.service.ts` — `createPlayerToken`, `authenticatePlayer`, `authenticateSSE`, `getPlayerMeta`, `setPlayerToken`, `deletePlayerToken`, `findTokenByGameAndPlayer`, `deleteTokensByGame`, `getActiveConnectionCount`
 - `sse-connections.service.ts` — `addConnection`, `removeConnection`, `hasConnection`, `getGameConnectionCount`, `broadcastToGame`, `sendToPlayer`, `moveConnectionsToGame`, `removeGameConnections`
 - `timers.service.ts` — `setDisconnectTimer`, `clearDisconnectTimer`, `getDisconnectTimer`
@@ -43,13 +42,16 @@ One file per route domain. Each exported function maps to one API action.
 
 ## Redis
 
-Infrastructure for the Redis migration. Not wired into services yet.
+Persistence layer for games (tokens move here in Phase 5). Services import it the way they import models.
 
 - `client.ts` — `getRedisClient` — ioredis singleton cached on `globalThis.__redis` (HMR-safe, lazy connect, reads `REDIS_URL`)
 - `keys.ts` — `buildGameKeys`, `buildTokenKey` — the only place Redis key strings are built
 - `game.serializer.ts` — `serializeGame`, `deserializeGame` — `Game` ↔ meta hash + players/rounds JSON lists
 - `player-meta.serializer.ts` — `serializePlayerMeta`, `deserializePlayerMeta` — `PlayerMeta` ↔ hash
 - `refresh-game-ttl.ts` — `refreshGameTTL` — sets the TTL on every game key and its tokens in one `MULTI`
+- `save-game.ts` — `saveGame` — Lua compare-and-set on `meta.version`: rewrites meta/players/rounds and their TTL atomically, returns `false` on a stale version
+- `game-ttl.ts` — `ACTIVE_GAME_TTL_SECONDS` (3600), `FINISHED_GAME_TTL_SECONDS` (300), `ABANDONED_GAME_TTL_SECONDS` (600)
+- `client.mock.ts` — `ioredis-mock` client for unit tests: `vi.mock("@/server/redis/client", () => import("@/server/redis/client.mock"))`
 
 ## Utils
 
