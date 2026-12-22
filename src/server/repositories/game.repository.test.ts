@@ -4,6 +4,8 @@ import { advanceToNextRound, submitMove } from "./game.repository";
 import { markPlayerReady } from "./lobby.repository";
 import { startTwoPlayerGame } from "./test-helpers";
 
+vi.mock("@/server/redis/client", () => import("@/server/redis/client.mock"));
+
 vi.mock("@/lib/monitoring", () => ({
   log: { info: vi.fn(), error: vi.fn() },
   trackAction: vi.fn(),
@@ -55,6 +57,19 @@ describe("game.repository", () => {
     expect(result.isFinished).toBe(true);
     expect(game?.status).toBe("finished");
     expect(game?.winner).toBe("player1");
+  });
+
+  it("resolves the round when both players move at the same time", async () => {
+    const gameId = await startPlaying({ rounds: 3 });
+
+    await Promise.all([
+      submitMove({ gameId, playerIndex: 0, move: "rock" }),
+      submitMove({ gameId, playerIndex: 1, move: "scissors" }),
+    ]);
+
+    const game = await getGameById({ id: gameId });
+    expect(game?.status).toBe("round-result");
+    expect(game?.roundResults[0].moves).toEqual(["rock", "scissors"]);
   });
 
   it("persists the next round", async () => {

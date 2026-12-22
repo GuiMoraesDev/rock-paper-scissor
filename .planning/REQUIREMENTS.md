@@ -9,8 +9,8 @@
 ## Services
 
 - [x] **SVC-01**: Services, repositories and routes are async; a read returns a copy and every mutation is written back through `updateGame`
-- [ ] **SVC-02**: `game.service.ts` stores games in the split keys (`game:{id}:meta|players|rounds`); `games.model.ts` is deleted
-- [ ] **SVC-03**: Two concurrent updates to one game (e.g. both players' `submitMove`) both apply — Lua compare-and-set on `meta.version` with retry
+- [x] **SVC-02**: `game.service.ts` stores games in the split keys (`game:{id}:meta|players|rounds`); `games.model.ts` is deleted
+- [x] **SVC-03**: Two concurrent updates to one game (e.g. both players' `submitMove`) both apply — Lua compare-and-set on `meta.version` with retry
 - [ ] **SVC-04**: `playerToken.service.ts` stores tokens in `token:{t}` hashes plus the `game:{id}:tokens` set; `playerTokens.model.ts` is deleted
 - [ ] **SVC-05**: Every game and token key has a TTL — 3600s active (refreshed on write), 300s after `finished`, 600s after all local SSE connections drop
 
@@ -18,12 +18,12 @@
 
 - [x] **FIX-01**: `executeRematch` creates tokens before `setGame`, so stored players keep their token ids
 - [ ] **FIX-02**: A token signature of the wrong length returns 401 instead of throwing (500)
-- [ ] **FIX-03**: The disconnect timer no longer deletes a game; it sets the abandoned TTL and the game's tokens expire with it
+- [x] **FIX-03**: The disconnect timer no longer deletes a game; it sets the abandoned TTL and the game's tokens expire with it
 
 ## Testing
 
 - [x] **TEST-01**: Repository tests run the real services against `ioredis-mock` (mock only monitoring)
-- [ ] **TEST-02**: Playwright starts the docker compose Redis before the dev server
+- [x] **TEST-02**: Playwright starts the docker compose Redis before the dev server
 
 ---
 
@@ -46,10 +46,10 @@
 | SVC-01 | Phase 3 | Complete |
 | FIX-01 | Phase 3 | Complete |
 | TEST-01 | Phase 3 | Complete |
-| SVC-02 | Phase 4 | Pending |
-| SVC-03 | Phase 4 | Pending |
+| SVC-02 | Phase 4 | Complete |
+| SVC-03 | Phase 4 | Complete |
 | SVC-05 | Phase 4, 5 | Pending |
-| FIX-03 | Phase 4 | Pending |
-| TEST-02 | Phase 4 | Pending |
+| FIX-03 | Phase 4 | Complete |
+| TEST-02 | Phase 4 | Complete |
 | SVC-04 | Phase 5 | Pending |
 | FIX-02 | Phase 5 | Pending |

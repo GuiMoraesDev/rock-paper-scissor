@@ -1,0 +1,5 @@
+export const ACTIVE_GAME_TTL_SECONDS = 3600;
+
+export const FINISHED_GAME_TTL_SECONDS = 300;
+
+export const ABANDONED_GAME_TTL_SECONDS = 600;

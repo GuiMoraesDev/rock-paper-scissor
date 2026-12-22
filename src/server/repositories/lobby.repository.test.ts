@@ -4,6 +4,8 @@ import { createGame } from "./create.repository";
 import { addAIPlayer, markPlayerReady } from "./lobby.repository";
 import { startTwoPlayerGame } from "./test-helpers";
 
+vi.mock("@/server/redis/client", () => import("@/server/redis/client.mock"));
+
 vi.mock("@/lib/monitoring", () => ({
   log: { info: vi.fn(), error: vi.fn() },
   trackAction: vi.fn(),

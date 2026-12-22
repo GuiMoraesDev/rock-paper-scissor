@@ -20,7 +20,7 @@ Next.js 15 App Router frontend with Tailwind CSS, Framer Motion, SSE for real-ti
 
 ### Real-time game flow
 
-All state synchronization uses **SSE (Server-Sent Events)** for server→client and **HTTP POST** for client→server. Game logic runs in Next.js API route handlers. The server maintains a `Map<gameId, Game>` in memory.
+All state synchronization uses **SSE (Server-Sent Events)** for server→client and **HTTP POST** for client→server. Game logic runs in Next.js API route handlers. Game state lives in Redis (`src/server/redis/`); SSE connections and disconnect timers stay in memory per instance.
 
 **Game phases:** Home → Create/Join → Lobby (waiting + ready) → Playing → Round Result → (repeat) → Finished
 
@@ -89,7 +89,6 @@ Players are identified by **HMAC-signed tokens** that bind `gameId + playerIndex
 
 ### `src/lib/` modules
 
-- `models/games.model.ts` — `Map<gameId, Game>`
 - `models/connections.model.ts` — `Map<gameId, Map<token, SSEController>>`
 - `models/playerTokens.model.ts` — `Map<token, PlayerMeta>`
 - `models/disconnectTimers.model.ts` — `Map<token, NodeJS.Timeout>`

@@ -16,9 +16,16 @@ export default defineConfig({
       use: { browserName: "chromium" },
     },
   ],
-  webServer: {
-    command: "npm run dev",
-    port: 3000,
-    reuseExistingServer: !process.env.CI,
-  },
+  webServer: [
+    {
+      command: "docker compose up redis",
+      port: 6379,
+      reuseExistingServer: true,
+    },
+    {
+      command: "npm run dev",
+      port: 3000,
+      reuseExistingServer: !process.env.CI,
+    },
+  ],
 });

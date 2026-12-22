@@ -1,4 +1,4 @@
-import { deleteGame, getGameById } from "@/server/services/game.service";
+import { getGameById, markGameAbandoned } from "@/server/services/game.service";
 import {
   authenticateSSE,
   getPlayerMeta,
@@ -80,8 +80,7 @@ export const GET = async (request: Request, context: RouteContext) => {
 
           const timer = setTimeout(() => {
             if (getGameConnectionCount(gameId) === 0) {
-              deleteGame({ gameId });
-              console.log(`Game ${gameId} cleaned up after disconnect timeout`);
+              markGameAbandoned({ gameId });
             }
           }, DISCONNECT_TIMEOUT_MS);
 

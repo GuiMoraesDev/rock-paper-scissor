@@ -1,13 +1,17 @@
 import { describe, expect, it, vi } from "vitest";
 import type { Game } from "@/@types/game.types";
+import { getRedisClient } from "@/server/redis/client";
 import {
   deleteGame,
   generateGameId,
   getGameById,
   hasGame,
+  markGameAbandoned,
   setGame,
   updateGame,
 } from "./game.service";
+
+vi.mock("@/server/redis/client", () => import("@/server/redis/client.mock"));
 
 const buildGame = (id: string): Game => ({
   id,
@@ -79,12 +83,65 @@ describe("game.service", () => {
     expect(mutate).not.toHaveBeenCalled();
   });
 
-  it("deletes a game", async () => {
+  it("deletes every key of a game", async () => {
     await setGame({ game: buildGame("DELE01") });
 
     await deleteGame({ gameId: "DELE01" });
 
     expect(await hasGame({ gameId: "DELE01" })).toBe(false);
+    expect(
+      await getRedisClient().exists(
+        "game:DELE01:meta",
+        "game:DELE01:players",
+        "game:DELE01:rounds",
+      ),
+    ).toBe(0);
+  });
+
+  it("round-trips a game through Redis", async () => {
+    const game = buildGame("TRIP01");
+
+    await setGame({ game });
+
+    expect(await getGameById({ id: "trip01" })).toEqual(game);
+  });
+
+  it("refuses to create a game twice", async () => {
+    await setGame({ game: buildGame("DUPE01") });
+
+    await expect(setGame({ game: buildGame("DUPE01") })).rejects.toThrow();
+  });
+
+  it("keeps an active game for at most an hour", async () => {
+    await setGame({ game: buildGame("TTLA01") });
+
+    const ttl = await getRedisClient().ttl("game:TTLA01:meta");
+    expect(ttl).toBeGreaterThan(0);
+    expect(ttl).toBeLessThanOrEqual(3600);
+  });
+
+  it("keeps a finished game for at most five minutes", async () => {
+    await setGame({ game: buildGame("TTLF01") });
+
+    await updateGame({
+      gameId: "TTLF01",
+      mutate: (game) => {
+        game.status = "finished";
+      },
+    });
+
+    const ttl = await getRedisClient().ttl("game:TTLF01:players");
+    expect(ttl).toBeGreaterThan(0);
+    expect(ttl).toBeLessThanOrEqual(300);
+  });
+
+  it("keeps an abandoned game for ten minutes", async () => {
+    await setGame({ game: buildGame("EXPI01") });
+
+    await markGameAbandoned({ gameId: "EXPI01" });
+
+    expect(await getRedisClient().ttl("game:EXPI01:rounds")).toBe(-2);
+    expect(await getRedisClient().ttl("game:EXPI01:meta")).toBe(600);
   });
 
   it("skips an id when isUnique resolves false", async () => {
