@@ -1,39 +1,41 @@
-# Milestone v1.0 Requirements — Redis Migration (Infrastructure)
+# Milestone v1.1 Requirements — Redis Service Migration
 
-**Milestone:** v1.0 Redis Migration
-**Scope:** Redis infrastructure layer only — client, key schema, serializers, env config, Docker setup
+**Milestone:** v1.1 Redis Service Migration
+**Scope:** Move game and token state from in-memory Maps to Redis using the v1.0 modules
 **Status:** Active
 
 ---
 
-## Infrastructure
+## Services
 
-- [x] **INFRA-01**: Developer can connect to Redis from Next.js API routes without connection leaks on hot-reload (ioredis `globalThis.__redis` singleton)
-- [x] **INFRA-02**: All Redis key names are defined in a single canonical schema file — no hardcoded key strings scattered across services
-- [x] **INFRA-03**: Typed serializers/deserializers exist for all Redis-stored domain types, with unit tests covering `null`, `false`, and numeric edge cases
-- [x] **INFRA-04**: HMAC signing uses a stable `PLAYER_TOKEN_SECRET` env var — tokens survive server restarts
-- [x] **INFRA-05**: A `refreshGameTTL` helper pipelines TTL on all game keys atomically — no partial expiry across split keys
-- [x] **INFRA-06**: Developer can start a local Redis instance with a single `docker compose up` — no manual Redis installation required (Dockerfile + docker-compose.yml)
+- [ ] **SVC-01**: Services, repositories and routes are async; a read returns a copy and every mutation is written back through `updateGame`
+- [ ] **SVC-02**: `game.service.ts` stores games in the split keys (`game:{id}:meta|players|rounds`); `games.model.ts` is deleted
+- [ ] **SVC-03**: Two concurrent updates to one game (e.g. both players' `submitMove`) both apply — Lua compare-and-set on `meta.version` with retry
+- [ ] **SVC-04**: `playerToken.service.ts` stores tokens in `token:{t}` hashes plus the `game:{id}:tokens` set; `playerTokens.model.ts` is deleted
+- [ ] **SVC-05**: Every game and token key has a TTL — 3600s active (refreshed on write), 300s after `finished`, 600s after all local SSE connections drop
+
+## Fixes found during planning
+
+- [ ] **FIX-01**: `executeRematch` creates tokens before `setGame`, so stored players keep their token ids
+- [ ] **FIX-02**: A token signature of the wrong length returns 401 instead of throwing (500)
+- [ ] **FIX-03**: The disconnect timer no longer deletes a game; it sets the abandoned TTL and the game's tokens expire with it
+
+## Testing
+
+- [ ] **TEST-01**: Repository tests run the real services against `ioredis-mock` (mock only monitoring)
+- [ ] **TEST-02**: Playwright starts the docker compose Redis before the dev server
 
 ---
 
 ## Future Requirements (deferred)
 
-- Game state persistence — replace `games.model.ts` in-memory Map with Redis split-key model
-- Token persistence — replace `playerTokens.model.ts` in-memory Map with Redis Hash + reverse-index Set
-- Repository async migration — all repositories go async with explicit `setGame` write-back
-- Atomic `submitMove` — Lua script or `WATCH/MULTI/EXEC` to prevent concurrent move race condition
-- TTL wiring — `expireGame` called on `finished` transition (300s TTL on all game keys)
-
----
+- v1.2 SSE fan-out via Redis Pub/Sub — one subscriber per instance; `broadcastToGame`/`sendToPlayer` publish to `game:{id}:events`
+- Extract the duplicated `buildAIMoveHistory` (lobby and game repositories) into `src/server/utils/`
 
 ## Out of Scope
 
-- SSE fan-out across instances via Redis Pub/Sub — connections remain single-instance
-- Moving `connections.model.ts` to Redis — SSE controllers are non-serializable runtime objects
-- Moving `disconnectTimers.model.ts` to Redis — NodeJS timeouts are non-serializable
-- Persistent game history / analytics — games expire after TTL and are gone
-- Removing sessionStorage from the browser — token transmission mechanism unchanged
+- Moving `connections.model.ts` or `disconnectTimers.model.ts` to Redis — non-serializable runtime objects
+- Persistent game history / analytics
 
 ---
 
@@ -41,9 +43,13 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| INFRA-04 | Phase 1 | Complete |
-| INFRA-06 | Phase 1 | Complete |
-| INFRA-01 | Phase 2 | Complete |
-| INFRA-02 | Phase 2 | Complete |
-| INFRA-03 | Phase 2 | Complete |
-| INFRA-05 | Phase 2 | Complete |
+| SVC-01 | Phase 3 | Pending |
+| FIX-01 | Phase 3 | Pending |
+| TEST-01 | Phase 3 | Pending |
+| SVC-02 | Phase 4 | Pending |
+| SVC-03 | Phase 4 | Pending |
+| SVC-05 | Phase 4, 5 | Pending |
+| FIX-03 | Phase 4 | Pending |
+| TEST-02 | Phase 4 | Pending |
+| SVC-04 | Phase 5 | Pending |
+| FIX-02 | Phase 5 | Pending |
