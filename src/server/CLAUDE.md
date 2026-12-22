@@ -16,7 +16,6 @@ Pure server-side module. No browser APIs, no HTTP concerns. Follows a strict lay
 ## Models
 
 - `connections.model.ts` — `connections: Map<gameId, Map<token, SSEController>>`
-- `playerTokens.model.ts` — `playerTokens: Map<token, PlayerMeta>`
 - `disconnectTimers.model.ts` — `disconnectTimers: Map<token, NodeJS.Timeout>`
 
 Models are singletons. Only services import them.
@@ -26,7 +25,7 @@ Models are singletons. Only services import them.
 Each service owns exactly one model.
 
 - `game.service.ts` — `setGame`, `deleteGame`, `hasGame`, `getGameById`, `updateGame`, `markGameAbandoned`, `generateGameId` — all async; reads return copies, so every mutation goes through `updateGame` (or an explicit `setGame`). Keep side effects (`trackAction`, broadcasts, token writes) outside `mutate`
-- `playerToken.service.ts` — `createPlayerToken`, `authenticatePlayer`, `authenticateSSE`, `getPlayerMeta`, `setPlayerToken`, `deletePlayerToken`, `findTokenByGameAndPlayer`, `deleteTokensByGame`, `getActiveConnectionCount`
+- `playerToken.service.ts` — `createPlayerToken`, `authenticatePlayer`, `authenticateSSE`, `getPlayerMeta`, `setPlayerToken`, `deletePlayerToken`, `findTokenByGameAndPlayer`, `deleteTokensByGame` — async, backed by Redis (`token:{t}` hash + `game:{id}:tokens` set)
 - `sse-connections.service.ts` — `addConnection`, `removeConnection`, `hasConnection`, `getGameConnectionCount`, `broadcastToGame`, `sendToPlayer`, `moveConnectionsToGame`, `removeGameConnections`
 - `timers.service.ts` — `setDisconnectTimer`, `clearDisconnectTimer`, `getDisconnectTimer`
 
@@ -42,7 +41,7 @@ One file per route domain. Each exported function maps to one API action.
 
 ## Redis
 
-Persistence layer for games (tokens move here in Phase 5). Services import it the way they import models.
+Persistence layer for games and tokens. Services import it the way they import models; `models/` keeps only the in-memory runtime stores (SSE connections, disconnect timers).
 
 - `client.ts` — `getRedisClient` — ioredis singleton cached on `globalThis.__redis` (HMR-safe, lazy connect, reads `REDIS_URL`)
 - `keys.ts` — `buildGameKeys`, `buildTokenKey` — the only place Redis key strings are built

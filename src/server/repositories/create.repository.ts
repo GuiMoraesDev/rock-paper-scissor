@@ -44,7 +44,7 @@ export const createGame = async ({
   };
 
   await setGame({ game });
-  setPlayerToken({
+  await setPlayerToken({
     token: playerToken,
     meta: { gameId, playerIndex: 0, role: "OWNER" },
   });

@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { getRedisClient } from "@/server/redis/client";
 import { getGameById, hasGame } from "@/server/services/game.service";
 import { findTokenByGameAndPlayer } from "@/server/services/playerToken.service";
 import { submitMove } from "./game.repository";
@@ -49,6 +50,28 @@ describe("rematch.repository", () => {
     expect(await hasGame({ gameId })).toBe(false);
     expect(newGame?.players[0].id).toBe(ownerToken);
     expect(newGame?.players[1].id).not.toBe("");
+  });
+
+  it("removes the old game's tokens", async () => {
+    const gameId = await finishGame();
+    await requestRematch({ gameId, playerIndex: 0 });
+
+    await acceptRematch({ gameId });
+
+    expect(
+      await findTokenByGameAndPlayer({ gameId, playerIndex: 0 }),
+    ).toBeUndefined();
+    expect(await getRedisClient().keys(`game:${gameId}:*`)).toEqual([]);
+  });
+
+  it("keeps a finished game's tokens for at most five minutes", async () => {
+    const gameId = await finishGame();
+    const token = await findTokenByGameAndPlayer({ gameId, playerIndex: 0 });
+
+    const ttl = await getRedisClient().ttl(`token:${token}`);
+
+    expect(ttl).toBeGreaterThan(0);
+    expect(ttl).toBeLessThanOrEqual(300);
   });
 
   it("clears the pending request on deny", async () => {

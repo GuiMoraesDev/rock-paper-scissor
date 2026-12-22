@@ -43,7 +43,7 @@ export const joinGame = async ({ gameId, playerName }: JoinGameSchemaProps) => {
 
   const { game, playerToken } = joined;
 
-  setPlayerToken({
+  await setPlayerToken({
     token: playerToken,
     meta: { gameId: game.id, playerIndex: 1, role: "GUEST" },
   });

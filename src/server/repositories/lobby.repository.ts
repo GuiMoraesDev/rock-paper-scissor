@@ -138,7 +138,10 @@ type KickPlayerResult = { game: GameState };
 export const kickPlayer = async ({
   gameId,
 }: KickPlayerParams): Promise<KickPlayerResult> => {
-  const kickedToken = findTokenByGameAndPlayer({ gameId, playerIndex: 1 });
+  const kickedToken = await findTokenByGameAndPlayer({
+    gameId,
+    playerIndex: 1,
+  });
 
   const game = await updateGame({
     gameId,
@@ -163,7 +166,7 @@ export const kickPlayer = async ({
       data: { message: "You have been kicked from the game." },
     });
     removeConnection({ gameId, token: kickedToken });
-    deletePlayerToken(kickedToken);
+    await deletePlayerToken({ token: kickedToken, gameId });
   }
 
   return { game: sanitizeGame({ game }) };
@@ -196,7 +199,7 @@ export const leaveGame = async ({
       event: "player-disconnected",
       data: { playerName },
     });
-    deleteTokensByGame(gameId);
+    await deleteTokensByGame({ gameId });
     await deleteGame({ gameId });
     removeGameConnections(gameId);
     trackAction({ action: "player_left", attributes: { gameId, role } });
@@ -213,7 +216,7 @@ export const leaveGame = async ({
   });
   if (!game) throw new ApiError("Game not found", 404);
 
-  deletePlayerToken(token);
+  await deletePlayerToken({ token, gameId });
   removeConnection({ gameId, token });
   trackAction({ action: "player_left", attributes: { gameId, role } });
 

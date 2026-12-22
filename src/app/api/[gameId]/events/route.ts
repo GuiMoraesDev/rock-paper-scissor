@@ -1,3 +1,4 @@
+import { captureError } from "@/lib/monitoring";
 import { getGameById, markGameAbandoned } from "@/server/services/game.service";
 import {
   authenticateSSE,
@@ -67,7 +68,7 @@ export const GET = async (request: Request, context: RouteContext) => {
         removeConnection({ gameId, token });
 
         const disconnectedGame = await getGameById({ id: gameId });
-        if (disconnectedGame && getPlayerMeta(token)) {
+        if (disconnectedGame && (await getPlayerMeta({ token }))) {
           const playerName =
             disconnectedGame.players[meta.playerIndex]?.name ??
             "Unknown player";
@@ -80,7 +81,9 @@ export const GET = async (request: Request, context: RouteContext) => {
 
           const timer = setTimeout(() => {
             if (getGameConnectionCount(gameId) === 0) {
-              markGameAbandoned({ gameId });
+              markGameAbandoned({ gameId }).catch((error) =>
+                captureError({ error, context: { gameId } }),
+              );
             }
           }, DISCONNECT_TIMEOUT_MS);
 

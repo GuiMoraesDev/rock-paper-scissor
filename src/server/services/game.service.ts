@@ -107,13 +107,19 @@ export const updateGame = async <Result>({
     if (!stored) return undefined;
 
     const result = mutate(stored.game);
+    const ttlSeconds = selectTTL({ game: stored.game });
     const saved = await saveGame({
       game: stored.game,
       expectedVersion: stored.version,
-      ttlSeconds: selectTTL({ game: stored.game }),
+      ttlSeconds,
     });
+    if (!saved) continue;
 
-    if (saved) return result;
+    if (stored.game.status === "finished") {
+      await refreshGameTTL({ gameId: stored.game.id, ttlSeconds });
+    }
+
+    return result;
   }
 
   throw new Error(`Game ${gameId} changed too often to update`);
