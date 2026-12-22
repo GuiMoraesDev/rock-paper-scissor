@@ -71,12 +71,12 @@ The `Game` type already contains `roundResults: RoundResult[]` — full move his
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
-| Replace in-memory Maps with Redis | Persistence + multi-instance scale | — Active |
+| Replace in-memory Maps with Redis | Persistence + multi-instance scale | ✓ Shipped v1.1 |
 | Use `ioredis` as Redis client | Mature, full-featured Node.js Redis client; safe for Next.js API routes | — Decided |
 | Split Game data into multiple Redis keys (no god object) | Proper Redis modeling; granular reads/writes; avoids full-object serialization on every mutation | — Decided |
 | Keep `connections` and `disconnectTimers` in-memory | SSE controllers and NodeJS.Timeout are non-serializable runtime objects | — Decided |
 | TTL-based expiry instead of explicit delete on game-finished | Results screen needs to read game state for ~5 min post-finish; TTL handles cleanup automatically | — Decided |
-| Token stored in Redis alongside HMAC | Redis becomes revocation source of truth; enables token invalidation without HMAC secret changes | — Active |
+| Token stored in Redis alongside HMAC | Redis becomes revocation source of truth; enables token invalidation without HMAC secret changes | ✓ Shipped v1.1 |
 | Lua compare-and-set on `meta.version` for every game update | WATCH/MULTI is unsafe on a shared singleton connection; one mechanism covers move, ready and next-round races | — Decided (v1.1) |
 | Disconnect timer expires the game (600s) instead of deleting it | With shared state, an instance with zero local connections must not delete a game another instance is serving | — Decided (v1.1) |
 | Delete the Redis-backed model files, no re-export shims | `redis/` is the persistence layer; `models/` keeps only in-memory runtime stores | — Decided (v1.1) |
@@ -100,4 +100,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-22 — Milestone v1.1 started*
+*Last updated: 2026-12-22 — Milestone v1.1 shipped (production Redis: Vercel Marketplace `rps-redis`, iad1)*

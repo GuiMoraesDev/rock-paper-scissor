@@ -21,7 +21,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-04-23)
 
 **Core value:** Game state survives server restarts and is shared across all server instances — no player ever loses a game in progress due to infrastructure.
-**Current focus:** v1.1 complete — merge PRs #25/#26 once REDIS_URL is set in Vercel; next: v1.2 SSE fan-out via Pub/Sub
+**Current focus:** v1.1 shipped to production 2026-12-22 (Vercel Marketplace Redis `rps-redis`, iad1); next: v1.2 SSE fan-out via Pub/Sub
 
 ## Current Position
 
