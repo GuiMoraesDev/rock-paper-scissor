@@ -1,10 +1,19 @@
 import { describe, expect, it, vi } from "vitest";
 import { getGameById } from "@/server/services/game.service";
+import { authenticateSSE } from "@/server/services/playerToken.service";
 import { createGame } from "./create.repository";
-import { addAIPlayer, markPlayerReady } from "./lobby.repository";
+import { joinGame } from "./join.repository";
+import { addAIPlayer, kickPlayer, markPlayerReady } from "./lobby.repository";
 import { startTwoPlayerGame } from "./test-helpers";
 
 vi.mock("@/server/redis/client", () => import("@/server/redis/client.mock"));
+
+vi.mock("@/server/services/sse-connections.service", () => ({
+  broadcastToGame: vi.fn(),
+  removeConnection: vi.fn(),
+  removeGameConnections: vi.fn(),
+  sendToPlayer: vi.fn(),
+}));
 
 vi.mock("@/lib/monitoring", () => ({
   log: { info: vi.fn(), error: vi.fn() },
@@ -29,6 +38,17 @@ describe("lobby.repository", () => {
     await markPlayerReady({ gameId, playerIndex: 1 });
 
     expect((await getGameById({ id: gameId }))?.status).toBe("playing");
+  });
+
+  it("revokes the kicked player's token", async () => {
+    const { gameId } = await createGame({ playerName: "Ana", rounds: 3 });
+    const { playerToken } = await joinGame({ gameId, playerName: "Bia" });
+
+    await kickPlayer({ gameId });
+
+    const request = new Request(`http://localhost/?token=${playerToken}`);
+    expect((await authenticateSSE({ request, gameId })).success).toBe(false);
+    expect((await getGameById({ id: gameId }))?.players).toHaveLength(1);
   });
 
   it("persists an added AI player", async () => {

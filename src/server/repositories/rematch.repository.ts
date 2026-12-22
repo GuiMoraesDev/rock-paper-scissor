@@ -58,7 +58,7 @@ const executeRematch = async ({
   for (let i = 0; i < oldGame.players.length; i++) {
     if (oldGame.players[i].id === "ai-bot") continue;
 
-    const oldToken = findTokenByGameAndPlayer({
+    const oldToken = await findTokenByGameAndPlayer({
       gameId: oldGameId,
       playerIndex: i,
     });
@@ -67,7 +67,7 @@ const executeRematch = async ({
     const newToken = createPlayerToken({ gameId: newGameId, playerIndex: i });
     newGame.players[i].id = newToken;
 
-    setPlayerToken({
+    await setPlayerToken({
       token: newToken,
       meta: {
         gameId: newGameId,
@@ -92,7 +92,7 @@ const executeRematch = async ({
     });
   }
 
-  deleteTokensByGame(oldGameId);
+  await deleteTokensByGame({ gameId: oldGameId });
   await deleteGame({ gameId: oldGameId });
 };
 
@@ -125,7 +125,7 @@ export const requestRematch = async ({
   });
   trackAction({ action: "rematch_requested", attributes: { gameId } });
 
-  const opponentToken = findTokenByGameAndPlayer({
+  const opponentToken = await findTokenByGameAndPlayer({
     gameId,
     playerIndex: 1 - playerIndex,
   });
@@ -176,7 +176,7 @@ export const denyRematch = async ({
   if (!denied) throw new ApiError("Game not found", 404);
 
   const { game, requestedBy } = denied;
-  const requesterToken = findTokenByGameAndPlayer({
+  const requesterToken = await findTokenByGameAndPlayer({
     gameId,
     playerIndex: requestedBy,
   });

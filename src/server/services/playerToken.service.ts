@@ -1,6 +1,12 @@
 import crypto from "node:crypto";
 import type { Game, PlayerMeta, Token } from "@/@types/game.types";
-import { playerTokens } from "../models/playerTokens.model";
+import { getRedisClient } from "../redis/client";
+import { ACTIVE_GAME_TTL_SECONDS } from "../redis/game-ttl";
+import { buildGameKeys, buildTokenKey } from "../redis/keys";
+import {
+  deserializePlayerMeta,
+  serializePlayerMeta,
+} from "../redis/player-meta.serializer";
 import { getGameById } from "./game.service";
 
 const readServerSecret = (): Buffer => {
@@ -65,34 +71,34 @@ const decodePayload = (encoded: string): TokenPayload | null => {
   }
 };
 
-const verifyToken = (
-  token: string,
-): { payload: TokenPayload; meta: PlayerMeta } | null => {
+type VerifiedToken = { payload: TokenPayload; meta: PlayerMeta };
+
+type TokenParams = { token: Token };
+
+const hasValidSignature = ({ token }: TokenParams): boolean => {
   const dotIndex = token.indexOf(".");
-  if (dotIndex === -1) return null;
+  if (dotIndex === -1) return false;
 
-  const encoded = token.substring(0, dotIndex);
-  const signature = token.substring(dotIndex + 1);
+  const provided = Buffer.from(token.substring(dotIndex + 1), "base64url");
+  const expected = Buffer.from(sign(token.substring(0, dotIndex)), "base64url");
 
-  // Verify HMAC signature — prevents forgery
-  const expectedSignature = sign(encoded);
-  if (
-    !crypto.timingSafeEqual(
-      Buffer.from(signature, "base64url"),
-      Buffer.from(expectedSignature, "base64url"),
-    )
-  ) {
-    return null;
-  }
+  return (
+    provided.length === expected.length &&
+    crypto.timingSafeEqual(provided, expected)
+  );
+};
 
-  const payload = decodePayload(encoded);
+const verifyToken = async ({
+  token,
+}: TokenParams): Promise<VerifiedToken | null> => {
+  if (!hasValidSignature({ token })) return null;
+
+  const payload = decodePayload(token.substring(0, token.indexOf(".")));
   if (!payload) return null;
 
-  // Verify token is still registered (revocable)
-  const meta = getPlayerMeta(token);
+  const meta = await getPlayerMeta({ token });
   if (!meta) return null;
 
-  // Verify payload matches stored meta
   if (
     meta.gameId !== payload.gameId ||
     meta.playerIndex !== payload.playerIndex
@@ -129,7 +135,7 @@ export const authenticatePlayer = async ({
     };
   }
 
-  const verified = verifyToken(token);
+  const verified = await verifyToken({ token });
   if (!verified) {
     return {
       success: false,
@@ -142,7 +148,6 @@ export const authenticatePlayer = async ({
 
   const { meta } = verified;
 
-  // Verify token's gameId matches the route param
   if (meta.gameId !== gameId) {
     return {
       success: false,
@@ -153,7 +158,6 @@ export const authenticatePlayer = async ({
     };
   }
 
-  // Verify game still exists
   if (!(await getGameById({ id: gameId }))) {
     return {
       success: false,
@@ -161,7 +165,6 @@ export const authenticatePlayer = async ({
     };
   }
 
-  // Verify role authorization
   if (!allowedRoles.includes(meta.role)) {
     return {
       success: false,
@@ -193,7 +196,7 @@ export const authenticateSSE = async ({
     };
   }
 
-  const verified = verifyToken(token);
+  const verified = await verifyToken({ token });
   if (!verified) {
     return {
       success: false,
@@ -226,49 +229,73 @@ export const authenticateSSE = async ({
   return { success: true, meta, token };
 };
 
-export const getPlayerMeta = (token: Token): PlayerMeta | undefined => {
-  return playerTokens.get(token);
+export const getPlayerMeta = async ({
+  token,
+}: TokenParams): Promise<PlayerMeta | undefined> => {
+  const hash = await getRedisClient().hgetall(buildTokenKey({ token }));
+
+  return deserializePlayerMeta(hash) ?? undefined;
 };
 
 type SetPlayerTokenParams = { token: Token; meta: PlayerMeta };
 
-export const setPlayerToken = ({ token, meta }: SetPlayerTokenParams): void => {
-  playerTokens.set(token, meta);
+export const setPlayerToken = async ({
+  token,
+  meta,
+}: SetPlayerTokenParams): Promise<void> => {
+  const tokenKey = buildTokenKey({ token });
+  const { tokens } = buildGameKeys({ gameId: meta.gameId });
+
+  await getRedisClient()
+    .multi()
+    .hset(tokenKey, serializePlayerMeta({ meta }))
+    .expire(tokenKey, ACTIVE_GAME_TTL_SECONDS)
+    .sadd(tokens, token)
+    .expire(tokens, ACTIVE_GAME_TTL_SECONDS)
+    .exec();
 };
 
-export const deletePlayerToken = (token: Token): void => {
-  playerTokens.delete(token);
+type DeletePlayerTokenParams = TokenParams & { gameId: Game["id"] };
+
+export const deletePlayerToken = async ({
+  token,
+  gameId,
+}: DeletePlayerTokenParams): Promise<void> => {
+  await getRedisClient()
+    .multi()
+    .del(buildTokenKey({ token }))
+    .srem(buildGameKeys({ gameId }).tokens, token)
+    .exec();
 };
 
-export const findTokenByGameAndPlayer = ({
+export const findTokenByGameAndPlayer = async ({
   gameId,
   playerIndex,
-}: PlayerSlotParams): Token | undefined => {
-  let found: string | undefined;
+}: PlayerSlotParams): Promise<Token | undefined> => {
+  const redis = getRedisClient();
+  const tokens = await redis.smembers(buildGameKeys({ gameId }).tokens);
+  const pipeline = redis.pipeline();
 
-  playerTokens.forEach((meta, token) => {
-    if (meta.gameId === gameId && meta.playerIndex === playerIndex) {
-      found = token;
-    }
-  });
+  for (const token of tokens) {
+    pipeline.hget(buildTokenKey({ token }), "playerIndex");
+  }
 
-  return found;
+  const replies = (await pipeline.exec()) ?? [];
+
+  return tokens.find((_, index) => replies[index]?.[1] === String(playerIndex));
 };
 
-export const deleteTokensByGame = (gameId: Game["id"]): void => {
-  const tokensToDelete: Array<Token> = [];
+type DeleteTokensByGameParams = { gameId: Game["id"] };
 
-  playerTokens.forEach((meta, token) => {
-    if (meta.gameId === gameId) {
-      tokensToDelete.push(token);
-    }
-  });
+export const deleteTokensByGame = async ({
+  gameId,
+}: DeleteTokensByGameParams): Promise<void> => {
+  const redis = getRedisClient();
+  const tokensKey = buildGameKeys({ gameId }).tokens;
+  const tokens = await redis.smembers(tokensKey);
 
-  tokensToDelete.forEach((token) => {
-    playerTokens.delete(token);
-  });
-};
-
-export const getActiveConnectionCount = () => {
-  return playerTokens.size;
+  await redis.del(
+    tokensKey,
+    ...tokens.map((token) => buildTokenKey({ token })),
+  );
 };

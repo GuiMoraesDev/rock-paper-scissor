@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: milestone
-status: executing
-stopped_at: Phase 4 complete
+status: complete
+stopped_at: Phase 5 complete
 last_updated: "2026-04-24T13:20:47.241Z"
-last_activity: 2026-12-22 -- Phase 4 executed
+last_activity: 2026-12-22 -- Phase 5 executed
 progress:
   total_phases: 3
-  completed_phases: 2
+  completed_phases: 3
   total_plans: 3
-  completed_plans: 2
-  percent: 67
+  completed_plans: 3
+  percent: 100
 ---
 
 # Project State
@@ -21,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-04-23)
 
 **Core value:** Game state survives server restarts and is shared across all server instances — no player ever loses a game in progress due to infrastructure.
-**Current focus:** v1.1 Phase 5 — Tokens in Redis
+**Current focus:** v1.1 complete — merge PRs #25/#26 once REDIS_URL is set in Vercel; next: v1.2 SSE fan-out via Pub/Sub
 
 ## Current Position
 
-Phase: 5 (v1.1: 3–5)
+Phase: 5 of 5 (v1.1 complete)
 Plan: Not started
 Status: Ready to execute
-Last activity: 2026-12-22 -- Phase 4 executed
+Last activity: 2026-12-22 -- Phase 5 executed
 
-Progress: [███████░░░] 67%
+Progress: [██████████] 100%
 
 ## Performance Metrics
 
@@ -74,5 +74,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-04-23T18:04:53.376Z
-Stopped at: Phase 4 complete
+Stopped at: Phase 5 complete
 Resume file: .planning/phases/01-environment-setup/01-CONTEXT.md

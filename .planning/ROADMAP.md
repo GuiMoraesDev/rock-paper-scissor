@@ -8,7 +8,7 @@ Phase 3 does the whole sync-to-async ripple while still on Maps, with reads retu
 
 - [x] **Phase 3: Async services and explicit write-back (still on Maps)** - SVC-01, FIX-01, TEST-01
 - [x] **Phase 4: Game state in Redis** - SVC-02, SVC-03, SVC-05, FIX-03, TEST-02
-- [ ] **Phase 5: Tokens in Redis** - SVC-04, SVC-05, FIX-02
+- [x] **Phase 5: Tokens in Redis** - SVC-04, SVC-05, FIX-02
 
 ## Phase Details
 
@@ -64,4 +64,4 @@ SSE broadcasts stay per instance. A player whose stream is on another instance m
 |-------|----------------|--------|-----------|
 | 3. Async services | 1/1 | Complete | 2026-12-22 |
 | 4. Game state in Redis | 1/1 | Complete | 2026-12-22 |
-| 5. Tokens in Redis | 0/1 | Not started | - |
+| 5. Tokens in Redis | 1/1 | Complete | 2026-12-22 |

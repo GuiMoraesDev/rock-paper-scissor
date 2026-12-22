@@ -90,10 +90,9 @@ Players are identified by **HMAC-signed tokens** that bind `gameId + playerIndex
 ### `src/lib/` modules
 
 - `models/connections.model.ts` — `Map<gameId, Map<token, SSEController>>`
-- `models/playerTokens.model.ts` — `Map<token, PlayerMeta>`
 - `models/disconnectTimers.model.ts` — `Map<token, NodeJS.Timeout>`
 - `services/game.service.ts` — game CRUD + ID generation
-- `services/playerToken.service.ts` — HMAC token lifecycle, `authenticatePlayer`, `authenticateSSE`
+- `services/playerToken.service.ts` — HMAC token lifecycle, `authenticatePlayer`, `authenticateSSE`; tokens stored in Redis (`token:{t}` hash + `game:{id}:tokens` set)
 - `services/sse-connections.service.ts` — connection management, `broadcastToGame`, `sendToPlayer`
 - `services/timers.service.ts` — disconnect grace-period timers
 - `repositories/create.repository.ts` — `createGame` (create + join flows)
