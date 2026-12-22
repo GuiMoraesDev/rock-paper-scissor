@@ -120,6 +120,23 @@ describe("game.service", () => {
     expect(ttl).toBeLessThanOrEqual(3600);
   });
 
+  it("ends a game one hour after it was created, however active it is", async () => {
+    await setGame({ game: buildGame("LONG01") });
+    await getRedisClient().expire("game:LONG01:meta", 5);
+
+    await updateGame({
+      gameId: "LONG01",
+      mutate: (game) => {
+        game.currentRound = 2;
+      },
+    });
+    await markGameAbandoned({ gameId: "LONG01" });
+
+    expect(await getRedisClient().ttl("game:LONG01:meta")).toBeLessThanOrEqual(
+      5,
+    );
+  });
+
   it("keeps a finished game for at most five minutes", async () => {
     await setGame({ game: buildGame("TTLF01") });
 

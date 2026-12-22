@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import type { Game, PlayerMeta, Token } from "@/@types/game.types";
 import { getRedisClient } from "../redis/client";
-import { ACTIVE_GAME_TTL_SECONDS } from "../redis/game-ttl";
+import { MAX_GAME_LIFETIME_SECONDS } from "../redis/game-ttl";
 import { buildGameKeys, buildTokenKey } from "../redis/keys";
 import {
   deserializePlayerMeta,
@@ -249,9 +249,9 @@ export const setPlayerToken = async ({
   await getRedisClient()
     .multi()
     .hset(tokenKey, serializePlayerMeta({ meta }))
-    .expire(tokenKey, ACTIVE_GAME_TTL_SECONDS)
+    .expire(tokenKey, MAX_GAME_LIFETIME_SECONDS)
     .sadd(tokens, token)
-    .expire(tokens, ACTIVE_GAME_TTL_SECONDS)
+    .expire(tokens, MAX_GAME_LIFETIME_SECONDS)
     .exec();
 };
 

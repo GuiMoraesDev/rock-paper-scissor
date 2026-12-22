@@ -8,8 +8,8 @@
 - `updateGame` calls `refreshGameTTL` when a game is finished, so its tokens drop to 300s; `markGameAbandoned` covers tokens too.
 - Deleted `playerTokens.model.ts`, `getActiveConnectionCount`, both `forEach` scans and the remaining comments in the service; the abandoned-game timer reports failures through `captureError`.
 
-## Known limitation
-Token hashes get the 3600s TTL when created and are only shortened on finish or abandon. A game still being played more than an hour after a player joined would lose that player's token.
+## Known limitation (resolved 2026-12-22)
+Token hashes get the 3600s TTL when created. Resolved by capping every game at one hour from creation: `saveGame` and `refreshGameTTL` never extend a game's TTL, so a game always expires before (or with) its players' tokens.
 
 ## Verification
 129/129 unit, types, lint, build, e2e 5/5 twice (retries off) against docker Redis; every key in Redis carried a TTL.

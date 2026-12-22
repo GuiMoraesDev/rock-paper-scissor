@@ -4,6 +4,7 @@ import { refreshGameTTL } from "./refresh-game-ttl";
 const transaction = { expire: vi.fn(), exec: vi.fn() };
 const client = {
   smembers: vi.fn(async () => ["t1", "t2"]),
+  ttl: vi.fn(async () => 3600),
   multi: vi.fn(() => transaction),
 };
 transaction.expire.mockReturnValue(transaction);
@@ -25,5 +26,17 @@ describe("refreshGameTTL", () => {
       ["token:t2", 300],
     ]);
     expect(transaction.exec).toHaveBeenCalledTimes(1);
+  });
+
+  it("never extends a game past its remaining lifetime", async () => {
+    client.ttl.mockResolvedValueOnce(100);
+    transaction.expire.mockClear();
+
+    await refreshGameTTL({ gameId: "ABC123", ttlSeconds: 600 });
+
+    expect(client.ttl).toHaveBeenCalledWith("game:ABC123:meta");
+    expect(
+      transaction.expire.mock.calls.every(([, seconds]) => seconds === 100),
+    ).toBe(true);
   });
 });

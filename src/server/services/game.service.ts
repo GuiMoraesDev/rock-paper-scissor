@@ -3,8 +3,8 @@ import { getRedisClient } from "../redis/client";
 import { deserializeGame } from "../redis/game.serializer";
 import {
   ABANDONED_GAME_TTL_SECONDS,
-  ACTIVE_GAME_TTL_SECONDS,
   FINISHED_GAME_TTL_SECONDS,
+  MAX_GAME_LIFETIME_SECONDS,
 } from "../redis/game-ttl";
 import { buildGameKeys } from "../redis/keys";
 import { refreshGameTTL } from "../redis/refresh-game-ttl";
@@ -22,7 +22,7 @@ type SelectTTLParams = { game: Game };
 const selectTTL = ({ game }: SelectTTLParams): number =>
   game.status === "finished"
     ? FINISHED_GAME_TTL_SECONDS
-    : ACTIVE_GAME_TTL_SECONDS;
+    : MAX_GAME_LIFETIME_SECONDS;
 
 type StoredGame = { game: Game; version: number };
 

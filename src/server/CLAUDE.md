@@ -48,8 +48,8 @@ Persistence layer for games and tokens. Services import it the way they import m
 - `game.serializer.ts` — `serializeGame`, `deserializeGame` — `Game` ↔ meta hash + players/rounds JSON lists
 - `player-meta.serializer.ts` — `serializePlayerMeta`, `deserializePlayerMeta` — `PlayerMeta` ↔ hash
 - `refresh-game-ttl.ts` — `refreshGameTTL` — sets the TTL on every game key and its tokens in one `MULTI`
-- `save-game.ts` — `saveGame` — Lua compare-and-set on `meta.version`: rewrites meta/players/rounds and their TTL atomically, returns `false` on a stale version
-- `game-ttl.ts` — `ACTIVE_GAME_TTL_SECONDS` (3600), `FINISHED_GAME_TTL_SECONDS` (300), `ABANDONED_GAME_TTL_SECONDS` (600)
+- `save-game.ts` — `saveGame` — Lua compare-and-set on `meta.version`: rewrites meta/players/rounds atomically, keeps the remaining TTL when it is shorter, returns `false` on a stale version
+- `game-ttl.ts` — `MAX_GAME_LIFETIME_SECONDS` (3600), `FINISHED_GAME_TTL_SECONDS` (300), `ABANDONED_GAME_TTL_SECONDS` (600). A game's deadline is set when it is created and only ever shortens: `saveGame` and `refreshGameTTL` never extend it, so no game outlives its players' tokens
 - `client.mock.ts` — `ioredis-mock` client for unit tests: `vi.mock("@/server/redis/client", () => import("@/server/redis/client.mock"))`
 
 ## Utils
