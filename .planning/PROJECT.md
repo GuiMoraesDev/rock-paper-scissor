@@ -8,15 +8,17 @@ A real-time multiplayer Rock Paper Scissors game built on Next.js 15 App Router.
 
 Game state survives server restarts and is shared across all server instances — no player ever loses a game in progress due to infrastructure.
 
-## Current Milestone: v1.0 Redis Migration
+## Current Milestone: v1.1 Redis Service Migration
 
-**Goal:** Replace in-memory Map singletons with Redis using proper data modeling — split data structures, not a god object.
+**Goal:** Game and token state live in Redis, built on the v1.0 infrastructure (`src/server/redis/`). Concurrent writes are atomic and every key expires.
 
 **Target features:**
-- Migrate `games.model.ts` to Redis with decomposed data structures (game metadata, players, round results in separate keys)
-- Migrate `playerTokens.model.ts` to Redis with TTL-based expiry
-- Token validation reads Redis as source of truth
-- Keep `connections` and `disconnectTimers` in-memory (non-serializable)
+- `game.service.ts` and `playerToken.service.ts` read and write Redis; `games.model.ts` and `playerTokens.model.ts` are deleted
+- Services, repositories and routes are async, with explicit write-back through `updateGame`
+- Atomic read-modify-write via a Lua compare-and-set on `meta.version` (covers concurrent `submitMove`)
+- TTLs: 3600s active (refreshed on every write), 300s finished, 600s abandoned
+
+Previous milestone: v1.0 Redis Infrastructure, complete 2026-12-22 (`milestones/v1.0-*.md`).
 
 ## Requirements
 
@@ -75,6 +77,10 @@ The `Game` type already contains `roundResults: RoundResult[]` — full move his
 | Keep `connections` and `disconnectTimers` in-memory | SSE controllers and NodeJS.Timeout are non-serializable runtime objects | — Decided |
 | TTL-based expiry instead of explicit delete on game-finished | Results screen needs to read game state for ~5 min post-finish; TTL handles cleanup automatically | — Decided |
 | Token stored in Redis alongside HMAC | Redis becomes revocation source of truth; enables token invalidation without HMAC secret changes | — Active |
+| Lua compare-and-set on `meta.version` for every game update | WATCH/MULTI is unsafe on a shared singleton connection; one mechanism covers move, ready and next-round races | — Decided (v1.1) |
+| Disconnect timer expires the game (600s) instead of deleting it | With shared state, an instance with zero local connections must not delete a game another instance is serving | — Decided (v1.1) |
+| Delete the Redis-backed model files, no re-export shims | `redis/` is the persistence layer; `models/` keeps only in-memory runtime stores | — Decided (v1.1) |
+| SSE fan-out stays per instance; Pub/Sub deferred to v1.2 | Broadcasts reach only the handling instance's streams; reconnect recovers state from Redis | — Known limitation |
 
 ## Evolution
 
@@ -94,4 +100,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-04-23 — Milestone v1.0 started*
+*Last updated: 2026-12-22 — Milestone v1.1 started*
