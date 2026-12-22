@@ -1,0 +1,67 @@
+import type { Game } from "@/@types/game.types";
+
+type RedisHash = Record<string, string>;
+
+type SerializedGame = {
+  meta: RedisHash;
+  players: string[];
+  rounds: string[];
+};
+
+type SerializeGameParams = { game: Game };
+
+export const serializeGame = ({
+  game,
+}: SerializeGameParams): SerializedGame => {
+  const meta: RedisHash = {
+    id: game.id,
+    rounds: String(game.rounds),
+    currentRound: String(game.currentRound),
+    status: game.status,
+  };
+
+  if (game.winner !== undefined) meta.winner = game.winner;
+  if (game.rematchRequestedBy !== undefined) {
+    meta.rematchRequestedBy = String(game.rematchRequestedBy);
+  }
+  if (game.aiDifficulty !== undefined) meta.aiDifficulty = game.aiDifficulty;
+  if (game.aiMoveHistory !== undefined) {
+    meta.aiMoveHistory = JSON.stringify(game.aiMoveHistory);
+  }
+
+  return {
+    meta,
+    players: game.players.map((player) => JSON.stringify(player)),
+    rounds: game.roundResults.map((result) => JSON.stringify(result)),
+  };
+};
+
+export const deserializeGame = ({
+  meta,
+  players,
+  rounds,
+}: SerializedGame): Game | null => {
+  if (!meta.id) return null;
+
+  const game: Game = {
+    id: meta.id,
+    rounds: Number(meta.rounds),
+    currentRound: Number(meta.currentRound),
+    status: meta.status as Game["status"],
+    players: players.map((player) => JSON.parse(player)),
+    roundResults: rounds.map((result) => JSON.parse(result)),
+  };
+
+  if (meta.winner !== undefined) game.winner = meta.winner as Game["winner"];
+  if (meta.rematchRequestedBy !== undefined) {
+    game.rematchRequestedBy = Number(meta.rematchRequestedBy);
+  }
+  if (meta.aiDifficulty !== undefined) {
+    game.aiDifficulty = meta.aiDifficulty as Game["aiDifficulty"];
+  }
+  if (meta.aiMoveHistory !== undefined) {
+    game.aiMoveHistory = JSON.parse(meta.aiMoveHistory);
+  }
+
+  return game;
+};

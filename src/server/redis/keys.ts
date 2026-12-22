@@ -1,0 +1,22 @@
+import type { Game, Token } from "@/@types/game.types";
+
+type BuildGameKeysParams = { gameId: Game["id"] };
+
+type GameKeys = {
+  meta: string;
+  players: string;
+  rounds: string;
+  tokens: string;
+};
+
+export const buildGameKeys = ({ gameId }: BuildGameKeysParams): GameKeys => ({
+  meta: `game:${gameId}:meta`,
+  players: `game:${gameId}:players`,
+  rounds: `game:${gameId}:rounds`,
+  tokens: `game:${gameId}:tokens`,
+});
+
+type BuildTokenKeyParams = { token: Token };
+
+export const buildTokenKey = ({ token }: BuildTokenKeyParams): string =>
+  `token:${token}`;
