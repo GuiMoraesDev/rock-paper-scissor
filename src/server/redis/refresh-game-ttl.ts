@@ -11,6 +11,9 @@ export const refreshGameTTL = async ({
   const redis = getRedisClient();
   const gameKeys = buildGameKeys({ gameId });
   const tokens = await redis.smembers(gameKeys.tokens);
+  const remaining = await redis.ttl(gameKeys.meta);
+  const cappedTTL =
+    remaining > 0 ? Math.min(remaining, ttlSeconds) : ttlSeconds;
   const keys = [
     ...Object.values(gameKeys),
     ...tokens.map((token) => buildTokenKey({ token })),
@@ -18,7 +21,7 @@ export const refreshGameTTL = async ({
   const transaction = redis.multi();
 
   keys.forEach((key) => {
-    transaction.expire(key, ttlSeconds);
+    transaction.expire(key, cappedTTL);
   });
 
   await transaction.exec();

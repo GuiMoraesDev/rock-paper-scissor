@@ -7,6 +7,10 @@ const SAVE_GAME_SCRIPT = `
 local current = redis.call("HGET", KEYS[1], "version") or "0"
 if current ~= ARGV[1] then return 0 end
 
+local ttl = tonumber(ARGV[2]) * 1000
+local remaining = redis.call("PTTL", KEYS[1])
+if remaining > 0 and remaining < ttl then ttl = remaining end
+
 local metaEnd = 4 + tonumber(ARGV[3])
 local playersEnd = metaEnd + tonumber(ARGV[4])
 
@@ -15,7 +19,7 @@ redis.call("HSET", KEYS[1], "version", tostring(tonumber(ARGV[1]) + 1))
 for i = 5, metaEnd, 2 do redis.call("HSET", KEYS[1], ARGV[i], ARGV[i + 1]) end
 for i = metaEnd + 1, playersEnd do redis.call("RPUSH", KEYS[2], ARGV[i]) end
 for i = playersEnd + 1, #ARGV do redis.call("RPUSH", KEYS[3], ARGV[i]) end
-for i = 1, 4 do redis.call("EXPIRE", KEYS[i], ARGV[2]) end
+for i = 1, 4 do redis.call("PEXPIRE", KEYS[i], ttl) end
 
 return 1
 `;
