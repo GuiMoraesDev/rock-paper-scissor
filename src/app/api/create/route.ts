@@ -7,7 +7,7 @@ export const POST = async (request: Request) => {
   try {
     const body = await request.json();
     const parsed = createGameSchema.parse(body);
-    const result = createGame(parsed);
+    const result = await createGame(parsed);
 
     console.log(`Game ${result.gameId} created by ${parsed.playerName}`);
 

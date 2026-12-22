@@ -9,7 +9,7 @@ type RouteContext = { params: Promise<{ gameId: string }> };
 export const POST = async (request: Request, context: RouteContext) => {
   const { gameId } = await context.params;
 
-  const auth = authenticatePlayer({
+  const auth = await authenticatePlayer({
     request,
     gameId,
     allowedRoles: ["OWNER", "GUEST"],
@@ -19,7 +19,7 @@ export const POST = async (request: Request, context: RouteContext) => {
   const { meta, token } = auth;
 
   try {
-    const result = leaveGame({
+    const result = await leaveGame({
       gameId,
       playerIndex: meta.playerIndex,
       token,

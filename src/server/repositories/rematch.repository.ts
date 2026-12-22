@@ -6,6 +6,7 @@ import {
   getGameById,
   hasGame,
   setGame,
+  updateGame,
 } from "@/server/services/game.service";
 import {
   createPlayerToken,
@@ -24,9 +25,14 @@ type ExecuteRematchParams = { oldGame: Game; oldGameId: string };
 
 type TokenMapping = { oldToken: string; newToken: string };
 
-const executeRematch = ({ oldGame, oldGameId }: ExecuteRematchParams): void => {
+const executeRematch = async ({
+  oldGame,
+  oldGameId,
+}: ExecuteRematchParams): Promise<void> => {
   const isAIGame = oldGame.aiDifficulty !== undefined;
-  const newGameId = generateGameId({ isUnique: (id) => !hasGame(id) });
+  const newGameId = await generateGameId({
+    isUnique: async (id) => !(await hasGame({ gameId: id })),
+  });
 
   const newGame: Game = {
     id: newGameId,
@@ -46,8 +52,6 @@ const executeRematch = ({ oldGame, oldGameId }: ExecuteRematchParams): void => {
       aiMoveHistory: oldGame.aiMoveHistory ?? [],
     }),
   };
-
-  setGame({ game: newGame });
 
   const tokenMapping: TokenMapping[] = [];
 
@@ -75,6 +79,7 @@ const executeRematch = ({ oldGame, oldGameId }: ExecuteRematchParams): void => {
     tokenMapping.push({ oldToken, newToken });
   }
 
+  await setGame({ game: newGame });
   moveConnectionsToGame({ oldGameId, newGameId });
 
   const sanitizedGame = sanitizeGame({ game: newGame });
@@ -88,7 +93,7 @@ const executeRematch = ({ oldGame, oldGameId }: ExecuteRematchParams): void => {
   }
 
   deleteTokensByGame(oldGameId);
-  deleteGame(oldGameId);
+  await deleteGame({ gameId: oldGameId });
 };
 
 type RequestRematchParams = { gameId: string; playerIndex: number };
@@ -97,22 +102,27 @@ type RequestRematchResult =
   | { isAI: true }
   | { isAI: false; opponentToken: string | undefined; playerName: string };
 
-export const requestRematch = ({
+export const requestRematch = async ({
   gameId,
   playerIndex,
-}: RequestRematchParams): RequestRematchResult => {
-  const game = getGameById({ id: gameId });
+}: RequestRematchParams): Promise<RequestRematchResult> => {
+  const game = await getGameById({ id: gameId });
   if (!game) throw new ApiError("Game not found", 404);
   if (game.status !== "finished")
     throw new ApiError("Game is not finished", 409);
 
   if (game.aiDifficulty !== undefined) {
-    executeRematch({ oldGame: game, oldGameId: gameId });
+    await executeRematch({ oldGame: game, oldGameId: gameId });
     trackAction({ action: "rematch_requested", attributes: { gameId } });
     return { isAI: true };
   }
 
-  game.rematchRequestedBy = playerIndex;
+  await updateGame({
+    gameId,
+    mutate: (draft) => {
+      draft.rematchRequestedBy = playerIndex;
+    },
+  });
   trackAction({ action: "rematch_requested", attributes: { gameId } });
 
   const opponentToken = findTokenByGameAndPlayer({
@@ -129,13 +139,15 @@ export const requestRematch = ({
 
 type AcceptRematchParams = { gameId: string };
 
-export const acceptRematch = ({ gameId }: AcceptRematchParams): void => {
-  const game = getGameById({ id: gameId });
+export const acceptRematch = async ({
+  gameId,
+}: AcceptRematchParams): Promise<void> => {
+  const game = await getGameById({ id: gameId });
   if (!game) throw new ApiError("Game not found", 404);
   if (game.rematchRequestedBy === undefined)
     throw new ApiError("No rematch request pending", 409);
 
-  executeRematch({ oldGame: game, oldGameId: gameId });
+  await executeRematch({ oldGame: game, oldGameId: gameId });
   trackAction({ action: "rematch_accepted", attributes: { gameId } });
 };
 
@@ -146,21 +158,28 @@ type DenyRematchResult = {
   denyingPlayerName: string;
 };
 
-export const denyRematch = ({
+export const denyRematch = async ({
   gameId,
   playerIndex,
-}: DenyRematchParams): DenyRematchResult => {
-  const game = getGameById({ id: gameId });
-  if (!game) throw new ApiError("Game not found", 404);
-  if (game.rematchRequestedBy === undefined)
-    throw new ApiError("No rematch request pending", 409);
+}: DenyRematchParams): Promise<DenyRematchResult> => {
+  const denied = await updateGame({
+    gameId,
+    mutate: (draft) => {
+      const requestedBy = draft.rematchRequestedBy;
+      if (requestedBy === undefined)
+        throw new ApiError("No rematch request pending", 409);
 
+      draft.rematchRequestedBy = undefined;
+      return { game: draft, requestedBy };
+    },
+  });
+  if (!denied) throw new ApiError("Game not found", 404);
+
+  const { game, requestedBy } = denied;
   const requesterToken = findTokenByGameAndPlayer({
     gameId,
-    playerIndex: game.rematchRequestedBy,
+    playerIndex: requestedBy,
   });
-
-  game.rematchRequestedBy = undefined;
   trackAction({ action: "rematch_denied", attributes: { gameId } });
 
   return {

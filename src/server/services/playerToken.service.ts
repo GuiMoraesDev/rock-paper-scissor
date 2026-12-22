@@ -113,11 +113,11 @@ type AuthenticatePlayerParams = {
   allowedRoles: PlayerMeta["role"][];
 };
 
-export const authenticatePlayer = ({
+export const authenticatePlayer = async ({
   request,
   gameId,
   allowedRoles,
-}: AuthenticatePlayerParams): AuthResult => {
+}: AuthenticatePlayerParams): Promise<AuthResult> => {
   const token = request.headers.get("X-Player-Token");
   if (!token) {
     return {
@@ -154,7 +154,7 @@ export const authenticatePlayer = ({
   }
 
   // Verify game still exists
-  if (!getGameById({ id: gameId })) {
+  if (!(await getGameById({ id: gameId }))) {
     return {
       success: false,
       response: Response.json({ error: "Game not found" }, { status: 404 }),
@@ -177,10 +177,10 @@ export const authenticatePlayer = ({
 
 type AuthenticateSSEParams = { request: Request; gameId: string };
 
-export const authenticateSSE = ({
+export const authenticateSSE = async ({
   request,
   gameId,
-}: AuthenticateSSEParams): AuthResult => {
+}: AuthenticateSSEParams): Promise<AuthResult> => {
   const url = new URL(request.url);
   const token = url.searchParams.get("token");
   if (!token) {
@@ -216,7 +216,7 @@ export const authenticateSSE = ({
     };
   }
 
-  if (!getGameById({ id: gameId })) {
+  if (!(await getGameById({ id: gameId }))) {
     return {
       success: false,
       response: Response.json({ error: "Game not found" }, { status: 404 }),

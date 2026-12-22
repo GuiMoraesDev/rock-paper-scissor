@@ -14,11 +14,13 @@ type CreateGameResult = {
   game: GameState;
 };
 
-export const createGame = ({
+export const createGame = async ({
   playerName,
   rounds,
-}: CreateGameSchemaProps): CreateGameResult => {
-  const gameId = generateGameId({ isUnique: (id) => !hasGame(id) });
+}: CreateGameSchemaProps): Promise<CreateGameResult> => {
+  const gameId = await generateGameId({
+    isUnique: async (id) => !(await hasGame({ gameId: id })),
+  });
   const playerToken = createPlayerToken({
     gameId,
     playerIndex: 0,
@@ -41,7 +43,7 @@ export const createGame = ({
     status: "waiting",
   };
 
-  setGame({ game });
+  await setGame({ game });
   setPlayerToken({
     token: playerToken,
     meta: { gameId, playerIndex: 0, role: "OWNER" },

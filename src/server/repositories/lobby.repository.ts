@@ -1,6 +1,10 @@
 import type { AIDifficulty, Game, GameState, Move } from "@/@types/game.types";
 import { log, trackAction } from "@/lib/monitoring";
-import { deleteGame, getGameById } from "@/server/services/game.service";
+import {
+  deleteGame,
+  getGameById,
+  updateGame,
+} from "@/server/services/game.service";
 import {
   deletePlayerToken,
   deleteTokensByGame,
@@ -30,15 +34,13 @@ type MarkPlayerReadyParams = { gameId: string; playerIndex: number };
 
 type MarkPlayerReadyResult = { game: GameState };
 
-export const markPlayerReady = ({
-  gameId,
-  playerIndex,
-}: MarkPlayerReadyParams): MarkPlayerReadyResult => {
-  const game = getGameById({ id: gameId });
-  if (!game) throw new ApiError("Game not found", 404);
+type ApplyPlayerReadyParams = { game: Game; playerIndex: number };
 
+const applyPlayerReady = ({
+  game,
+  playerIndex,
+}: ApplyPlayerReadyParams): boolean => {
   game.players[playerIndex].ready = true;
-  trackAction({ action: "player_ready", attributes: { gameId, playerIndex } });
 
   const allReady =
     game.players.length === 2 && game.players.every((p) => p.ready);
@@ -49,10 +51,6 @@ export const markPlayerReady = ({
     for (const player of game.players) {
       player.move = null;
     }
-    trackAction({
-      action: "game_started",
-      attributes: { gameId, gameType: game.aiDifficulty ? "ai" : "human" },
-    });
 
     if (game.aiDifficulty) {
       const history = buildAIMoveHistory({ game });
@@ -64,6 +62,31 @@ export const markPlayerReady = ({
     }
   }
 
+  return allReady;
+};
+
+export const markPlayerReady = async ({
+  gameId,
+  playerIndex,
+}: MarkPlayerReadyParams): Promise<MarkPlayerReadyResult> => {
+  const result = await updateGame({
+    gameId,
+    mutate: (draft) => ({
+      allReady: applyPlayerReady({ game: draft, playerIndex }),
+      game: draft,
+    }),
+  });
+  if (!result) throw new ApiError("Game not found", 404);
+
+  const { allReady, game } = result;
+  trackAction({ action: "player_ready", attributes: { gameId, playerIndex } });
+  if (allReady) {
+    trackAction({
+      action: "game_started",
+      attributes: { gameId, gameType: game.aiDifficulty ? "ai" : "human" },
+    });
+  }
+
   return { game: sanitizeGame({ game }) };
 };
 
@@ -71,28 +94,33 @@ type AddAIPlayerParams = { gameId: string; difficulty: AIDifficulty };
 
 type AddAIPlayerResult = { game: GameState };
 
-export const addAIPlayer = ({
+export const addAIPlayer = async ({
   gameId,
   difficulty,
-}: AddAIPlayerParams): AddAIPlayerResult => {
-  const game = getGameById({ id: gameId });
-  if (!game) throw new ApiError("Game not found", 404);
-
-  if (game.players.length >= 2) throw new ApiError("Game is full", 409);
-  if (game.status !== "waiting")
-    throw new ApiError("Game already started", 409);
+}: AddAIPlayerParams): Promise<AddAIPlayerResult> => {
   if (!AI_DIFFICULTIES.includes(difficulty))
     throw new ApiError("Invalid difficulty", 400);
 
-  game.players.push({
-    id: "ai-bot",
-    name: `AI (${difficulty})`,
-    ready: true,
-    move: null,
-    score: 0,
+  const game = await updateGame({
+    gameId,
+    mutate: (draft) => {
+      if (draft.players.length >= 2) throw new ApiError("Game is full", 409);
+      if (draft.status !== "waiting")
+        throw new ApiError("Game already started", 409);
+
+      draft.players.push({
+        id: "ai-bot",
+        name: `AI (${difficulty})`,
+        ready: true,
+        move: null,
+        score: 0,
+      });
+      draft.aiDifficulty = difficulty;
+      draft.aiMoveHistory = [];
+      return draft;
+    },
   });
-  game.aiDifficulty = difficulty;
-  game.aiMoveHistory = [];
+  if (!game) throw new ApiError("Game not found", 404);
 
   log.info({ message: "AI player added", context: { gameId, difficulty } });
   trackAction({
@@ -107,16 +135,24 @@ type KickPlayerParams = { gameId: string };
 
 type KickPlayerResult = { game: GameState };
 
-export const kickPlayer = ({ gameId }: KickPlayerParams): KickPlayerResult => {
-  const game = getGameById({ id: gameId });
-  if (!game || game.players.length < 2)
-    throw new ApiError("No player to kick", 409);
-  if (game.status !== "waiting")
-    throw new ApiError("Cannot kick during active game", 409);
-
+export const kickPlayer = async ({
+  gameId,
+}: KickPlayerParams): Promise<KickPlayerResult> => {
   const kickedToken = findTokenByGameAndPlayer({ gameId, playerIndex: 1 });
 
-  game.players.splice(1, 1);
+  const game = await updateGame({
+    gameId,
+    mutate: (draft) => {
+      if (draft.players.length < 2)
+        throw new ApiError("No player to kick", 409);
+      if (draft.status !== "waiting")
+        throw new ApiError("Cannot kick during active game", 409);
+
+      draft.players.splice(1, 1);
+      return draft;
+    },
+  });
+  if (!game) throw new ApiError("No player to kick", 409);
   trackAction({ action: "player_kicked", attributes: { gameId } });
 
   if (kickedToken) {
@@ -144,16 +180,16 @@ type LeaveGameResult =
   | { destroyed: true }
   | { destroyed: false; game: GameState };
 
-export const leaveGame = ({
+export const leaveGame = async ({
   gameId,
   playerIndex,
   token,
   role,
-}: LeaveGameParams): LeaveGameResult => {
-  const game = getGameById({ id: gameId });
-  if (!game) throw new ApiError("Game not found", 404);
-
+}: LeaveGameParams): Promise<LeaveGameResult> => {
   if (role === "OWNER") {
+    const game = await getGameById({ id: gameId });
+    if (!game) throw new ApiError("Game not found", 404);
+
     const playerName = game.players[playerIndex]?.name ?? "Unknown player";
     broadcastToGame({
       gameId,
@@ -161,14 +197,22 @@ export const leaveGame = ({
       data: { playerName },
     });
     deleteTokensByGame(gameId);
-    deleteGame(gameId);
+    await deleteGame({ gameId });
     removeGameConnections(gameId);
     trackAction({ action: "player_left", attributes: { gameId, role } });
     return { destroyed: true };
   }
 
-  game.players.splice(playerIndex, 1);
-  game.status = "waiting";
+  const game = await updateGame({
+    gameId,
+    mutate: (draft) => {
+      draft.players.splice(playerIndex, 1);
+      draft.status = "waiting";
+      return draft;
+    },
+  });
+  if (!game) throw new ApiError("Game not found", 404);
+
   deletePlayerToken(token);
   removeConnection({ gameId, token });
   trackAction({ action: "player_left", attributes: { gameId, role } });

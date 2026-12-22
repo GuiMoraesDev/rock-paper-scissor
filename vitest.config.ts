@@ -8,6 +8,10 @@ export default defineConfig({
     environment: "jsdom",
     setupFiles: ["./vitest.setup.ts"],
     globals: true,
+    env: {
+      PLAYER_TOKEN_SECRET:
+        "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+    },
     exclude: ["src/tests/e2e/**", "node_modules/**"],
   },
   resolve: {

@@ -26,7 +26,7 @@ Models are singletons. Only services import them.
 
 Each service owns exactly one model.
 
-- `game.service.ts` — `setGame`, `deleteGame`, `hasGame`, `getGameById`, `getGameCount`, `generateGameId`
+- `game.service.ts` — `setGame`, `deleteGame`, `hasGame`, `getGameById`, `updateGame`, `generateGameId` — all async; reads return copies, so every mutation goes through `updateGame` (or an explicit `setGame`). Keep side effects (`trackAction`, broadcasts, token writes) outside `mutate`
 - `playerToken.service.ts` — `createPlayerToken`, `authenticatePlayer`, `authenticateSSE`, `getPlayerMeta`, `setPlayerToken`, `deletePlayerToken`, `findTokenByGameAndPlayer`, `deleteTokensByGame`, `getActiveConnectionCount`
 - `sse-connections.service.ts` — `addConnection`, `removeConnection`, `hasConnection`, `getGameConnectionCount`, `broadcastToGame`, `sendToPlayer`, `moveConnectionsToGame`, `removeGameConnections`
 - `timers.service.ts` — `setDisconnectTimer`, `clearDisconnectTimer`, `getDisconnectTimer`

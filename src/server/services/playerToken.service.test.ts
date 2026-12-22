@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("./game.service", () => ({ getGameById: () => ({ id: "game" }) }));
+vi.mock("./game.service", () => ({
+  getGameById: async () => ({ id: "game" }),
+}));
 
 const VALID_SECRET =
   "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
@@ -54,8 +56,8 @@ describe("playerToken.service PLAYER_TOKEN_SECRET validation", () => {
       meta: { gameId: "game", playerIndex: 0, role: "OWNER" },
     });
 
-    expect(second.authenticateSSE({ request, gameId: "game" }).success).toBe(
-      true,
-    );
+    expect(
+      (await second.authenticateSSE({ request, gameId: "game" })).success,
+    ).toBe(true);
   });
 });

@@ -9,11 +9,15 @@ type RouteContext = { params: Promise<{ gameId: string }> };
 export const POST = async (request: Request, context: RouteContext) => {
   const { gameId } = await context.params;
 
-  const auth = authenticatePlayer({ request, gameId, allowedRoles: ["OWNER"] });
+  const auth = await authenticatePlayer({
+    request,
+    gameId,
+    allowedRoles: ["OWNER"],
+  });
   if (!auth.success) return auth.response;
 
   try {
-    const result = kickPlayer({ gameId });
+    const result = await kickPlayer({ gameId });
 
     broadcastToGame({
       gameId,

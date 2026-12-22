@@ -10,7 +10,11 @@ type RouteContext = { params: Promise<{ gameId: string }> };
 export const POST = async (request: Request, context: RouteContext) => {
   const { gameId } = await context.params;
 
-  const auth = authenticatePlayer({ request, gameId, allowedRoles: ["OWNER"] });
+  const auth = await authenticatePlayer({
+    request,
+    gameId,
+    allowedRoles: ["OWNER"],
+  });
 
   if (!auth.success) return auth.response;
 
@@ -18,7 +22,7 @@ export const POST = async (request: Request, context: RouteContext) => {
     const body = await request.json();
     const { difficulty } = addAISchema.parse(body);
 
-    const result = addAIPlayer({ gameId, difficulty });
+    const result = await addAIPlayer({ gameId, difficulty });
 
     broadcastToGame({
       gameId,
