@@ -1,4 +1,4 @@
-import type { AIDifficulty, GameState, Move } from "@/lib/types";
+import type { AIDifficulty, GameState, Move } from "@/@types/game.types";
 import { api } from "./api";
 
 type CreateGamePayload = { playerName: string; rounds: number };

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import "@/styles/globals.css";
 import { Toaster } from "@/components/atoms/Toaster";
-import { QueryProvider } from "@/providers/QueryProvider";
+import { AppProvider } from "@/providers/AppProvider";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://rock-paper-scissor.guimoraes.dev/"),
@@ -37,7 +37,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="h-dvh font-fun">
-        <QueryProvider>{children}</QueryProvider>
+        <AppProvider>{children}</AppProvider>
 
         <Toaster />
       </body>

@@ -1,0 +1,52 @@
+# src/server — Server-side Infrastructure
+
+Pure server-side module. No browser APIs, no HTTP concerns. Follows a strict layered architecture: routes → repositories → services → models.
+
+**Never skip a layer.** Routes must not import models directly.
+
+## Layer responsibilities
+
+| Layer | Location | Role |
+|---|---|---|
+| Models | `models/` | In-memory `Map` singletons — raw data stores |
+| Services | `services/` | Named functions over a single model — no HTTP concerns |
+| Repositories | `repositories/` | Compose services into one domain action per route |
+| Utils | `utils/` | Pure helpers with no model dependencies |
+
+## Models
+
+- `games.model.ts` — `games: Map<gameId, Game>`
+- `connections.model.ts` — `connections: Map<gameId, Map<token, SSEController>>`
+- `playerTokens.model.ts` — `playerTokens: Map<token, PlayerMeta>`
+- `disconnectTimers.model.ts` — `disconnectTimers: Map<token, NodeJS.Timeout>`
+
+Models are singletons. Only services import them.
+
+## Services
+
+Each service owns exactly one model.
+
+- `game.service.ts` — `setGame`, `deleteGame`, `hasGame`, `getGameById`, `getGameCount`, `generateGameId`
+- `playerToken.service.ts` — `createPlayerToken`, `authenticatePlayer`, `authenticateSSE`, `getPlayerMeta`, `setPlayerToken`, `deletePlayerToken`, `findTokenByGameAndPlayer`, `deleteTokensByGame`, `getActiveConnectionCount`
+- `sse-connections.service.ts` — `addConnection`, `removeConnection`, `hasConnection`, `getGameConnectionCount`, `broadcastToGame`, `sendToPlayer`, `moveConnectionsToGame`, `removeGameConnections`
+- `timers.service.ts` — `setDisconnectTimer`, `clearDisconnectTimer`, `getDisconnectTimer`
+
+## Repositories
+
+One file per route domain. Each exported function maps to one API action.
+
+- `create.repository.ts` — `createGame`
+- `join.repository.ts` — `joinGame`
+- `lobby.repository.ts` — `markPlayerReady`, `addAIPlayer`, `kickPlayer`, `leaveGame`
+- `game.repository.ts` — `submitMove`, `advanceToNextRound`
+- `rematch.repository.ts` — `requestRematch`, `acceptRematch`, `denyRematch`
+
+## Utils
+
+Pure functions — no model or service imports.
+
+- `errors.ts` — `ApiError` (extends `Error` with `.status`)
+- `capture-error.ts` — `handleApiError`, `captureApiError` (Sentry)
+- `resolve-round.ts` — `resolveRound` — determines round winner from two moves
+- `generate-ai-move.ts` — `generateAIMove` — picks AI move based on difficulty + history
+- `sanitize-game.ts` — `sanitizeGame` — strips server-only fields before broadcasting
