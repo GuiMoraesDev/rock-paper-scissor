@@ -21,7 +21,7 @@ async function joinGame(page: Page, playerName: string, gameCode: string) {
   await page.getByTestId("next-step-button").click();
   await page.getByTestId("game-code-input").fill(gameCode);
   await page.getByTestId("join-game-button").click();
-  await expect(page.getByTestId("game-code")).toBeVisible();
+  await expect(page.getByTestId("ready-button")).toBeVisible();
 }
 
 async function bothPlayersReady(player1: Page, player2: Page) {
@@ -71,8 +71,8 @@ test.describe("Rock Paper Scissors - Full Game", () => {
     await expect(player2.getByTestId("game-finished-screen")).toBeVisible();
 
     // Player 1 won (rock beats scissors)
-    await expect(player1.getByTestId("game-result")).toContainText("You Win!");
-    await expect(player2.getByTestId("game-result")).toContainText("You Lose!");
+    await expect(player1.getByTestId("game-result")).toContainText("You win!");
+    await expect(player2.getByTestId("game-result")).toContainText("You lose!");
 
     // Rematch button is visible
     await expect(player1.getByTestId("rematch-button")).toBeVisible();
@@ -106,8 +106,8 @@ test.describe("Rock Paper Scissors - Full Game", () => {
     await expect(player2.getByTestId("game-finished-screen")).toBeVisible();
 
     // Player 1 wins (paper beats rock)
-    await expect(player1.getByTestId("game-result")).toContainText("You Win!");
-    await expect(player2.getByTestId("game-result")).toContainText("You Lose!");
+    await expect(player1.getByTestId("game-result")).toContainText("You win!");
+    await expect(player2.getByTestId("game-result")).toContainText("You lose!");
 
     // Round by Round section shows the result
     await expect(player1.getByTestId("round-by-round")).toBeVisible();
@@ -137,7 +137,7 @@ test.describe("Rock Paper Scissors - Full Game", () => {
     await makeMove(player2, "scissors");
     await expect(player1.getByTestId("round-result-screen")).toBeVisible();
     // Only one player needs to click Next Round — the server transitions both
-    await player1.getByTestId("next-round-button").click({ force: true });
+    await player1.getByTestId("next-round-button").click();
 
     // Round 2: Player 2 wins (paper beats rock)
     await expect(player1.getByTestId("gameplay-screen")).toBeVisible();
@@ -145,7 +145,7 @@ test.describe("Rock Paper Scissors - Full Game", () => {
     await makeMove(player1, "rock");
     await makeMove(player2, "paper");
     await expect(player1.getByTestId("round-result-screen")).toBeVisible();
-    await player1.getByTestId("next-round-button").click({ force: true });
+    await player1.getByTestId("next-round-button").click();
 
     // Round 3: Player 1 wins (scissors beats paper) — last round goes to Game Over
     await expect(player1.getByTestId("gameplay-screen")).toBeVisible();
@@ -158,8 +158,8 @@ test.describe("Rock Paper Scissors - Full Game", () => {
     await expect(player2.getByTestId("game-finished-screen")).toBeVisible();
 
     // Player 1 wins overall (2-1)
-    await expect(player1.getByTestId("game-result")).toContainText("You Win!");
-    await expect(player2.getByTestId("game-result")).toContainText("You Lose!");
+    await expect(player1.getByTestId("game-result")).toContainText("You win!");
+    await expect(player2.getByTestId("game-result")).toContainText("You lose!");
 
     // Round by Round section visible
     await expect(player1.getByTestId("round-by-round")).toBeVisible();
@@ -198,5 +198,26 @@ test.describe("Rock Paper Scissors - Full Game", () => {
 
     await player1Context.close();
     await player2Context.close();
+  });
+
+  test("plays the whole fight when motion is allowed", async ({ browser }) => {
+    const options = { reducedMotion: "no-preference" } as const;
+    const player1 = await (await browser.newContext(options)).newPage();
+    const player2 = await (await browser.newContext(options)).newPage();
+
+    await createGame(player1, "Ivy", 3);
+    await joinGame(player2, "Jack", await getGameCode(player1));
+    await bothPlayersReady(player1, player2);
+
+    for (const round of [1, 2]) {
+      await makeMove(player1, "paper");
+      await makeMove(player2, "rock");
+      await expect(player1.getByTestId("skip-fight-button")).toBeVisible();
+      await expect(player1.getByTestId("game-result")).toHaveText("Crushed it");
+      if (round === 1) await player1.getByTestId("next-round-button").click();
+    }
+
+    await player1.context().close();
+    await player2.context().close();
   });
 });

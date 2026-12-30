@@ -1,14 +1,31 @@
 "use client";
 
-import clsx from "clsx";
-import { AnimatePresence, motion } from "framer-motion";
+import { useCallback, useState } from "react";
 import { Button } from "@/components/atoms/Button";
-import { toast } from "@/components/atoms/Toaster";
+import { Stage } from "@/components/atoms/Stage";
+import { Window } from "@/components/atoms/Window";
+import { paintCard } from "@/lib/stage/paint-card";
+import { paintEmptySeat } from "@/lib/stage/paint-empty-seat";
+import { paintTick } from "@/lib/stage/paint-tick";
+import type { Painter } from "@/lib/stage/stage.types";
+import { getProgress } from "@/lib/stage/tween/get-progress";
+import { mixNumbers } from "@/lib/stage/tween/mix-numbers";
 import { useGameSSE } from "../../../../_src/providers/GameSSEProvider";
 import { useLeaveGameMutation } from "../../hooks/useLeaveGameMutation";
 import { AddAIButton } from "./_src/components/AddAIButton";
+import { CodeButton } from "./_src/components/CodeButton";
+import { HostLine } from "./_src/components/HostLine";
 import { KickPlayerButton } from "./_src/components/KickPlayerButton";
 import { ReadyButton } from "./_src/components/ReadyButton";
+import { SeatTag } from "./_src/components/SeatTag";
+
+const DROP_LENGTH = 350;
+const HOP_HEIGHT = 3;
+
+type HopParams = { painter: Painter; isReady: boolean };
+
+const measureHop = ({ painter: { step, isStill }, isReady }: HopParams) =>
+  isReady && !isStill && step % 8 < 4 ? HOP_HEIGHT : 0;
 
 type LobbyViewProps = {
   gameId: string;
@@ -18,142 +35,102 @@ export const LobbyView = ({ gameId }: LobbyViewProps) => {
   const { game, playerIndex } = useGameSSE();
   const { mutate: leaveGame, isPending: isLeaving } = useLeaveGameMutation();
 
-  if (!game) return null;
+  const me = game?.players[playerIndex];
+  const rival = game?.players[1 - playerIndex];
+  const hasRival = Boolean(rival);
+  const isMeReady = Boolean(me?.ready);
+  const isRivalReady = Boolean(rival?.ready);
+  const [seatedAt, setSeatedAt] = useState(0);
+  const [wasSeated, setWasSeated] = useState(hasRival);
 
-  const isReady = game.players[playerIndex]?.ready;
+  if (hasRival !== wasSeated) {
+    setWasSeated(hasRival);
+    setSeatedAt(performance.now());
+  }
 
-  const handleCopyGameCode = () => {
-    navigator.clipboard.writeText(game.id);
-    toast.success("code copied to clipboard");
-  };
+  const paint = useCallback(
+    (painter: Painter) => {
+      const { layout, now, step, isStill } = painter;
+      const { mySeat, rivalSeat, host, isWide } = layout;
+
+      if (hasRival) {
+        const fall = isStill
+          ? 1
+          : getProgress({ time: now - seatedAt, from: 0, to: DROP_LENGTH });
+        paintCard({
+          painter,
+          name: "back-coin-alt",
+          at: {
+            x: rivalSeat.x,
+            y:
+              mixNumbers({ from: -40, to: rivalSeat.y, progress: fall ** 2 }) -
+              measureHop({ painter, isReady: isRivalReady }),
+          },
+        });
+      } else paintEmptySeat({ painter, at: rivalSeat });
+
+      paintCard({
+        painter,
+        name: "back-coin",
+        at: {
+          x: mySeat.x,
+          y: mySeat.y - measureHop({ painter, isReady: isMeReady }),
+        },
+      });
+      paintTick({
+        painter,
+        pose: "wave",
+        foot: !isStill && step % 8 < 4 ? 1 : 0,
+        at: host,
+        gaze: { x: isWide ? 0.8 : -0.6, y: -0.6 },
+      });
+    },
+    [hasRival, isMeReady, isRivalReady, seatedAt],
+  );
+
+  if (!game || !me) return null;
+
+  const isOwner = playerIndex === 0;
+  const rounds = game.rounds === 1 ? "1 round" : `${game.rounds} rounds`;
 
   return (
-    <AnimatePresence mode="wait">
-      <motion.div
-        key="lobby"
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: -20 }}
-        transition={{ duration: 0.3 }}
+    <Stage scene="night" paint={paint} data-testid="lobby-screen">
+      <h1 className="sr-only">Lobby</h1>
+      <SeatTag
+        seat="rivalSeat"
+        data-testid={rival ? `player-${1 - playerIndex}` : "waiting-opponent"}
+        note={rival && (rival.ready ? ": ready!" : " is here")}
       >
-        <section
-          data-testid="lobby-screen"
-          className="flex flex-col items-center gap-8 text-center w-full max-w-lg"
+        {rival?.name ?? "No rival yet..."}
+      </SeatTag>
+      <SeatTag
+        seat="mySeat"
+        data-testid={`player-${playerIndex}`}
+        note={me.ready ? ": ready!" : undefined}
+      >
+        {me.name}
+      </SeatTag>
+      {rival && isOwner && (
+        <KickPlayerButton gameId={gameId} playerName={rival.name} />
+      )}
+      {!rival && <CodeButton code={game.id} />}
+      <HostLine>{rival ? `${rounds}. Go!` : `${rounds}.`}</HostLine>
+      <p className="sr-only">{rounds}</p>
+
+      <Window className="absolute inset-x-2 bottom-2 z-10 grid grid-cols-[1fr_1.6fr] gap-3 text-center wide:inset-x-auto wide:left-1/2 wide:w-[31.25rem] wide:-translate-x-1/2">
+        <Button
+          data-testid="leave-game-button"
+          disabled={isLeaving}
+          onClick={() => leaveGame({ gameId })}
         >
-          <header className="flex flex-col gap-2">
-            <motion.h2
-              initial={{ opacity: 0, y: -20 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="font-fun text-4xl md:text-5xl text-rps-blue"
-            >
-              Game Lobby
-            </motion.h2>
-
-            <p className="font-fun text-lg text-gray-400">Game Code</p>
-
-            <motion.button
-              type="button"
-              data-testid="game-code"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              className={clsx(
-                "font-fun text-4xl text-center md:text-5xl tracking-[0.4em] indent-[0.4em] text-gray-800",
-                "bg-gray-50 rounded-2xl py-4 px-6 border-3 border-gray-200",
-                "cursor-pointer hover:border-rps-blue transition-colors shadow-md",
-              )}
-              onClick={handleCopyGameCode}
-              title="Click to copy"
-            >
-              {game.id}
-            </motion.button>
-
-            <p className="font-fun text-sm text-gray-400">
-              Click code to copy • Share with your friend!
-            </p>
-          </header>
-
-          <p className="font-fun text-xl text-gray-500">
-            Best of {game.rounds} round{game.rounds > 1 ? "s" : ""}
-          </p>
-
-          <section className="flex flex-col gap-4 w-full">
-            <p className="font-fun text-2xl text-gray-600">Players</p>
-
-            {game.players.map((player, idx) => (
-              <motion.article
-                key={player.name}
-                data-testid={`player-${idx}`}
-                initial={{ opacity: 0, x: idx === 0 ? -30 : 30 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: idx * 0.15 }}
-                className={clsx(
-                  "relative flex items-center justify-between rounded-xl px-6 py-4",
-                  "bg-white border-3 transition-colors shadow-sm",
-                  player.ready ? "border-green-400" : "border-gray-200",
-                )}
-              >
-                <span className="font-fun text-xl md:text-2xl text-gray-800">
-                  {idx === playerIndex ? "👉 " : ""}
-                  {player.name}
-                </span>
-
-                <span
-                  className={clsx(
-                    "font-fun text-lg",
-                    player.ready ? "text-green-500" : "text-gray-400",
-                  )}
-                >
-                  {player.ready ? "✅ Ready!" : "⏳ Waiting..."}
-                </span>
-
-                {playerIndex === 0 && idx === 1 && (
-                  <KickPlayerButton gameId={gameId} />
-                )}
-              </motion.article>
-            ))}
-
-            {game.players.length < 2 && (
-              <motion.span
-                data-testid="waiting-opponent"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                className={clsx(
-                  "relative flex items-center justify-center w-full",
-                  "bg-gray-50 rounded-xl px-6 py-4 border-3 border-dashed border-gray-200",
-                )}
-              >
-                <p className="font-fun text-xl text-gray-300">
-                  Waiting for opponent...
-                </p>
-
-                {playerIndex === 0 && <AddAIButton gameId={gameId} />}
-              </motion.span>
-            )}
-          </section>
-
-          {isReady ? (
-            <motion.p
-              animate={{ opacity: [0.5, 1, 0.5] }}
-              transition={{ duration: 2, repeat: Infinity }}
-              className="font-fun text-2xl text-green-500"
-            >
-              Waiting for opponent to be ready...
-            </motion.p>
-          ) : (
-            <ReadyButton gameId={gameId} disabled={game.players.length < 2} />
-          )}
-
-          <Button
-            variant="ghost"
-            size="sm"
-            data-testid="leave-game-button"
-            disabled={isLeaving}
-            onClick={() => leaveGame({ gameId })}
-          >
-            ← {playerIndex === 0 ? "Destroy & Leave" : "Leave Game"}
-          </Button>
-        </section>
-      </motion.div>
-    </AnimatePresence>
+          Leave
+        </Button>
+        {rival ? (
+          <ReadyButton gameId={gameId} isReady={me.ready} />
+        ) : (
+          <AddAIButton gameId={gameId} />
+        )}
+      </Window>
+    </Stage>
   );
 };

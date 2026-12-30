@@ -45,9 +45,7 @@ export default function GameIdLayout({ children, params }: LayoutProps) {
   return (
     <GameNotFoundProvider>
       <GameSSEProvider gameId={gameId}>
-        <main className="min-h-dvh flex items-center justify-center p-4">
-          <GameLayoutInner>{children}</GameLayoutInner>
-        </main>
+        <GameLayoutInner>{children}</GameLayoutInner>
       </GameSSEProvider>
     </GameNotFoundProvider>
   );

@@ -36,7 +36,7 @@ Players are identified by **HMAC-signed tokens** that bind `gameId + playerIndex
 ### Animations
 
 - Use **Framer Motion** (`motion.*` components, `AnimatePresence`) for component transitions and interactive animations (hover, tap, entrance/exit).
-- Use **Tailwind CSS animations** for simple, declarative effects (`animate-float`, `animate-bounce-in`, `animate-pulse`, etc.).
+- Use **Tailwind CSS animations** for simple, declarative effects (`animate-drop-in`, `animate-pulse`, etc.).
 - Framer Motion is globally mocked in `vitest.setup.ts` — unit tests render motion components as plain DOM elements. No special test setup needed per component.
 
 ### Testing
@@ -117,14 +117,15 @@ Players are identified by **HMAC-signed tokens** that bind `gameId + playerIndex
 
 Organized using **Atomic Design** — see `src/components/CLAUDE.md` for full conventions.
 
-- `atoms/` — Generic reusable primitives (Button, Input, Toast, Toaster, Modal)
+- `atoms/` — Generic reusable primitives (Button, Input, Toaster, Modal, Stage, Window)
 
 Page-specific components live inside each page's `_src/` directory, not in the shared `src/components/` tree. Game phase pages (`[gameId]/lobby`, `[gameId]/game`, `[gameId]/results`) each delegate to a `*View` component in `_src/views/` (e.g. `LobbyView`, `GameView`, `ResultsView`). Views call `useGameSSE()` directly and compose sub-components from their own `_src/components/` directory. Each component has its own folder with barrel file and co-located unit test. Interactive elements should have `data-testid` attributes for e2e test targeting.
 
 ## Styling
 
-- Tailwind with custom theme in `tailwind.config.js`: colors (`rps-blue`, `rps-red`, `rps-yellow`), Fredoka font (`font-fun`)
-- Custom animations in `tailwind.config.js`: `bounce-in`, `pulse-glow`, `slide-in-left`
+- Tailwind with custom theme in `tailwind.config.js`: 16-bit palette (`ink`, `night`, `indigo`, `cream`, `gold`, ...), Jersey 15 font (`font-fun`), `wide:` for the desktop layout
+- `1rem` is always 8 art pixels (`--art-pixel` in `globals.css`), so sizes in `rem` line up with the canvas
+- Scenes are painted on a canvas by the `Stage` atom with the `paint*` functions in `src/lib/stage/`; `arrangeStage` holds every position
 - Path alias `@/*` maps to `src/`
 - Use `clsx` for composing Tailwind classes. Prefer arrays of strings for readability over template literals:
   ```ts

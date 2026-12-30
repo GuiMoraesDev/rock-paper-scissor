@@ -58,6 +58,7 @@ type GameSSEContextValue = {
   playerIndex: number;
   error: GameError;
   lastRoundResult: RoundResult | null;
+  fightStartedAt: number | null;
   rematchState: RematchState;
   rematchRequesterName: string;
   markRematchSent: () => void;
@@ -90,6 +91,7 @@ export const GameSSEProvider = ({ gameId, children }: GameSSEProviderProps) => {
   const [lastRoundResult, setLastRoundResult] = useState<RoundResult | null>(
     null,
   );
+  const [fightStartedAt, setFightStartedAt] = useState<number | null>(null);
   const [rematchState, setRematchState] = useState<RematchState>("idle");
   const [rematchRequesterName, setRematchRequesterName] = useState("");
 
@@ -165,6 +167,7 @@ export const GameSSEProvider = ({ gameId, children }: GameSSEProviderProps) => {
 
       setGame(gameState);
       setLastRoundResult(roundResult);
+      setFightStartedAt(performance.now());
 
       const isAIGame = gameState.players.some((p: { name: string }) =>
         p.name.startsWith("AI ("),
@@ -259,6 +262,7 @@ export const GameSSEProvider = ({ gameId, children }: GameSSEProviderProps) => {
         playerIndex,
         error,
         lastRoundResult,
+        fightStartedAt,
         rematchState,
         rematchRequesterName,
         markRematchSent,

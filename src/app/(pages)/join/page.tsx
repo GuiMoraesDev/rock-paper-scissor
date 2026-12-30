@@ -7,9 +7,5 @@ type JoinPageProps = {
 export default async function JoinPage({ searchParams }: JoinPageProps) {
   const { code } = await searchParams;
 
-  return (
-    <main className="min-h-dvh flex flex-col items-center justify-center">
-      <JoinForm code={code} />
-    </main>
-  );
+  return <JoinForm code={code} />;
 }

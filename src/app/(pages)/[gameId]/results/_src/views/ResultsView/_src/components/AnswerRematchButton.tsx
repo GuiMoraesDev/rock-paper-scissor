@@ -22,11 +22,10 @@ export const AnswerRematchButton = ({ gameId }: AnswerRematchButtonProps) => {
     acceptRematchMutation.isPending || denyRematchMutation.isPending;
 
   return (
-    <div className="flex gap-4">
+    <div className="grid grid-cols-2 gap-3">
       <Button
         data-testid="accept-rematch-button"
-        variant="green"
-        size="sm"
+        variant="main"
         disabled={isPending}
         onClick={handleAcceptRematch}
       >
@@ -35,8 +34,6 @@ export const AnswerRematchButton = ({ gameId }: AnswerRematchButtonProps) => {
 
       <Button
         data-testid="deny-rematch-button"
-        variant="red"
-        size="sm"
         disabled={isPending}
         onClick={handleDenyRematch}
       >

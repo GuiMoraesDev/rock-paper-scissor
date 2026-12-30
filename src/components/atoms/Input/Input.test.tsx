@@ -27,25 +27,6 @@ describe("Input", () => {
     expect(screen.getByRole("textbox")).toHaveAttribute("maxLength", "10");
   });
 
-  it("applies blue focus color by default", () => {
-    render(<Input />);
-    expect(screen.getByRole("textbox").className).toContain(
-      "focus:border-rps-blue",
-    );
-  });
-
-  it("applies red focus color", () => {
-    render(<Input focusColor="red" />);
-    expect(screen.getByRole("textbox").className).toContain(
-      "focus:border-rps-red",
-    );
-  });
-
-  it("applies large size classes", () => {
-    render(<Input size="lg" />);
-    expect(screen.getByRole("textbox").className).toContain("tracking-[0.4em]");
-  });
-
   it("renders as text input by default", () => {
     render(<Input />);
     expect(screen.getByRole("textbox")).toHaveAttribute("type", "text");

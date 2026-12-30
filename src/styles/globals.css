@@ -1,5 +1,42 @@
-@import url("https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap");
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  html {
+    --art-pixel: calc(100vw / 195);
+    font-size: calc(var(--art-pixel) * 8);
+  }
+
+  @media (min-width: 481px) {
+    html {
+      --art-pixel: clamp(2px, 100svh / 380, 100vw / 195);
+    }
+  }
+
+  @media (min-width: 960px) and (min-height: 600px) and (
+      min-aspect-ratio: 5 / 4
+    ) {
+    html {
+      --art-pixel: max(2px, round(down, min(100vw / 480, 100svh / 300), 1px));
+    }
+  }
+
+  @media (min-width: 960px) and (min-height: 600px) and (
+      min-aspect-ratio: 5 / 4
+    ) and (min-resolution: 2dppx) {
+    html {
+      --art-pixel: max(2px, round(down, min(100vw / 480, 100svh / 300), 0.5px));
+    }
+  }
+
+  body {
+    font-variant-ligatures: none;
+    text-shadow: 0.125rem 0.125rem 0 #241838;
+  }
+
+  :focus-visible {
+    outline: 0.25rem solid #fff4d8;
+    outline-offset: 0.125rem;
+  }
+}

@@ -1,7 +1,7 @@
 "use client";
 
-import clsx from "clsx";
 import { type ComponentProps, useEffect, useRef } from "react";
+import { windowVariants } from "@/components/atoms/Window";
 
 type Props = ComponentProps<"dialog"> & {
   open: boolean;
@@ -34,18 +34,10 @@ export function Modal({ open, onClose, children, className, ...props }: Props) {
     <div
       ref={backdropRef}
       data-testid="modal-backdrop"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-night/70"
       onClick={handleBackdropClick}
     >
-      <dialog
-        open
-        className={clsx(
-          "relative bg-white rounded-2xl p-8 shadow-xl",
-          "animate-bounce-in",
-          className,
-        )}
-        {...props}
-      >
+      <dialog open className={windowVariants({ className })} {...props}>
         {children}
       </dialog>
     </div>

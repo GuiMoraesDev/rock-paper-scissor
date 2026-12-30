@@ -22,47 +22,33 @@ describe("Button", () => {
 
   it("renders child element when asChild is true", () => {
     render(
-      <Button asChild variant="red">
+      <Button asChild variant="main">
         <a href="/test">Go</a>
       </Button>,
     );
     const link = screen.getByRole("link");
     expect(link).toHaveAttribute("href", "/test");
-    expect(link.className).toContain("bg-rps-red");
+    expect(link).toHaveClass("shadow-button-main");
   });
 
-  it("applies default blue variant", () => {
-    render(<Button>Blue</Button>);
-    expect(screen.getByRole("button").className).toContain("bg-rps-blue");
+  it("is plain by default", () => {
+    render(<Button>Plain</Button>);
+    expect(screen.getByRole("button")).toHaveClass("bg-indigo-light");
   });
 
-  it("applies red variant", () => {
-    render(<Button variant="red">Red</Button>);
-    expect(screen.getByRole("button").className).toContain("bg-rps-red");
+  it("applies the main variant", () => {
+    render(<Button variant="main">Main</Button>);
+    expect(screen.getByRole("button")).toHaveClass("shadow-button-main");
   });
 
-  it("applies ghost variant without shadow", () => {
-    render(<Button variant="ghost">Ghost</Button>);
-    const btn = screen.getByRole("button");
-    expect(btn.className).toContain("bg-transparent");
-    expect(btn.className).toContain("shadow-none");
-  });
-
-  it("applies sm size", () => {
-    render(<Button size="sm">Small</Button>);
-    expect(screen.getByRole("button").className).toContain("text-xl");
+  it("applies the icon size", () => {
+    render(<Button size="icon">+</Button>);
+    expect(screen.getByRole("button")).toHaveClass("size-11");
   });
 
   it("disables the button when disabled prop is true", () => {
     render(<Button disabled>Disabled</Button>);
     expect(screen.getByRole("button")).toBeDisabled();
-  });
-
-  it("applies glow animation class", () => {
-    render(<Button glow>Glow</Button>);
-    expect(screen.getByRole("button").className).toContain(
-      "animate-pulse-glow",
-    );
   });
 
   it("supports submit type", () => {

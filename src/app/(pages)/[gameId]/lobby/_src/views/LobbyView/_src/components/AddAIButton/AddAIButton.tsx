@@ -26,14 +26,12 @@ export const AddAIButton = ({ gameId }: AddAIButtonProps) => {
   return (
     <>
       <Button
-        size="icon"
-        variant="ghost"
+        variant="main"
         data-testid="add-ai-button"
         disabled={isPending}
-        className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-[calc(100%+0.5rem)]"
         onClick={() => setIsModalOpen(true)}
       >
-        {isPending ? "⏳" : "🤖"}
+        Play the AI
       </Button>
 
       <AIDifficultyModal

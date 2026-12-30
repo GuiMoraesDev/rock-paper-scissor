@@ -1,41 +1,17 @@
 import type { ComponentProps } from "react";
-import { tv, type VariantProps } from "tailwind-variants";
+import { twMerge } from "tailwind-merge";
 
-export const inputVariants = tv({
-  base: [
-    "font-fun text-center",
-    "bg-white border-2 border-gray-200 rounded-xl",
-    "p-4",
-    "text-gray-800 placeholder-gray-300",
-    "focus:outline-none transition-colors",
-    "shadow-md",
-  ],
-  variants: {
-    focusColor: {
-      blue: "focus:border-rps-blue",
-      red: "focus:border-rps-red",
-      yellow: "focus:border-rps-yellow",
-    },
-    size: {
-      md: "text-xl md:text-2xl",
-      lg: "text-3xl md:text-4xl tracking-[0.4em] indent-[0.4em] uppercase",
-    },
-  },
-  defaultVariants: {
-    focusColor: "blue",
-    size: "md",
-  },
-});
+type Props = ComponentProps<"input">;
 
-type Props = Omit<ComponentProps<"input">, "size"> &
-  VariantProps<typeof inputVariants>;
-
-export function Input({ focusColor, size, className, ...props }: Props) {
-  return (
-    <input
-      type="text"
-      className={inputVariants({ focusColor, size, className })}
-      {...props}
-    />
-  );
-}
+export const Input = ({ className, ...props }: Props) => (
+  <input
+    type="text"
+    className={twMerge(
+      "h-14 w-full rounded-none bg-parchment px-3 pb-0.5 text-center text-ink shadow-field [text-shadow:none]",
+      "focus:shadow-field-active focus:outline-none aria-[invalid=true]:shadow-field-invalid",
+      "disabled:opacity-60",
+      className,
+    )}
+    {...props}
+  />
+);

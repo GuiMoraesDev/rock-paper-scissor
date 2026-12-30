@@ -1,13 +1,8 @@
-"use client";
-
-import { motion } from "framer-motion";
+import { StageWindow } from "../../../_src/components/StageWindow";
+import { TickStage } from "../../../_src/components/TickStage";
 
 export const GameLoadingScreen = () => (
-  <motion.p
-    initial={{ opacity: 0 }}
-    animate={{ opacity: 1 }}
-    className="text-center font-fun text-2xl text-gray-400 animate-pulse"
-  >
-    Connecting to game...
-  </motion.p>
+  <TickStage line="One second.">
+    <StageWindow role="status">Connecting to game...</StageWindow>
+  </TickStage>
 );

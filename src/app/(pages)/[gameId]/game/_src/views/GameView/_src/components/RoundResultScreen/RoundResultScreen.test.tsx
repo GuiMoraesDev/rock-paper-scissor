@@ -1,5 +1,5 @@
-import { fireEvent, render, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { GameState, RoundResult } from "@/@types/game.types";
 import * as GameSSEProviderModule from "../../../../../../../_src/providers/GameSSEProvider";
 import * as useNextRoundMutationModule from "../../../../../hooks/useNextRoundMutation";
@@ -42,6 +42,7 @@ const setupMocks = (
     game,
     playerIndex,
     lastRoundResult,
+    fightStartedAt: performance.now(),
     rematchState: "idle",
     rematchRequesterName: "",
     markRematchSent: vi.fn(),
@@ -58,6 +59,11 @@ const setupMocks = (
 
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.useFakeTimers();
+});
+
+afterEach(() => {
+  vi.useRealTimers();
 });
 
 const roundResultGame = () =>
@@ -78,80 +84,39 @@ const winResult = createRoundResult({
 });
 
 describe("RoundResultScreen", () => {
-  it("renders round result heading", () => {
-    setupMocks(roundResultGame(), winResult);
+  it.each([
+    { playerIndex: 0, title: "Crushed it" },
+    { playerIndex: 1, title: "Oof" },
+  ])("tells player $playerIndex: $title", ({ playerIndex, title }) => {
+    setupMocks(roundResultGame(), winResult, playerIndex);
     render(<RoundResultScreen gameId="ABC123" />);
-    expect(screen.getByText("Round 1 Result")).toBeInTheDocument();
+    expect(screen.getByTestId("game-result")).toHaveTextContent(title);
+    expect(screen.getByText("Rock flattens Scissors.")).toBeInTheDocument();
   });
 
-  it("shows a win message when player wins the round", () => {
-    setupMocks(roundResultGame(), winResult, 0);
-    render(<RoundResultScreen gameId="ABC123" />);
-    const heading = screen.getByRole("heading", { level: 2 });
-    expect(heading.className).toContain("text-green-500");
-  });
-
-  it("shows a lose message when player loses the round", () => {
-    setupMocks(roundResultGame(), winResult, 1);
-    render(<RoundResultScreen gameId="ABC123" />);
-    const heading = screen.getByRole("heading", { level: 2 });
-    expect(heading.className).toContain("text-rps-red");
-  });
-
-  it("shows draw result with draw color", () => {
+  it("shows a draw", () => {
     setupMocks(
       roundResultGame(),
       createRoundResult({ winner: "draw", moves: ["rock", "rock"] }),
     );
     render(<RoundResultScreen gameId="ABC123" />);
-    const heading = screen.getByRole("heading", { level: 2 });
-    expect(heading.className).toContain("text-rps-yellow");
+    expect(screen.getByTestId("game-result")).toHaveTextContent("Too close");
   });
 
-  it("displays both player names", () => {
+  it("unlocks the next round only after the full fight time", () => {
     setupMocks(roundResultGame(), winResult);
     render(<RoundResultScreen gameId="ABC123" />);
-    expect(screen.getByText("Alice")).toBeInTheDocument();
-    expect(screen.getByText("Bob")).toBeInTheDocument();
-  });
+    const nextRound = screen.getByTestId("next-round-button");
+    expect(nextRound).toBeDisabled();
 
-  it("displays move emojis", () => {
-    setupMocks(roundResultGame(), winResult);
-    render(<RoundResultScreen gameId="ABC123" />);
-    expect(screen.getByText("🪨")).toBeInTheDocument();
-    expect(screen.getByText("✂️")).toBeInTheDocument();
-  });
-
-  it("displays current scores", () => {
-    setupMocks(roundResultGame(), winResult);
-    render(<RoundResultScreen gameId="ABC123" />);
-    expect(screen.getByText("Alice: 1")).toBeInTheDocument();
-    expect(screen.getByText("Bob: 0")).toBeInTheDocument();
-  });
-
-  it("shows Next Round button when not last round", () => {
-    setupMocks(roundResultGame(), winResult);
-    render(<RoundResultScreen gameId="ABC123" />);
-    expect(
-      screen.getByRole("button", { name: /Next Round/ }),
-    ).toBeInTheDocument();
-  });
-
-  it("calls mutate with gameId when Next Round button is clicked", () => {
-    setupMocks(roundResultGame(), winResult);
-    render(<RoundResultScreen gameId="ABC123" />);
-    fireEvent.click(screen.getByRole("button", { name: /Next Round/ }));
+    act(() => vi.advanceTimersByTime(3900));
+    fireEvent.click(nextRound);
     expect(mockMutate).toHaveBeenCalledWith({ gameId: "ABC123" });
   });
 
-  it("hides Next Round button on last round", () => {
-    setupMocks(
-      { ...roundResultGame(), currentRound: 3 },
-      createRoundResult({ round: 3 }),
-    );
+  it("leaves the last round to the results page", () => {
+    setupMocks({ ...roundResultGame(), status: "finished" }, winResult);
     render(<RoundResultScreen gameId="ABC123" />);
-    expect(
-      screen.queryByRole("button", { name: /Next Round/ }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByTestId("next-round-button")).not.toBeInTheDocument();
   });
 });

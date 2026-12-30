@@ -2,6 +2,11 @@ import "@testing-library/jest-dom/vitest";
 import React from "react";
 import { vi } from "vitest";
 
+HTMLCanvasElement.prototype.getContext = () => null;
+window.matchMedia = ((query: string) => ({
+  matches: query.includes("reduced-motion"),
+})) as typeof window.matchMedia;
+
 vi.mock("@/services/lobby.api");
 vi.mock("@/services/game.api");
 

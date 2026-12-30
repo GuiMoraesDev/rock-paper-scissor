@@ -1,37 +1,37 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/atoms/Button";
+import { Window } from "@/components/atoms/Window";
+import { HomeStage } from "./_src/components/HomeStage";
 
 export default function Home() {
   return (
-    <main className="min-h-dvh flex flex-col items-center justify-center px-4 gap-8 text-center animate-bounce-in">
-      <Image
-        src="/assets/rock_paper-scissor-logo.png"
-        alt="Rock Paper Scissors"
-        width={220}
-        height={220}
-        priority
-        className="animate-float rounded-full"
-      />
+    <HomeStage>
+      <h1 className="absolute inset-x-0 top-7 flex justify-center motion-safe:animate-drop-in">
+        <Image
+          src="/art/classic/logo.png"
+          alt="Rock Paper Scissors"
+          width={192}
+          height={73}
+          priority
+          unoptimized
+          className="h-auto w-96 [image-rendering:pixelated]"
+        />
+      </h1>
 
-      <section className="flex flex-col gap-4">
-        <h1 className="font-fun text-5xl md:text-7xl text-gray-800">
-          Rock Paper Scissors
-        </h1>
-
-        <p className="text-gray-400 text-lg font-fun tracking-wide">
-          Multiplayer Showdown!
-        </p>
-      </section>
-
-      <footer className="flex flex-col gap-6 items-center">
-        <Button asChild glow className="w-full">
-          <Link href="/create">Create a New Game</Link>
-        </Button>
-        <Button asChild variant="red" className="w-full">
-          <Link href="/join">Join an Existing Game</Link>
-        </Button>
-      </footer>
-    </main>
+      <Window
+        asChild
+        className="absolute inset-x-2 bottom-2 grid gap-3 wide:inset-x-auto wide:left-1/2 wide:w-[37.5rem] wide:-translate-x-1/2 wide:grid-cols-2"
+      >
+        <nav aria-label="Play">
+          <Button asChild variant="main">
+            <Link href="/create">Create a game</Link>
+          </Button>
+          <Button asChild>
+            <Link href="/join">Join with a code</Link>
+          </Button>
+        </nav>
+      </Window>
+    </HomeStage>
   );
 }

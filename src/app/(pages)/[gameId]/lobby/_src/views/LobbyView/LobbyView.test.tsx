@@ -71,16 +71,22 @@ describe("LobbyView", () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it("displays the game code", () => {
-    setupMocks();
+  it("shows the code and offers the AI while the seat is empty", () => {
+    setupMocks(
+      createGameState({ players: createGameState().players.slice(0, 1) }),
+    );
     render(<LobbyView gameId="ABC123" />);
     expect(screen.getByTestId("game-code")).toHaveTextContent("ABC123");
+    expect(screen.getByText("Add AI")).toBeInTheDocument();
+    expect(screen.getByTestId("waiting-opponent")).toBeInTheDocument();
   });
 
-  it("displays both player names", () => {
+  it("swaps the code for the ready button when someone joins", () => {
     setupMocks();
     render(<LobbyView gameId="ABC123" />);
-    expect(screen.getByText(/Player 1/)).toBeInTheDocument();
-    expect(screen.getByText(/Player 2/)).toBeInTheDocument();
+    expect(screen.queryByTestId("game-code")).not.toBeInTheDocument();
+    expect(screen.getByText("Ready")).toBeInTheDocument();
+    expect(screen.getByTestId("player-0")).toHaveTextContent("Player 1");
+    expect(screen.getByTestId("player-1")).toHaveTextContent("Player 2");
   });
 });
