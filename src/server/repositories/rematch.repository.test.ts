@@ -19,9 +19,11 @@ vi.mock("@/lib/monitoring", () => ({
 }));
 
 const sendToPlayer = vi.hoisted(() => vi.fn());
+const hasConnection = vi.hoisted(() => vi.fn(() => true));
 
 vi.mock("@/server/services/sse-connections.service", () => ({
-  moveConnectionsToGame: vi.fn(),
+  hasConnection,
+  removeGameConnections: vi.fn(),
   sendToPlayer,
 }));
 
@@ -72,6 +74,15 @@ describe("rematch.repository", () => {
 
     expect(ttl).toBeGreaterThan(0);
     expect(ttl).toBeLessThanOrEqual(300);
+  });
+
+  it("refuses a rematch while the opponent is away", async () => {
+    const gameId = await finishGame();
+    hasConnection.mockReturnValueOnce(false);
+
+    await expect(requestRematch({ gameId, playerIndex: 0 })).rejects.toThrow(
+      "Bia is not connected",
+    );
   });
 
   it("clears the pending request on deny", async () => {

@@ -1,25 +1,13 @@
 import { captureError } from "@/lib/monitoring";
-import { getGameById, markGameAbandoned } from "@/server/services/game.service";
 import {
-  authenticateSSE,
-  getPlayerMeta,
-} from "@/server/services/playerToken.service";
-import {
-  addConnection,
-  broadcastToGame,
-  getGameConnectionCount,
-  removeConnection,
-} from "@/server/services/sse-connections.service";
-import {
-  clearDisconnectTimer,
-  setDisconnectTimer,
-} from "@/server/services/timers.service";
-import { sanitizeGame } from "@/server/utils/sanitize-game";
+  closePlayerConnection,
+  openPlayerConnection,
+} from "@/server/repositories/connection.repository";
+import { authenticateSSE } from "@/server/services/playerToken.service";
 
 export const dynamic = "force-dynamic";
 
 const HEARTBEAT_INTERVAL_MS = 15_000;
-const DISCONNECT_TIMEOUT_MS = 30_000;
 
 type RouteContext = { params: Promise<{ gameId: string }> };
 
@@ -28,32 +16,20 @@ export const GET = async (request: Request, context: RouteContext) => {
 
   const auth = await authenticateSSE({ request, gameId });
   if (!auth.success) return auth.response;
+  if (request.signal.aborted) return new Response(null);
 
   const { meta, token } = auth;
-
-  clearDisconnectTimer(token);
 
   const encoder = new TextEncoder();
 
   const stream = new ReadableStream({
     async start(controller) {
-      addConnection({ gameId, token, controller });
-
-      const game = await getGameById({ id: gameId });
-      if (game) {
-        const sanitized = sanitizeGame({
-          game,
-          revealMoves:
-            game.status === "round-result" || game.status === "finished",
-        });
-
-        const message = `event: game-state\ndata: ${JSON.stringify({
-          game: sanitized,
-          playerIndex: meta.playerIndex,
-        })}\n\n`;
-
-        controller.enqueue(encoder.encode(message));
-      }
+      const player = {
+        gameId,
+        token,
+        playerIndex: meta.playerIndex,
+        controller,
+      };
 
       const heartbeat = setInterval(() => {
         try {
@@ -63,33 +39,14 @@ export const GET = async (request: Request, context: RouteContext) => {
         }
       }, HEARTBEAT_INTERVAL_MS);
 
-      request.signal.addEventListener("abort", async () => {
+      request.signal.addEventListener("abort", () => {
         clearInterval(heartbeat);
-        removeConnection({ gameId, token });
-
-        const disconnectedGame = await getGameById({ id: gameId });
-        if (disconnectedGame && (await getPlayerMeta({ token }))) {
-          const playerName =
-            disconnectedGame.players[meta.playerIndex]?.name ??
-            "Unknown player";
-
-          broadcastToGame({
-            gameId,
-            event: "player-disconnected",
-            data: { playerName },
-          });
-
-          const timer = setTimeout(() => {
-            if (getGameConnectionCount(gameId) === 0) {
-              markGameAbandoned({ gameId }).catch((error) =>
-                captureError({ error, context: { gameId } }),
-              );
-            }
-          }, DISCONNECT_TIMEOUT_MS);
-
-          setDisconnectTimer({ token, timer });
-        }
+        closePlayerConnection(player).catch((error) =>
+          captureError({ error, context: { gameId } }),
+        );
       });
+
+      await openPlayerConnection(player);
     },
   });
 

@@ -57,6 +57,8 @@ type GameSSEContextValue = {
   game: GameState | null;
   playerIndex: number;
   error: GameError;
+  isReconnecting: boolean;
+  reconnectingPlayerName: string | null;
   lastRoundResult: RoundResult | null;
   fightStartedAt: number | null;
   rematchState: RematchState;
@@ -88,6 +90,10 @@ export const GameSSEProvider = ({ gameId, children }: GameSSEProviderProps) => {
   const [game, setGame] = useState<GameState | null>(null);
   const [playerIndex, setPlayerIndex] = useState<number>(-1);
   const [error, setError] = useState<GameError>(null);
+  const [isReconnecting, setIsReconnecting] = useState(false);
+  const [reconnectingPlayerName, setReconnectingPlayerName] = useState<
+    string | null
+  >(null);
   const [lastRoundResult, setLastRoundResult] = useState<RoundResult | null>(
     null,
   );
@@ -133,7 +139,11 @@ export const GameSSEProvider = ({ gameId, children }: GameSSEProviderProps) => {
     const eventSource = connectToGame({ gameId, token });
 
     eventSource.addEventListener("game-state", (e) => {
-      const { game: gameState, playerIndex: pIdx } = JSON.parse(e.data);
+      const {
+        game: gameState,
+        playerIndex: pIdx,
+        reconnectingPlayerName: awayPlayerName,
+      } = JSON.parse(e.data);
 
       if (!gameState || pIdx < 0) {
         setGameNotFound(true);
@@ -142,6 +152,8 @@ export const GameSSEProvider = ({ gameId, children }: GameSSEProviderProps) => {
 
       setGame(gameState);
       setPlayerIndex(pIdx);
+      setLastRoundResult(gameState.roundResults.at(-1) ?? null);
+      setReconnectingPlayerName(awayPlayerName);
 
       const target = resolveRoute({ status: gameState.status });
 
@@ -154,6 +166,7 @@ export const GameSSEProvider = ({ gameId, children }: GameSSEProviderProps) => {
       const { game: gameState } = JSON.parse(e.data);
 
       setGame(gameState);
+      if (gameState.players.length < 2) setReconnectingPlayerName(null);
 
       const target = resolveRoute({ status: gameState.status });
 
@@ -182,6 +195,7 @@ export const GameSSEProvider = ({ gameId, children }: GameSSEProviderProps) => {
       const { game: gameState } = JSON.parse(e.data);
 
       if (gameState) setGame(gameState);
+      setReconnectingPlayerName(null);
 
       if (pathnameRef.current !== `/${gameId}/results`) {
         router.push(`/${gameId}/results`);
@@ -230,13 +244,26 @@ export const GameSSEProvider = ({ gameId, children }: GameSSEProviderProps) => {
       toast.error(message);
     });
 
+    eventSource.addEventListener("player-reconnecting", (e) => {
+      setReconnectingPlayerName(JSON.parse(e.data).playerName);
+    });
+
+    eventSource.addEventListener("player-reconnected", () => {
+      setReconnectingPlayerName(null);
+      setError(null);
+    });
+
     eventSource.addEventListener("player-disconnected", (e) => {
       const { playerName } = JSON.parse(e.data);
 
+      setReconnectingPlayerName(null);
       setError({ type: "player-disconnected", playerName });
     });
 
+    eventSource.onopen = () => setIsReconnecting(false);
+
     eventSource.onerror = () => {
+      setIsReconnecting(eventSource.readyState === EventSource.CONNECTING);
       if (eventSource.readyState === EventSource.CLOSED) {
         setError({ type: "connection-lost" });
       }
@@ -261,6 +288,8 @@ export const GameSSEProvider = ({ gameId, children }: GameSSEProviderProps) => {
         game,
         playerIndex,
         error,
+        isReconnecting,
+        reconnectingPlayerName,
         lastRoundResult,
         fightStartedAt,
         rematchState,

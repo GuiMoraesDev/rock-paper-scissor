@@ -15,7 +15,8 @@ import {
   setPlayerToken,
 } from "@/server/services/playerToken.service";
 import {
-  moveConnectionsToGame,
+  hasConnection,
+  removeGameConnections,
   sendToPlayer,
 } from "@/server/services/sse-connections.service";
 import { ApiError } from "@/server/utils/errors";
@@ -80,20 +81,31 @@ const executeRematch = async ({
   }
 
   await setGame({ game: newGame });
-  moveConnectionsToGame({ oldGameId, newGameId });
+  await deleteTokensByGame({ gameId: oldGameId });
+  await deleteGame({ gameId: oldGameId });
 
   const sanitizedGame = sanitizeGame({ game: newGame });
   for (const { oldToken, newToken } of tokenMapping) {
     sendToPlayer({
-      gameId: newGameId,
+      gameId: oldGameId,
       token: oldToken,
       event: "rematch-game-created",
       data: { gameId: newGameId, game: sanitizedGame, playerToken: newToken },
     });
   }
 
-  await deleteTokensByGame({ gameId: oldGameId });
-  await deleteGame({ gameId: oldGameId });
+  removeGameConnections(oldGameId);
+};
+
+type EnsurePlayerConnectedParams = { game: Game; playerIndex: number };
+
+const ensurePlayerConnected = ({
+  game,
+  playerIndex,
+}: EnsurePlayerConnectedParams): void => {
+  const { id: token, name } = game.players[playerIndex];
+  if (!hasConnection({ gameId: game.id, token }))
+    throw new ApiError(`${name} is not connected`, 409);
 };
 
 type RequestRematchParams = { gameId: string; playerIndex: number };
@@ -116,6 +128,8 @@ export const requestRematch = async ({
     trackAction({ action: "rematch_requested", attributes: { gameId } });
     return { isAI: true };
   }
+
+  ensurePlayerConnected({ game, playerIndex: 1 - playerIndex });
 
   await updateGame({
     gameId,
@@ -147,6 +161,7 @@ export const acceptRematch = async ({
   if (game.rematchRequestedBy === undefined)
     throw new ApiError("No rematch request pending", 409);
 
+  ensurePlayerConnected({ game, playerIndex: game.rematchRequestedBy });
   await executeRematch({ oldGame: game, oldGameId: gameId });
   trackAction({ action: "rematch_accepted", attributes: { gameId } });
 };

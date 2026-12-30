@@ -1,3 +1,4 @@
+import { connect, createServer, type Socket } from "node:net";
 import { expect, type Page, test } from "@playwright/test";
 
 async function createGame(page: Page, playerName: string, rounds: number) {
@@ -34,6 +35,45 @@ async function bothPlayersReady(player1: Page, player2: Page) {
 
 async function makeMove(page: Page, move: "rock" | "paper" | "scissors") {
   await page.getByTestId(`move-${move}`).click();
+}
+
+async function openDroppableRoute(appPort: number) {
+  const sockets = new Set<Socket>();
+  let isOnline = true;
+
+  const server = createServer((client) => {
+    if (!isOnline) {
+      client.destroy();
+      return;
+    }
+    const app = connect(appPort, "localhost");
+    for (const socket of [client, app]) {
+      sockets.add(socket);
+      socket.on("error", () => socket.destroy());
+      socket.on("close", () => sockets.delete(socket));
+    }
+    client.pipe(app).pipe(client);
+  });
+  await new Promise<void>((resolve) => server.listen(0, resolve));
+
+  const dropConnections = () => {
+    isOnline = false;
+    sockets.forEach((socket) => {
+      socket.destroy();
+    });
+  };
+
+  return {
+    url: `http://localhost:${(server.address() as { port: number }).port}`,
+    dropConnections,
+    restoreConnections: () => {
+      isOnline = true;
+    },
+    closeRoute: () => {
+      dropConnections();
+      server.close();
+    },
+  };
 }
 
 test.describe("Rock Paper Scissors - Full Game", () => {
@@ -168,6 +208,56 @@ test.describe("Rock Paper Scissors - Full Game", () => {
     await player2Context.close();
   });
 
+  test("a dropped player returns mid-round and finishes the match", async ({
+    browser,
+    baseURL,
+  }) => {
+    const route = await openDroppableRoute(Number(new URL(baseURL ?? "").port));
+    const player1Context = await browser.newContext();
+    const player2Context = await browser.newContext({ baseURL: route.url });
+    const player1 = await player1Context.newPage();
+    const player2 = await player2Context.newPage();
+
+    await createGame(player1, "Iris", 3);
+    const gameCode = await getGameCode(player1);
+    await joinGame(player2, "Jack", gameCode);
+    await bothPlayersReady(player1, player2);
+
+    await makeMove(player1, "rock");
+    route.dropConnections();
+    await expect(player1.getByTestId("connection-notice")).toContainText(
+      "Jack",
+    );
+    await expect(player2.getByTestId("connection-notice")).toBeVisible();
+
+    route.restoreConnections();
+    await expect(player1.getByTestId("connection-notice")).toBeHidden();
+    await expect(player2.getByTestId("connection-notice")).toBeHidden();
+
+    await makeMove(player2, "scissors");
+    await expect(player2.getByTestId("round-result-screen")).toBeVisible();
+    await player2.reload();
+    await expect(player2.getByTestId("round-result-screen")).toBeVisible();
+    await expect(player1.getByTestId("connection-notice")).toBeHidden();
+    await player1.getByTestId("next-round-button").click({ force: true });
+
+    for (const round of [2, 3]) {
+      await expect(player1.getByTestId("gameplay-screen")).toBeVisible();
+      await expect(player2.getByTestId("gameplay-screen")).toBeVisible();
+      await makeMove(player1, "rock");
+      await makeMove(player2, "scissors");
+      if (round === 2)
+        await player1.getByTestId("next-round-button").click({ force: true });
+    }
+
+    await expect(player1.getByTestId("game-result")).toContainText("You Win!");
+    await expect(player2.getByTestId("game-result")).toContainText("You Lose!");
+
+    await player1Context.close();
+    await player2Context.close();
+    route.closeRoute();
+  });
+
   test("game not found screen for invalid game code", async ({ page }) => {
     await page.goto("/ZZZZZZ/game");
     await expect(page.getByTestId("game-not-found")).toBeVisible();
@@ -195,6 +285,13 @@ test.describe("Rock Paper Scissors - Full Game", () => {
 
     // Should be on the results page
     await expect(player1).toHaveURL(`/${gameCode}/results`);
+
+    await player1.getByTestId("rematch-button").click({ force: true });
+    await player2.getByTestId("accept-rematch-button").click({ force: true });
+    await expect(player1.getByTestId("lobby-screen")).toBeVisible();
+    await expect(player2.getByTestId("lobby-screen")).toBeVisible();
+    await expect(player1.getByTestId("connection-notice")).toBeHidden();
+    await bothPlayersReady(player1, player2);
 
     await player1Context.close();
     await player2Context.close();

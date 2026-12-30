@@ -26,7 +26,7 @@ Each service owns exactly one model.
 
 - `game.service.ts` — `setGame`, `deleteGame`, `hasGame`, `getGameById`, `updateGame`, `markGameAbandoned`, `generateGameId` — all async; reads return copies, so every mutation goes through `updateGame` (or an explicit `setGame`). Keep side effects (`trackAction`, broadcasts, token writes) outside `mutate`
 - `playerToken.service.ts` — `createPlayerToken`, `authenticatePlayer`, `authenticateSSE`, `getPlayerMeta`, `setPlayerToken`, `deletePlayerToken`, `findTokenByGameAndPlayer`, `deleteTokensByGame` — async, backed by Redis (`token:{t}` hash + `game:{id}:tokens` set)
-- `sse-connections.service.ts` — `addConnection`, `removeConnection`, `hasConnection`, `getGameConnectionCount`, `broadcastToGame`, `sendToPlayer`, `moveConnectionsToGame`, `removeGameConnections`
+- `sse-connections.service.ts` — `addConnection`, `removeConnection`, `hasConnection`, `getGameConnectionCount`, `broadcastToGame`, `sendToPlayer`, `removeGameConnections`
 - `timers.service.ts` — `setDisconnectTimer`, `clearDisconnectTimer`, `getDisconnectTimer`
 
 ## Repositories
@@ -37,6 +37,7 @@ One file per route domain. Each exported function maps to one API action.
 - `join.repository.ts` — `joinGame`
 - `lobby.repository.ts` — `markPlayerReady`, `addAIPlayer`, `kickPlayer`, `leaveGame`
 - `game.repository.ts` — `submitMove`, `advanceToNextRound`
+- `connection.repository.ts` — `openPlayerConnection`, `closePlayerConnection` — a dropped player has 30 seconds to return (`player-reconnecting` → `player-reconnected` or `player-disconnected`)
 - `rematch.repository.ts` — `requestRematch`, `acceptRematch`, `denyRematch`
 
 ## Redis

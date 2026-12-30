@@ -1,5 +1,7 @@
 import { connections, type SSEController } from "../models/connections.model";
 
+export type { SSEController };
+
 const formatSSEMessage = (event: string, data: unknown) => {
   return `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
 };
@@ -21,9 +23,18 @@ export const addConnection = ({
   gameConns.set(token, controller);
 };
 
-export const removeConnection = ({ gameId, token }: GameConnectionParams) => {
+type RemoveConnectionParams = GameConnectionParams & {
+  controller?: SSEController;
+};
+
+export const removeConnection = ({
+  gameId,
+  token,
+  controller,
+}: RemoveConnectionParams) => {
   const gameConns = connections.get(gameId);
   if (!gameConns) return;
+  if (controller && gameConns.get(token) !== controller) return;
   gameConns.delete(token);
   if (gameConns.size === 0) {
     connections.delete(gameId);
@@ -91,28 +102,6 @@ export const sendToPlayer = ({
     // Controller closed — remove stale connection
     gameConns.delete(token);
   }
-};
-
-type MoveConnectionsToGameParams = { oldGameId: string; newGameId: string };
-
-export const moveConnectionsToGame = ({
-  oldGameId,
-  newGameId,
-}: MoveConnectionsToGameParams) => {
-  const oldConns = connections.get(oldGameId);
-  if (!oldConns) return;
-
-  let newConns = connections.get(newGameId);
-  if (!newConns) {
-    newConns = new Map();
-    connections.set(newGameId, newConns);
-  }
-
-  oldConns.forEach((controller, token) => {
-    newConns.set(token, controller);
-  });
-
-  connections.delete(oldGameId);
 };
 
 export const removeGameConnections = (gameId: string) => {
