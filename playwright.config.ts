@@ -1,12 +1,14 @@
 import { defineConfig } from "@playwright/test";
 
+const PORT = Number(process.env.PORT ?? 3000);
+
 export default defineConfig({
   testDir: "./src/tests/e2e",
   fullyParallel: false,
   retries: 1,
   timeout: 60000,
   use: {
-    baseURL: "http://localhost:3000",
+    baseURL: `http://localhost:${PORT}`,
     headless: true,
   },
   expect: { timeout: 10000 },
@@ -23,8 +25,8 @@ export default defineConfig({
       reuseExistingServer: true,
     },
     {
-      command: "npm run dev",
-      port: 3000,
+      command: `npm run dev -- --port ${PORT}`,
+      port: PORT,
       reuseExistingServer: !process.env.CI,
     },
   ],

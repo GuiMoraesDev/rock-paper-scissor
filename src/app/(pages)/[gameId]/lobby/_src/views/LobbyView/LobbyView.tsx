@@ -144,8 +144,6 @@ export const LobbyView = ({ gameId }: LobbyViewProps) => {
           )}
 
           <Button
-            variant="ghost"
-            size="sm"
             data-testid="leave-game-button"
             disabled={isLeaving}
             onClick={() => leaveGame({ gameId })}

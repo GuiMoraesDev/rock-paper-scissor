@@ -4,49 +4,26 @@ import { tv, type VariantProps } from "tailwind-variants";
 
 export const buttonVariants = tv({
   base: [
-    "inline-flex items-center leading-none justify-center",
-    "font-fun cursor-pointer",
-    "transition-all duration-300",
-    "transform hover:scale-105 active:scale-95",
-    "disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:scale-100",
+    "inline-flex items-center justify-center text-center",
+    "cursor-pointer active:brightness-90",
+    "disabled:cursor-not-allowed disabled:bg-indigo-faded disabled:bg-none disabled:text-soft-faded disabled:shadow-button-disabled",
   ],
   variants: {
     variant: {
-      blue: "bg-rps-blue border-rps-blue-dark text-white",
-      red: "bg-rps-red border-rps-red-dark text-white",
-      yellow: "bg-rps-yellow border-rps-yellow-dark text-white",
-      green: "bg-green-500 border-green-600 hover:bg-green-600 text-white",
-      ghost: "bg-transparent text-gray-400 hover:scale-100 active:scale-100",
+      plain: "bg-indigo-light text-cream shadow-button hover:bg-indigo-hover",
+      main: [
+        "bg-[linear-gradient(#fce69c_0_30%,#f8d46c_30%_62%,#eebc58_62%)] text-ink shadow-button-main [text-shadow:none]",
+        "hover:bg-[linear-gradient(#fff0b4_0_30%,#fce08c_30%_62%,#f4c868_62%)]",
+      ],
     },
     size: {
-      md: [
-        "text-2xl md:text-3xl",
-        "px-8 py-5 rounded-2xl",
-        "tracking-wider",
-        "shadow-lg hover:shadow-xl",
-      ],
-      sm: ["text-xl", "px-4 py-2 rounded-xl"],
-      icon: "p-1 size-7 rounded-lg aspect-square",
-    },
-    glow: {
-      true: "animate-pulse-glow",
+      md: "min-h-[3.25rem] px-3.5 pb-2.5 pt-2",
+      icon: "size-11 shrink-0",
     },
   },
-  compoundVariants: [
-    {
-      variant: "ghost",
-      class: "shadow-none hover:shadow-none",
-    },
-    {
-      variant: "ghost",
-      size: "icon",
-      class: "text-2xl hover:text-3xl active:text-3xl",
-    },
-  ],
   defaultVariants: {
-    variant: "blue",
+    variant: "plain",
     size: "md",
-    glow: false,
   },
 });
 
@@ -58,7 +35,6 @@ type Props = ComponentProps<"button"> &
 export function Button({
   variant,
   size,
-  glow,
   asChild = false,
   className,
   ...props
@@ -68,7 +44,7 @@ export function Button({
   return (
     <Comp
       type="button"
-      className={buttonVariants({ variant, size, glow, className })}
+      className={buttonVariants({ variant, size, className })}
       {...props}
     />
   );

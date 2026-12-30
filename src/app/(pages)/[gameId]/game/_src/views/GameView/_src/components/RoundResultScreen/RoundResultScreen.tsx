@@ -140,7 +140,7 @@ export const RoundResultScreen = ({ gameId }: RoundResultScreenProps) => {
       </motion.div>
 
       {!isLastRound && (
-        <Button asChild variant="blue">
+        <Button asChild variant="main">
           <motion.button
             type="button"
             data-testid="next-round-button"

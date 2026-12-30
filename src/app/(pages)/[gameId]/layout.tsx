@@ -31,7 +31,11 @@ const GameLayoutInner = ({ children }: GameLayoutInnerProps) => {
     return <GameLoadingScreen />;
   }
 
-  return children;
+  return (
+    <main className="flex min-h-svh items-center justify-center p-4">
+      {children}
+    </main>
+  );
 };
 
 type LayoutProps = {
@@ -45,9 +49,7 @@ export default function GameIdLayout({ children, params }: LayoutProps) {
   return (
     <GameNotFoundProvider>
       <GameSSEProvider gameId={gameId}>
-        <main className="min-h-dvh flex items-center justify-center p-4">
-          <GameLayoutInner>{children}</GameLayoutInner>
-        </main>
+        <GameLayoutInner>{children}</GameLayoutInner>
       </GameSSEProvider>
     </GameNotFoundProvider>
   );

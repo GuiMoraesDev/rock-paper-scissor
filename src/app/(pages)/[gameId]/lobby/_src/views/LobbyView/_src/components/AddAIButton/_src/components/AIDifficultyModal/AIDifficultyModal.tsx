@@ -27,13 +27,12 @@ export const AIDifficultyModal = ({
 }: AIDifficultyModalProps) => (
   <Modal open={open} onClose={onClose}>
     <section className="flex flex-col items-center gap-6 min-w-[280px]">
-      <h3 className="font-fun text-3xl text-gray-800">Choose Difficulty</h3>
+      <h3 className="font-fun text-3xl text-gold">Choose Difficulty</h3>
 
       <div className="flex flex-col gap-3 w-full">
         {DIFFICULTY_OPTIONS.map((option) => (
           <Button
             key={option.value}
-            size="sm"
             data-testid={`ai-difficulty-${option.value}`}
             onClick={() => onSelect(option.value)}
             className="w-full"

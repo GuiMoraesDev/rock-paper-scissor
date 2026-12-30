@@ -9,7 +9,7 @@ Pages live under the `(pages)/` route group (no URL segment). File paths use `(p
 - `/` (`page.tsx`) — Landing page with Create/Join buttons
 - `/create` (`(pages)/create/page.tsx`) — Enter name, select rounds (1/3/5), POSTs to `/api/create`
 - `/join` (`(pages)/join/page.tsx`) — Enter name + 6-char game code, POSTs to `/api/join`
-- `/[gameId]/layout.tsx` (`(pages)/[gameId]/layout.tsx`) — Shared layout for all game phases. Provides `GameNotFoundContext` and renders the "Game not found" screen when any provider signals it. Also wraps children in the shared `<main>` layout.
+- `/[gameId]/layout.tsx` (`(pages)/[gameId]/layout.tsx`) — Shared layout for all game phases. Provides `GameNotFoundContext` and renders the "Game not found" screen when any provider signals it. Also wraps the phase pages in the shared `<main>` layout; the entry and status screens bring their own `<main>` through `TickStage`.
 - `/[gameId]/lobby` (`(pages)/[gameId]/lobby/page.tsx`) — Waiting room. Players ready up; owner can add AI or kick.
 - `/[gameId]/game` (`(pages)/[gameId]/game/page.tsx`) — Active gameplay: move selection and round result screen.
 - `/[gameId]/results` (`(pages)/[gameId]/results/page.tsx`) — Final scoreboard with rematch options.

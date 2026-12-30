@@ -12,7 +12,6 @@ export const KickPlayerButton = ({ gameId }: KickPlayerButtonProps) => {
 
   return (
     <Button
-      variant="red"
       size="icon"
       data-testid="kick-player-button"
       onClick={() => mutate({ gameId })}

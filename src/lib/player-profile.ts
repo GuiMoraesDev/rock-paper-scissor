@@ -1,0 +1,42 @@
+import { CARD_BACKS, type CardBack } from "@/constants/card-backs.constants";
+
+const NAME_KEY = "rps-player-name";
+const CARD_BACK_KEY = "rps-card-back";
+
+type ReadItemParams = { key: string };
+
+const readItem = ({ key }: ReadItemParams) => {
+  try {
+    return localStorage.getItem(key) ?? "";
+  } catch {
+    return "";
+  }
+};
+
+type SaveItemParams = { key: string; value: string };
+
+const saveItem = ({ key, value }: SaveItemParams) => {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    return;
+  }
+};
+
+export const getSavedName = () => readItem({ key: NAME_KEY });
+
+type SaveNameParams = { name: string };
+
+export const saveName = ({ name }: SaveNameParams) =>
+  saveItem({ key: NAME_KEY, value: name });
+
+export const getSavedCardBack = (): CardBack => {
+  const savedId = readItem({ key: CARD_BACK_KEY });
+
+  return CARD_BACKS.find(({ id }) => id === savedId) ?? CARD_BACKS[0];
+};
+
+type SaveCardBackParams = { cardBack: CardBack };
+
+export const saveCardBack = ({ cardBack }: SaveCardBackParams) =>
+  saveItem({ key: CARD_BACK_KEY, value: cardBack.id });

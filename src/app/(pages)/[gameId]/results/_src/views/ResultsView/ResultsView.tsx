@@ -194,12 +194,7 @@ export const ResultsView = ({ gameId }: ResultsViewProps) => {
             </section>
           )}
 
-          <Button
-            data-testid="back-home-button"
-            variant="ghost"
-            size="sm"
-            onClick={handlePlayAgain}
-          >
+          <Button data-testid="back-home-button" onClick={handlePlayAgain}>
             ← Back to Home
           </Button>
         </motion.div>

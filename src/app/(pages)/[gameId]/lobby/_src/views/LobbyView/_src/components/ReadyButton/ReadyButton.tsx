@@ -13,7 +13,7 @@ export const ReadyButton = ({ gameId, disabled }: ReadyButtonProps) => {
   const { mutate, isPending } = useMarkPlayerReadyMutation();
 
   return (
-    <Button asChild variant="green">
+    <Button asChild variant="main">
       <motion.button
         type="button"
         data-testid="ready-button"

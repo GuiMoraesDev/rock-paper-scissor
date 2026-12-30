@@ -1,7 +1,14 @@
 import type { Metadata } from "next";
+import { Jersey_15 } from "next/font/google";
 import "@/styles/globals.css";
 import { Toaster } from "@/components/atoms/Toaster";
 import { AppProvider } from "@/providers/AppProvider";
+
+const pixelFont = Jersey_15({
+  weight: "400",
+  subsets: ["latin", "latin-ext"],
+  variable: "--font-pixel",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://rock-paper-scissor.guimoraes.dev/"),
@@ -35,8 +42,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
-      <body className="h-dvh font-fun">
+    <html lang="en" className={pixelFont.variable}>
+      <body className="overflow-x-clip bg-night font-fun text-3xl leading-7 text-cream">
         <AppProvider>{children}</AppProvider>
 
         <Toaster />
