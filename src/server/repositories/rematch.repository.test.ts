@@ -19,13 +19,16 @@ vi.mock("@/lib/monitoring", () => ({
 }));
 
 const sendToPlayer = vi.hoisted(() => vi.fn());
-const hasConnection = vi.hoisted(() => vi.fn(() => true));
+const isPlayerOnline = vi.hoisted(() => vi.fn(async () => true));
 
 vi.mock("@/server/services/sse-connections.service", () => ({
-  hasConnection,
-  removeGameConnections: vi.fn(),
+  dropConnections: vi.fn(),
   broadcastToGame: vi.fn(),
   sendToPlayer,
+}));
+
+vi.mock("@/server/services/player-presence.service", () => ({
+  isPlayerOnline,
 }));
 
 type FinishGameParams = { hasTimer?: boolean };
@@ -104,7 +107,7 @@ describe("rematch.repository", () => {
 
   it("refuses a rematch while the opponent is away", async () => {
     const gameId = await finishGame();
-    hasConnection.mockReturnValueOnce(false);
+    isPlayerOnline.mockResolvedValueOnce(false);
 
     await expect(requestRematch({ gameId, playerIndex: 0 })).rejects.toThrow(
       "Bia is not connected",

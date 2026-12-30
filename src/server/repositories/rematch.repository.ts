@@ -8,6 +8,7 @@ import {
   setGame,
   updateGame,
 } from "@/server/services/game.service";
+import { isPlayerOnline } from "@/server/services/player-presence.service";
 import {
   createPlayerToken,
   deleteTokensByGame,
@@ -15,8 +16,7 @@ import {
   setPlayerToken,
 } from "@/server/services/playerToken.service";
 import {
-  hasConnection,
-  removeGameConnections,
+  dropConnections,
   sendToPlayer,
 } from "@/server/services/sse-connections.service";
 import { ApiError } from "@/server/utils/errors";
@@ -37,6 +37,7 @@ const executeRematch = async ({
 
   const newGame: Game = {
     id: newGameId,
+    version: 1,
     rounds: oldGame.rounds,
     hasTimer: oldGame.hasTimer,
     currentRound: 1,
@@ -88,7 +89,7 @@ const executeRematch = async ({
 
   const sanitizedGame = sanitizeGame({ game: newGame });
   for (const { oldToken, newToken } of tokenMapping) {
-    sendToPlayer({
+    await sendToPlayer({
       gameId: oldGameId,
       token: oldToken,
       event: "rematch-game-created",
@@ -96,17 +97,17 @@ const executeRematch = async ({
     });
   }
 
-  removeGameConnections(oldGameId);
+  await dropConnections({ gameId: oldGameId });
 };
 
 type EnsurePlayerConnectedParams = { game: Game; playerIndex: number };
 
-const ensurePlayerConnected = ({
+const ensurePlayerConnected = async ({
   game,
   playerIndex,
-}: EnsurePlayerConnectedParams): void => {
+}: EnsurePlayerConnectedParams): Promise<void> => {
   const { id: token, name } = game.players[playerIndex];
-  if (!hasConnection({ gameId: game.id, token }))
+  if (!(await isPlayerOnline({ token })))
     throw new ApiError(`${name} is not connected`, 409);
 };
 
@@ -131,7 +132,7 @@ export const requestRematch = async ({
     return { isAI: true };
   }
 
-  ensurePlayerConnected({ game, playerIndex: 1 - playerIndex });
+  await ensurePlayerConnected({ game, playerIndex: 1 - playerIndex });
 
   await updateGame({
     gameId,
@@ -163,7 +164,7 @@ export const acceptRematch = async ({
   if (game.rematchRequestedBy === undefined)
     throw new ApiError("No rematch request pending", 409);
 
-  ensurePlayerConnected({ game, playerIndex: game.rematchRequestedBy });
+  await ensurePlayerConnected({ game, playerIndex: game.rematchRequestedBy });
   await executeRematch({ oldGame: game, oldGameId: gameId });
   trackAction({ action: "rematch_accepted", attributes: { gameId } });
 };

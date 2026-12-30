@@ -20,25 +20,50 @@ vi.mock("@/lib/monitoring", () => ({
   trackAction: vi.fn(),
 }));
 
+const settleRedis = async () => {
+  for (let i = 0; i < 20; i++)
+    await new Promise((resolve) => setImmediate(resolve));
+};
+
+type ServerInstance = {
+  openPlayerConnection: typeof openPlayerConnection;
+  closePlayerConnection: typeof closePlayerConnection;
+};
+
+const startServerInstance = (): Promise<ServerInstance> => {
+  vi.resetModules();
+  return import("./connection.repository");
+};
+
+type ConnectPlayerParams = {
+  gameId: string;
+  playerIndex: number;
+  server?: ServerInstance;
+};
+
 const connectPlayer = async ({
   gameId,
   playerIndex,
-}: {
-  gameId: string;
-  playerIndex: number;
-}) => {
+  server = { openPlayerConnection, closePlayerConnection },
+}: ConnectPlayerParams) => {
   const token = (await findTokenByGameAndPlayer({ gameId, playerIndex })) ?? "";
   const enqueue = vi.fn();
   const player = {
     gameId,
     token,
+    connectionId: crypto.randomUUID(),
     playerIndex,
     controller: { enqueue } as unknown as SSEController,
   };
-  await openPlayerConnection(player);
+  await server.openPlayerConnection(player);
+  await settleRedis();
 
   return {
     ...player,
+    drop: async () => {
+      void server.closePlayerConnection(player);
+      await settleRedis();
+    },
     readEvents: () =>
       enqueue.mock.calls.map(([chunk]) => new TextDecoder().decode(chunk)),
   };
@@ -51,11 +76,9 @@ const connectBothPlayers = async () => {
   return { gameId, ana, bia };
 };
 
-const settleRedis = () => new Promise((resolve) => setImmediate(resolve));
-
 const passWaitingTime = async () => {
   await vi.advanceTimersByTimeAsync(30_000);
-  for (let i = 0; i < 10; i++) await settleRedis();
+  await settleRedis();
 };
 
 describe("connection.repository", () => {
@@ -71,9 +94,9 @@ describe("connection.repository", () => {
     const { gameId, ana, bia } = await connectBothPlayers();
     const newBia = await connectPlayer({ gameId, playerIndex: 1 });
 
-    await closePlayerConnection(bia);
+    await bia.drop();
     await passWaitingTime();
-    await closePlayerConnection(ana);
+    await ana.drop();
 
     expect(ana.readEvents().join()).not.toMatch(
       /event: player-(reconnecting|disconnected)/,
@@ -84,7 +107,7 @@ describe("connection.repository", () => {
   it("resumes when the player returns within 30 seconds", async () => {
     const { gameId, ana, bia } = await connectBothPlayers();
 
-    await closePlayerConnection(bia);
+    await bia.drop();
     expect(ana.readEvents().at(-1)).toBe(
       'event: player-reconnecting\ndata: {"playerName":"Bia"}\n\n',
     );
@@ -100,7 +123,7 @@ describe("connection.repository", () => {
   it("reports the player as disconnected after 30 seconds", async () => {
     const { ana, bia } = await connectBothPlayers();
 
-    await closePlayerConnection(bia);
+    await bia.drop();
     await passWaitingTime();
 
     expect(ana.readEvents().at(-1)).toBe(
@@ -113,7 +136,7 @@ describe("connection.repository", () => {
     const eventCount = ana.readEvents().length;
 
     await deletePlayerToken({ gameId, token: bia.token });
-    await closePlayerConnection(bia);
+    await bia.drop();
     await passWaitingTime();
 
     expect(ana.readEvents()).toHaveLength(eventCount);
@@ -129,7 +152,7 @@ describe("connection.repository", () => {
       },
     });
 
-    await closePlayerConnection(bia);
+    await bia.drop();
     await passWaitingTime();
     expect(ana.readEvents()).toHaveLength(eventCount);
 
@@ -140,7 +163,7 @@ describe("connection.repository", () => {
         game.rematchRequestedBy = 0;
       },
     });
-    await closePlayerConnection(newBia);
+    await newBia.drop();
     await passWaitingTime();
     expect(ana.readEvents().at(-1)).toContain("event: player-disconnected");
   });
@@ -148,12 +171,35 @@ describe("connection.repository", () => {
   it("shortens the game's lifetime once everyone is gone", async () => {
     const { gameId, ana, bia } = await connectBothPlayers();
 
-    await closePlayerConnection(ana);
-    await closePlayerConnection(bia);
+    await ana.drop();
+    await bia.drop();
     await passWaitingTime();
 
     expect(
       await getRedisClient().ttl(`game:${gameId}:meta`),
     ).toBeLessThanOrEqual(600);
+  });
+
+  it("reaches a player connected to another server instance", async () => {
+    const gameId = await startTwoPlayerGame({ rounds: 3 });
+    const ana = await connectPlayer({ gameId, playerIndex: 0 });
+    const server = await startServerInstance();
+    await connectPlayer({ gameId, playerIndex: 1, server });
+
+    expect(ana.readEvents().at(-1)).toContain("event: player-reconnected");
+  });
+
+  it("keeps a player who returns through another server instance", async () => {
+    const { gameId, ana, bia } = await connectBothPlayers();
+    const server = await startServerInstance();
+
+    await bia.drop();
+    const newBia = await connectPlayer({ gameId, playerIndex: 1, server });
+    await passWaitingTime();
+    expect(ana.readEvents().at(-1)).toContain("event: player-reconnected");
+
+    await newBia.drop();
+    await passWaitingTime();
+    expect(ana.readEvents().at(-1)).toContain("event: player-disconnected");
   });
 });

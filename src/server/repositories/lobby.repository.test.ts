@@ -10,8 +10,7 @@ vi.mock("@/server/redis/client", () => import("@/server/redis/client.mock"));
 
 vi.mock("@/server/services/sse-connections.service", () => ({
   broadcastToGame: vi.fn(),
-  removeConnection: vi.fn(),
-  removeGameConnections: vi.fn(),
+  dropConnections: vi.fn(),
   sendToPlayer: vi.fn(),
 }));
 

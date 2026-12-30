@@ -24,7 +24,7 @@ export const POST = async (request: Request, context: RouteContext) => {
 
     const result = await addAIPlayer({ gameId, difficulty });
 
-    broadcastToGame({
+    await broadcastToGame({
       gameId,
       event: "game-updated",
       data: { game: result.game },

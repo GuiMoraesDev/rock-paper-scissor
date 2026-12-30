@@ -21,6 +21,7 @@ type ServerPlayer = {
 
 export type Game = {
   id: string;
+  version: number;
   rounds: CreateGameSchemaProps["rounds"];
   currentRound: CreateGameSchemaProps["rounds"];
   players: ServerPlayer[];
@@ -55,6 +56,7 @@ export type Player = {
 
 export type GameState = {
   id: string;
+  version: number;
   rounds: number;
   currentRound: number;
   status: "waiting" | "ready" | "playing" | "round-result" | "finished";

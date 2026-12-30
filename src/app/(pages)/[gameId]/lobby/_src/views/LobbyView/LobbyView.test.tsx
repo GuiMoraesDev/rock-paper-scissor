@@ -29,6 +29,7 @@ vi.mock("../../hooks/useLeaveGameMutation", () => ({
 
 const createGameState = (overrides: Partial<GameState> = {}): GameState => ({
   id: "ABC123",
+  version: 1,
   rounds: 3,
   currentRound: 1,
   status: "waiting",

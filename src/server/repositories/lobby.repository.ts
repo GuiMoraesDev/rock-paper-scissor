@@ -12,8 +12,7 @@ import {
 } from "@/server/services/playerToken.service";
 import {
   broadcastToGame,
-  removeConnection,
-  removeGameConnections,
+  dropConnections,
   sendToPlayer,
 } from "@/server/services/sse-connections.service";
 import { ApiError } from "@/server/utils/errors";
@@ -170,13 +169,13 @@ export const kickPlayer = async ({
   trackAction({ action: "player_kicked", attributes: { gameId } });
 
   if (kickedToken) {
-    sendToPlayer({
+    await sendToPlayer({
       gameId,
       token: kickedToken,
       event: "player-kicked",
       data: { message: "You have been kicked from the game." },
     });
-    removeConnection({ gameId, token: kickedToken });
+    await dropConnections({ gameId, token: kickedToken });
     await deletePlayerToken({ token: kickedToken, gameId });
   }
 
@@ -205,14 +204,14 @@ export const leaveGame = async ({
     if (!game) throw new ApiError("Game not found", 404);
 
     const playerName = game.players[playerIndex]?.name ?? "Unknown player";
-    broadcastToGame({
+    await broadcastToGame({
       gameId,
       event: "player-disconnected",
       data: { playerName },
     });
     await deleteTokensByGame({ gameId });
     await deleteGame({ gameId });
-    removeGameConnections(gameId);
+    await dropConnections({ gameId });
     trackAction({ action: "player_left", attributes: { gameId, role } });
     return { destroyed: true };
   }
@@ -228,7 +227,7 @@ export const leaveGame = async ({
   if (!game) throw new ApiError("Game not found", 404);
 
   await deletePlayerToken({ token, gameId });
-  removeConnection({ gameId, token });
+  await dropConnections({ gameId, token });
   trackAction({ action: "player_left", attributes: { gameId, role } });
 
   return { destroyed: false, game: sanitizeGame({ game }) };

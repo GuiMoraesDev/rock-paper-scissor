@@ -50,6 +50,7 @@ export const deserializeGame = ({
 
   const game: Game = {
     id: meta.id,
+    version: Number(meta.version ?? 0),
     rounds: Number(meta.rounds),
     currentRound: Number(meta.currentRound),
     hasTimer: meta.hasTimer !== "false",

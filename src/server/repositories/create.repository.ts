@@ -30,6 +30,7 @@ export const createGame = async ({
 
   const game: Game = {
     id: gameId,
+    version: 1,
     rounds,
     hasTimer,
     currentRound: 1,

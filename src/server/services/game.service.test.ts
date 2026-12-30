@@ -15,6 +15,7 @@ vi.mock("@/server/redis/client", () => import("@/server/redis/client.mock"));
 
 const buildGame = (id: string): Game => ({
   id,
+  version: 1,
   rounds: 3,
   currentRound: 1,
   hasTimer: true,

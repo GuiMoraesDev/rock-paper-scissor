@@ -21,7 +21,7 @@ Next.js 16 App Router frontend with Tailwind CSS, SSE for real-time updates, and
 
 ### Real-time game flow
 
-All state synchronization uses **SSE (Server-Sent Events)** for server→client and **HTTP POST** for client→server. Game logic runs in Next.js API route handlers. Game state lives in Redis (`src/server/redis/`); SSE connections and disconnect timers stay in memory per instance.
+All state synchronization uses **SSE (Server-Sent Events)** for server→client and **HTTP POST** for client→server. Game logic runs in Next.js API route handlers. Game state lives in Redis (`src/server/redis/`); Open SSE connections stay in memory per instance, and Redis pub/sub carries every update to all instances. Each game carries a `version`, and the browser ignores an update older than the last one.
 
 **Game phases:** Home → Create/Join → Lobby (waiting + ready) → Playing → Round Result → (repeat) → Finished
 
@@ -95,11 +95,9 @@ Players are identified by **HMAC-signed tokens** that bind `gameId + playerIndex
 ### `src/lib/` modules
 
 - `models/connections.model.ts` — `Map<gameId, Map<token, SSEController>>`
-- `models/disconnectTimers.model.ts` — `Map<token, NodeJS.Timeout>`
 - `services/game.service.ts` — game CRUD + ID generation
 - `services/playerToken.service.ts` — HMAC token lifecycle, `authenticatePlayer`, `authenticateSSE`; tokens stored in Redis (`token:{t}` hash + `game:{id}:tokens` set)
 - `services/sse-connections.service.ts` — connection management, `broadcastToGame`, `sendToPlayer`
-- `services/timers.service.ts` — disconnect grace-period timers
 - `repositories/create.repository.ts` — `createGame` (create + join flows)
 - `repositories/join.repository.ts` — `joinGame`
 - `utils/errors.ts` — `ApiError` (extends `Error` with `.status`)

@@ -16,6 +16,7 @@ export const sanitizeGame = ({
   revealMoves = false,
 }: SanitizeGameParams): GameState => ({
   id: game.id,
+  version: game.version,
   rounds: game.rounds,
   currentRound: game.currentRound,
   status: game.status,

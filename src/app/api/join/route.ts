@@ -10,7 +10,7 @@ export const POST = async (request: Request) => {
     const parsed = joinGameSchema.parse(body);
     const result = await joinGame(parsed);
 
-    broadcastToGame({
+    await broadcastToGame({
       gameId: result.gameId,
       event: "game-updated",
       data: { game: result.game },

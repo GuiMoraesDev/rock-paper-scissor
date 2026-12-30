@@ -24,7 +24,7 @@ export const POST = async (request: Request, context: RouteContext) => {
       playerIndex: meta.playerIndex,
     });
 
-    broadcastToGame({
+    await broadcastToGame({
       gameId,
       event: "game-updated",
       data: { game: result.game },
