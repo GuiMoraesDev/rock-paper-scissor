@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { cardBackSchema } from "../cardBack/schema";
 
 export const joinGameSchema = z.object({
   playerName: z
@@ -9,6 +10,7 @@ export const joinGameSchema = z.object({
     .string()
     .length(6, "Game code must be exactly 6 characters")
     .transform((val) => val.toUpperCase()),
+  cardBack: cardBackSchema,
 });
 
 export type JoinGameSchemaProps = z.infer<typeof joinGameSchema>;

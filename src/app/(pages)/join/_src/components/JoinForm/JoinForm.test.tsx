@@ -44,6 +44,19 @@ describe("JoinForm", () => {
     expect(codeInput).toHaveValue("K7RX");
   });
 
+  it("joins with the chosen card back", async () => {
+    localStorage.setItem("rps-card-back", "ghost");
+    vi.mocked(lobbyApi.joinGame).mockRejectedValue(new Error("Game is full!"));
+    const codeInput = await openCodeStep();
+    fireEvent.change(codeInput, { target: { value: "K7RX4M" } });
+    fireEvent.click(screen.getByTestId("join-game-button"));
+
+    await screen.findByText("Game is full!");
+    expect(vi.mocked(lobbyApi.joinGame).mock.lastCall?.[0]).toMatchObject({
+      cardBack: "ghost",
+    });
+  });
+
   it("shows a refused join under the code and keeps the code", async () => {
     vi.mocked(lobbyApi.joinGame).mockRejectedValue(new Error("Game is full!"));
     const codeInput = await openCodeStep();

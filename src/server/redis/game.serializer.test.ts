@@ -8,8 +8,22 @@ const baseGame: Game = {
   currentRound: 1,
   status: "waiting",
   players: [
-    { id: "p1", name: "Ana", ready: false, move: null, score: 0 },
-    { id: "p2", name: "", ready: true, move: "rock", score: 2 },
+    {
+      id: "p1",
+      name: "Ana",
+      cardBack: "coin",
+      ready: false,
+      move: null,
+      score: 0,
+    },
+    {
+      id: "p2",
+      name: "",
+      cardBack: "coin",
+      ready: true,
+      move: "rock",
+      score: 2,
+    },
   ],
   roundResults: [{ round: 1, moves: ["rock", "paper"], winner: "player2" }],
 };
@@ -47,6 +61,22 @@ describe("game serializer", () => {
     const game: Game = { ...baseGame, players: [], roundResults: [] };
 
     expect(roundTrip(game)).toEqual(game);
+  });
+
+  it("gives the coin to players stored before card backs existed", () => {
+    const { meta, rounds } = serializeGame({ game: baseGame });
+    const players = [
+      '{"id":"p1","name":"Ana","ready":false,"move":null,"score":0}',
+    ];
+
+    expect(deserializeGame({ meta, players, rounds })?.players[0]).toEqual({
+      id: "p1",
+      name: "Ana",
+      cardBack: "coin",
+      ready: false,
+      move: null,
+      score: 0,
+    });
   });
 
   it("returns null when the meta hash is empty", () => {

@@ -60,10 +60,13 @@ export const JoinForm = ({ code = "" }: JoinFormProps) => {
   };
 
   const submitCode = (values: JoinGameSchemaProps) =>
-    joinGame(values, {
-      onError: ({ message }) =>
-        setError("gameId", { message }, { shouldFocus: true }),
-    });
+    joinGame(
+      { ...values, cardBack: cardBack.id },
+      {
+        onError: ({ message }) =>
+          setError("gameId", { message }, { shouldFocus: true }),
+      },
+    );
 
   const submitStep = (event: FormEvent) => {
     event.preventDefault();

@@ -17,6 +17,7 @@ type CreateGameResult = {
 export const createGame = async ({
   playerName,
   rounds,
+  cardBack,
 }: CreateGameSchemaProps): Promise<CreateGameResult> => {
   const gameId = await generateGameId({
     isUnique: async (id) => !(await hasGame({ gameId: id })),
@@ -34,6 +35,7 @@ export const createGame = async ({
       {
         id: playerToken,
         name: playerName,
+        cardBack,
         ready: false,
         move: null,
         score: 0,

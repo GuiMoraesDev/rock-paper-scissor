@@ -43,7 +43,9 @@ export const CreateForm = () => {
     event.preventDefault();
     if (step === "name") return goToRounds();
 
-    return handleSubmit((values) => createGame(values))();
+    return handleSubmit((values) =>
+      createGame({ ...values, cardBack: cardBack.id }),
+    )();
   };
 
   const describeMood = () => {

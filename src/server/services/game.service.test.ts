@@ -18,7 +18,16 @@ const buildGame = (id: string): Game => ({
   rounds: 3,
   currentRound: 1,
   status: "waiting",
-  players: [{ id: "p1", name: "Ana", ready: false, move: null, score: 0 }],
+  players: [
+    {
+      id: "p1",
+      name: "Ana",
+      cardBack: "coin",
+      ready: false,
+      move: null,
+      score: 0,
+    },
+  ],
   roundResults: [],
 });
 
@@ -30,6 +39,7 @@ describe("game.service", () => {
     game?.players.push({
       id: "x",
       name: "X",
+      cardBack: "coin",
       ready: true,
       move: null,
       score: 0,
@@ -64,6 +74,7 @@ describe("game.service", () => {
             game.players.push({
               id: `p${score}`,
               name: "X",
+              cardBack: "coin",
               ready: false,
               move: null,
               score,

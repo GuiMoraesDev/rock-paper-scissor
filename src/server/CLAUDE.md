@@ -59,6 +59,7 @@ Pure functions — no model or service imports.
 
 - `errors.ts` — `ApiError` (extends `Error` with `.status`)
 - `capture-error.ts` — `handleApiError`, `captureApiError` (Sentry)
+- `pick-ai-card-back.ts` — `pickAICardBack` — picks a random card back different from the owner's
 - `resolve-round.ts` — `resolveRound` — determines round winner from two moves
 - `generate-ai-move.ts` — `generateAIMove` — picks AI move based on difficulty + history
 - `sanitize-game.ts` — `sanitizeGame` — strips server-only fields before broadcasting
