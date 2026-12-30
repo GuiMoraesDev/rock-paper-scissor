@@ -25,7 +25,7 @@ export const POST = async (request: Request, context: RouteContext) => {
     });
 
     if (!result.isAI && result.opponentToken) {
-      sendToPlayer({
+      await sendToPlayer({
         gameId,
         token: result.opponentToken,
         event: "rematch-requested",

@@ -19,7 +19,7 @@ export const POST = async (request: Request, context: RouteContext) => {
   try {
     const result = await kickPlayer({ gameId });
 
-    broadcastToGame({
+    await broadcastToGame({
       gameId,
       event: "game-updated",
       data: { game: result.game },

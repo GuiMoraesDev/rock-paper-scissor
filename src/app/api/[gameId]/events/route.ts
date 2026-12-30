@@ -1,3 +1,4 @@
+import { after } from "next/server";
 import { captureError } from "@/lib/monitoring";
 import {
   closePlayerConnection,
@@ -21,12 +22,14 @@ export const GET = async (request: Request, context: RouteContext) => {
   const { meta, token } = auth;
 
   const encoder = new TextEncoder();
+  const connectionId = crypto.randomUUID();
 
   const stream = new ReadableStream({
     async start(controller) {
       const player = {
         gameId,
         token,
+        connectionId,
         playerIndex: meta.playerIndex,
         controller,
       };
@@ -39,12 +42,16 @@ export const GET = async (request: Request, context: RouteContext) => {
         }
       }, HEARTBEAT_INTERVAL_MS);
 
-      request.signal.addEventListener("abort", () => {
+      let closing: Promise<void> | undefined;
+      const closeConnection = () => {
         clearInterval(heartbeat);
-        closePlayerConnection(player).catch((error) =>
+        closing ??= closePlayerConnection(player).catch((error) =>
           captureError({ error, context: { gameId } }),
         );
-      });
+        return closing;
+      };
+      request.signal.addEventListener("abort", closeConnection);
+      after(closeConnection);
 
       await openPlayerConnection(player);
     },

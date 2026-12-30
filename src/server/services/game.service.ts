@@ -24,13 +24,11 @@ const selectTTL = ({ game }: SelectTTLParams): number =>
     ? FINISHED_GAME_TTL_SECONDS
     : MAX_GAME_LIFETIME_SECONDS;
 
-type StoredGame = { game: Game; version: number };
-
 type RedisHash = Record<string, string>;
 
 const readGame = async ({
   gameId,
-}: GameIdParams): Promise<StoredGame | undefined> => {
+}: GameIdParams): Promise<Game | undefined> => {
   const keys = buildNormalizedGameKeys({ gameId });
   const replies =
     (await getRedisClient()
@@ -47,9 +45,7 @@ const readGame = async ({
     },
   ) as [RedisHash?, string[]?, string[]?];
 
-  const game = deserializeGame({ meta, players, rounds });
-
-  return game ? { game, version: Number(meta.version ?? 0) } : undefined;
+  return deserializeGame({ meta, players, rounds }) ?? undefined;
 };
 
 type SetGameParams = { game: Game };
@@ -90,7 +86,7 @@ type GetGameByIdParams = Pick<Game, "id">;
 export const getGameById = async ({
   id,
 }: GetGameByIdParams): Promise<Game | undefined> => {
-  return (await readGame({ gameId: id }))?.game;
+  return readGame({ gameId: id });
 };
 
 type UpdateGameParams<Result> = {
@@ -103,20 +99,21 @@ export const updateGame = async <Result>({
   mutate,
 }: UpdateGameParams<Result>): Promise<Result | undefined> => {
   for (let attempt = 0; attempt < MAX_UPDATE_ATTEMPTS; attempt++) {
-    const stored = await readGame({ gameId });
-    if (!stored) return undefined;
+    const game = await readGame({ gameId });
+    if (!game) return undefined;
 
-    const result = mutate(stored.game);
-    const ttlSeconds = selectTTL({ game: stored.game });
+    const expectedVersion = game.version++;
+    const result = mutate(game);
+    const ttlSeconds = selectTTL({ game });
     const saved = await saveGame({
-      game: stored.game,
-      expectedVersion: stored.version,
+      game,
+      expectedVersion,
       ttlSeconds,
     });
     if (!saved) continue;
 
-    if (stored.game.status === "finished") {
-      await refreshGameTTL({ gameId: stored.game.id, ttlSeconds });
+    if (game.status === "finished") {
+      await refreshGameTTL({ gameId: game.id, ttlSeconds });
     }
 
     return result;

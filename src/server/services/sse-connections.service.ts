@@ -1,109 +1,117 @@
+import type { Redis } from "ioredis";
+import { captureError } from "@/lib/monitoring";
 import { connections, type SSEController } from "../models/connections.model";
+import { getRedisClient } from "../redis/client";
+import { buildGameChannel } from "../redis/keys";
 
 export type { SSEController };
 
-const formatSSEMessage = (event: string, data: unknown) => {
-  return `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
+type SSEMessage = { event: string; data: unknown };
+
+type GameMessage = { gameId: string; token?: string; message?: SSEMessage };
+
+type SendToConnectionParams = SSEMessage & { controller: SSEController };
+
+export const sendToConnection = ({
+  controller,
+  event,
+  data,
+}: SendToConnectionParams): void => {
+  controller.enqueue(
+    new TextEncoder().encode(
+      `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`,
+    ),
+  );
+};
+
+let subscriber: Redis | undefined;
+
+const getSubscriber = (): Redis => {
+  if (!subscriber) {
+    subscriber = getRedisClient().duplicate();
+    subscriber.on("message", (_channel, payload) =>
+      deliverMessage(JSON.parse(payload)),
+    );
+  }
+  return subscriber;
 };
 
 type GameConnectionParams = { gameId: string; token: string };
 
-type AddConnectionParams = GameConnectionParams & { controller: SSEController };
+type ConnectionParams = GameConnectionParams & { controller: SSEController };
 
-export const addConnection = ({
+export const addConnection = async ({
   gameId,
   token,
   controller,
-}: AddConnectionParams) => {
-  let gameConns = connections.get(gameId);
-  if (!gameConns) {
-    gameConns = new Map();
-    connections.set(gameId, gameConns);
-  }
+}: ConnectionParams): Promise<void> => {
+  const gameConns = connections.get(gameId) ?? new Map();
   gameConns.set(token, controller);
+  connections.set(gameId, gameConns);
+
+  await getSubscriber().subscribe(buildGameChannel({ gameId }));
 };
 
-type RemoveConnectionParams = GameConnectionParams & {
-  controller?: SSEController;
-};
-
-export const removeConnection = ({
+export const removeConnection = async ({
   gameId,
   token,
   controller,
-}: RemoveConnectionParams) => {
+}: ConnectionParams): Promise<void> => {
   const gameConns = connections.get(gameId);
-  if (!gameConns) return;
-  if (controller && gameConns.get(token) !== controller) return;
+  if (gameConns?.get(token) !== controller) return;
+
   gameConns.delete(token);
-  if (gameConns.size === 0) {
-    connections.delete(gameId);
+  if (gameConns.size > 0) return;
+
+  connections.delete(gameId);
+  await getSubscriber().unsubscribe(buildGameChannel({ gameId }));
+};
+
+const trySend = (params: SendToConnectionParams): boolean => {
+  try {
+    sendToConnection(params);
+    return true;
+  } catch {
+    return false;
   }
 };
 
-export const hasConnection = ({ gameId, token }: GameConnectionParams) => {
-  return connections.get(gameId)?.has(token) ?? false;
+const deliverMessage = ({ gameId, token, message }: GameMessage): void => {
+  connections.get(gameId)?.forEach((controller, connectedToken) => {
+    if (token && token !== connectedToken) return;
+
+    const isSent = message && trySend({ controller, ...message });
+    if (!isSent)
+      removeConnection({ gameId, token: connectedToken, controller }).catch(
+        (error) => captureError({ error, context: { gameId } }),
+      );
+  });
 };
 
-export const getGameConnectionCount = (gameId: string) => {
-  return connections.get(gameId)?.size ?? 0;
+const publishMessage = async (gameMessage: GameMessage): Promise<void> => {
+  await getRedisClient().publish(
+    buildGameChannel(gameMessage),
+    JSON.stringify(gameMessage),
+  );
 };
 
-type BroadcastToGameParams = { gameId: string; event: string; data: unknown };
+type BroadcastToGameParams = SSEMessage & { gameId: string };
 
 export const broadcastToGame = ({
   gameId,
-  event,
-  data,
-}: BroadcastToGameParams) => {
-  const gameConns = connections.get(gameId);
-  if (!gameConns) return;
+  ...message
+}: BroadcastToGameParams): Promise<void> => publishMessage({ gameId, message });
 
-  const message = formatSSEMessage(event, data);
-  const encoder = new TextEncoder();
-  const encoded = encoder.encode(message);
-
-  const staleTokens: string[] = [];
-  gameConns.forEach((controller, token) => {
-    try {
-      controller.enqueue(encoded);
-    } catch {
-      staleTokens.push(token);
-    }
-  });
-  staleTokens.forEach((token) => {
-    gameConns.delete(token);
-  });
-};
-
-type SendToPlayerParams = GameConnectionParams & {
-  event: string;
-  data: unknown;
-};
+type SendToPlayerParams = SSEMessage & GameConnectionParams;
 
 export const sendToPlayer = ({
   gameId,
   token,
-  event,
-  data,
-}: SendToPlayerParams) => {
-  const gameConns = connections.get(gameId);
-  if (!gameConns) return;
+  ...message
+}: SendToPlayerParams): Promise<void> =>
+  publishMessage({ gameId, token, message });
 
-  const controller = gameConns.get(token);
-  if (!controller) return;
+type DropConnectionsParams = { gameId: string; token?: string };
 
-  const message = formatSSEMessage(event, data);
-  const encoder = new TextEncoder();
-
-  try {
-    controller.enqueue(encoder.encode(message));
-  } catch {
-    // Controller closed — remove stale connection
-    gameConns.delete(token);
-  }
-};
-
-export const removeGameConnections = (gameId: string) => {
-  connections.delete(gameId);
-};
+export const dropConnections = (target: DropConnectionsParams): Promise<void> =>
+  publishMessage(target);

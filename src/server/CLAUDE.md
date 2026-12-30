@@ -16,7 +16,6 @@ Pure server-side module. No browser APIs, no HTTP concerns. Follows a strict lay
 ## Models
 
 - `connections.model.ts` — `connections: Map<gameId, Map<token, SSEController>>`
-- `disconnectTimers.model.ts` — `disconnectTimers: Map<token, NodeJS.Timeout>`
 
 Models are singletons. Only services import them.
 
@@ -26,8 +25,8 @@ Each service owns exactly one model.
 
 - `game.service.ts` — `setGame`, `deleteGame`, `hasGame`, `getGameById`, `updateGame`, `markGameAbandoned`, `generateGameId` — all async; reads return copies, so every mutation goes through `updateGame` (or an explicit `setGame`). Keep side effects (`trackAction`, broadcasts, token writes) outside `mutate`
 - `playerToken.service.ts` — `createPlayerToken`, `authenticatePlayer`, `authenticateSSE`, `getPlayerMeta`, `setPlayerToken`, `deletePlayerToken`, `findTokenByGameAndPlayer`, `deleteTokensByGame` — async, backed by Redis (`token:{t}` hash + `game:{id}:tokens` set)
-- `sse-connections.service.ts` — `addConnection`, `removeConnection`, `hasConnection`, `getGameConnectionCount`, `broadcastToGame`, `sendToPlayer`, `removeGameConnections`
-- `timers.service.ts` — `setDisconnectTimer`, `clearDisconnectTimer`, `getDisconnectTimer`
+- `sse-connections.service.ts` — `addConnection`, `removeConnection`, `sendToConnection` (this instance only), `broadcastToGame`, `sendToPlayer`, `dropConnections` (published through Redis, so they reach players on every server instance; always `await` them, or Vercel may freeze the function first)
+- `player-presence.service.ts` — `markPlayerOnline`, `markPlayerAway`, `markPlayerGone`, `isPlayerOnline`, `isPlayerAway` — one Redis key per token holding the presence and the connection id, so an old connection cannot override a newer one
 - `reaction-cooldown.service.ts` — `startReactionCooldown` — atomic Redis key with expiry, `false` while the player must wait
 
 ## Repositories
@@ -38,16 +37,16 @@ One file per route domain. Each exported function maps to one API action.
 - `join.repository.ts` — `joinGame`
 - `lobby.repository.ts` — `markPlayerReady`, `addAIPlayer`, `kickPlayer`, `leaveGame`
 - `game.repository.ts` — `submitMove`, `submitTimeout`, `advanceToNextRound`
-- `connection.repository.ts` — `openPlayerConnection`, `closePlayerConnection` — a dropped player has 30 seconds to return (`player-reconnecting` → `player-reconnected` or `player-disconnected`)
+- `connection.repository.ts` — `openPlayerConnection`, `closePlayerConnection` — a dropped player has 30 seconds to return (`player-reconnecting` → `player-reconnected` or `player-disconnected`). `vercel.json` turns on `supportsCancellation` for the events route; without it Vercel never reports a dropped player
 - `rematch.repository.ts` — `requestRematch`, `acceptRematch`, `denyRematch`
 - `reaction.repository.ts` — `claimReaction`
 
 ## Redis
 
-Persistence layer for games and tokens. Services import it the way they import models; `models/` keeps only the in-memory runtime stores (SSE connections, disconnect timers).
+Persistence layer for games and tokens. Services import it the way they import models; `models/` keeps only the SSE connections open on this instance.
 
 - `client.ts` — `getRedisClient` — ioredis singleton cached on `globalThis.__redis` (HMR-safe, lazy connect, reads `REDIS_URL`)
-- `keys.ts` — `buildGameKeys`, `buildTokenKey`, `buildReactionCooldownKey` — the only place Redis key strings are built
+- `keys.ts` — `buildGameKeys`, `buildTokenKey`, `buildReactionCooldownKey`, `buildGameChannel`, `buildPresenceKey` — the only place Redis key and channel names are built
 - `game.serializer.ts` — `serializeGame`, `deserializeGame` — `Game` ↔ meta hash + players/rounds JSON lists
 - `player-meta.serializer.ts` — `serializePlayerMeta`, `deserializePlayerMeta` — `PlayerMeta` ↔ hash
 - `refresh-game-ttl.ts` — `refreshGameTTL` — sets the TTL on every game key and its tokens in one `MULTI`

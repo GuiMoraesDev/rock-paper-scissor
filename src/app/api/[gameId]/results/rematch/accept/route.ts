@@ -16,7 +16,7 @@ export const POST = async (request: Request, context: RouteContext) => {
   if (!auth.success) return auth.response;
 
   try {
-    acceptRematch({ gameId });
+    await acceptRematch({ gameId });
 
     return NextResponse.json({ success: true });
   } catch (error) {

@@ -22,7 +22,7 @@ export const POST = async (request: Request, context: RouteContext) => {
     const result = await denyRematch({ gameId, playerIndex: meta.playerIndex });
 
     if (result.requesterToken) {
-      sendToPlayer({
+      await sendToPlayer({
         gameId,
         token: result.requesterToken,
         event: "rematch-denied",

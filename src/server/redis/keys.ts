@@ -30,3 +30,9 @@ export const buildReactionCooldownKey = ({
   playerIndex,
 }: BuildReactionCooldownKeyParams): string =>
   `game:${gameId}:reaction:${playerIndex}`;
+
+export const buildGameChannel = ({ gameId }: BuildGameKeysParams): string =>
+  `game:${gameId}:events`;
+
+export const buildPresenceKey = ({ token }: BuildTokenKeyParams): string =>
+  `presence:${token}`;

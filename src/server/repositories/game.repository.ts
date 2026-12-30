@@ -100,23 +100,23 @@ const applyMove = ({
 
 type PublishMoveResultParams = { gameId: string; result: SubmitMoveResult };
 
-const publishMoveResult = ({
+const publishMoveResult = async ({
   gameId,
   result,
-}: PublishMoveResultParams): void => {
+}: PublishMoveResultParams): Promise<void> => {
   const { game, fullGame, roundResult, isFinished } = result;
 
-  broadcastToGame({ gameId, event: "game-updated", data: { game } });
+  await broadcastToGame({ gameId, event: "game-updated", data: { game } });
   if (!fullGame || !roundResult) return;
 
-  broadcastToGame({
+  await broadcastToGame({
     gameId,
     event: "round-result",
     data: { game: fullGame, roundResult },
   });
   if (!isFinished) return;
 
-  broadcastToGame({
+  await broadcastToGame({
     gameId,
     event: "game-finished",
     data: { game: fullGame },
@@ -146,7 +146,7 @@ export const submitMove = async ({
     action: "move_submitted",
     attributes: { gameId, move, playerIndex },
   });
-  publishMoveResult({ gameId, result });
+  await publishMoveResult({ gameId, result });
 
   return result;
 };
@@ -190,7 +190,7 @@ export const submitTimeout = async ({
   if (!result) return;
 
   trackAction({ action: "round_timed_out", attributes: { gameId, round } });
-  publishMoveResult({ gameId, result });
+  await publishMoveResult({ gameId, result });
 };
 
 type AdvanceToNextRoundParams = { gameId: string };

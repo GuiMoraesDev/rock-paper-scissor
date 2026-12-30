@@ -4,6 +4,7 @@ import { deserializeGame, serializeGame } from "./game.serializer";
 
 const baseGame: Game = {
   id: "ABC123",
+  version: 0,
   rounds: 3,
   currentRound: 1,
   hasTimer: true,

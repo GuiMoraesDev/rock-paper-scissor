@@ -25,7 +25,7 @@ export const POST = async (request: Request, context: RouteContext) => {
     const { reaction } = sendReactionSchema.parse(body);
 
     await claimReaction({ gameId, playerIndex });
-    broadcastToGame({
+    await broadcastToGame({
       gameId,
       event: SSEEvents.REACTION,
       data: { playerIndex, reaction },

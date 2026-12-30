@@ -158,6 +158,14 @@ export const GameSSEProvider = ({ gameId, children }: GameSSEProviderProps) => {
     }
 
     const eventSource = connectToGame({ gameId, token });
+    let latestVersion = 0;
+
+    const isOutdated = ({ gameState }: { gameState: GameState }): boolean => {
+      if (gameState.version < latestVersion) return true;
+
+      latestVersion = gameState.version;
+      return false;
+    };
 
     eventSource.addEventListener("game-state", (e) => {
       const {
@@ -170,6 +178,7 @@ export const GameSSEProvider = ({ gameId, children }: GameSSEProviderProps) => {
         setGameNotFound(true);
         return;
       }
+      if (isOutdated({ gameState })) return;
 
       receiveGame({ gameState });
       setPlayerIndex(pIdx);
@@ -185,6 +194,7 @@ export const GameSSEProvider = ({ gameId, children }: GameSSEProviderProps) => {
 
     eventSource.addEventListener("game-updated", (e) => {
       const { game: gameState } = JSON.parse(e.data);
+      if (isOutdated({ gameState })) return;
 
       receiveGame({ gameState });
       if (gameState.players.length < 2) setReconnectingPlayerName(null);
@@ -198,6 +208,7 @@ export const GameSSEProvider = ({ gameId, children }: GameSSEProviderProps) => {
 
     eventSource.addEventListener("round-result", (e) => {
       const { game: gameState, roundResult } = JSON.parse(e.data);
+      if (isOutdated({ gameState })) return;
 
       receiveGame({ gameState });
       setLastRoundResult(roundResult);

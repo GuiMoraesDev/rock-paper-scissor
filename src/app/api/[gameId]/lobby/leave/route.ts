@@ -27,7 +27,7 @@ export const POST = async (request: Request, context: RouteContext) => {
     });
 
     if (!result.destroyed) {
-      broadcastToGame({
+      await broadcastToGame({
         gameId,
         event: "game-updated",
         data: { game: result.game },

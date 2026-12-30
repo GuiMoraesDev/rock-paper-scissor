@@ -7,6 +7,7 @@ vi.mock("./client", () => import("./client.mock"));
 
 const game: Game = {
   id: "SAVE01",
+  version: 1,
   rounds: 3,
   currentRound: 1,
   hasTimer: true,

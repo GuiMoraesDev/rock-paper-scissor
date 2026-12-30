@@ -1,21 +1,21 @@
 import type { Game } from "@/@types/game.types";
-import { captureError } from "@/lib/monitoring";
 import { getGameById, markGameAbandoned } from "@/server/services/game.service";
+import {
+  isPlayerAway,
+  isPlayerOnline,
+  markPlayerAway,
+  markPlayerGone,
+  markPlayerOnline,
+} from "@/server/services/player-presence.service";
 import { getPlayerMeta } from "@/server/services/playerToken.service";
 import {
   addConnection,
   broadcastToGame,
-  getGameConnectionCount,
-  hasConnection,
   removeConnection,
   type SSEController,
+  sendToConnection,
   sendToPlayer,
 } from "@/server/services/sse-connections.service";
-import {
-  clearDisconnectTimer,
-  getDisconnectTimer,
-  setDisconnectTimer,
-} from "@/server/services/timers.service";
 import { sanitizeGame } from "@/server/utils/sanitize-game";
 
 const DISCONNECT_TIMEOUT_MS = 30_000;
@@ -31,73 +31,97 @@ const buildPlayerView = ({ game, playerIndex }: PlayerGameParams) => {
   return view;
 };
 
-const findReconnectingOpponentName = ({
+const findReconnectingOpponentName = async ({
   game,
   playerIndex,
-}: PlayerGameParams): string | null => {
+}: PlayerGameParams): Promise<string | null> => {
   const opponent = game.players[1 - playerIndex];
-  const isAway = opponent && getDisconnectTimer(opponent.id);
+  const isAway = opponent && (await isPlayerAway({ token: opponent.id }));
 
   return isAway && game.status !== "finished" ? opponent.name : null;
 };
 
-type PlayerParams = { gameId: string; token: string; playerIndex: number };
+type PlayerParams = {
+  gameId: string;
+  token: string;
+  connectionId: string;
+  playerIndex: number;
+};
 
 type PlayerConnectionParams = PlayerParams & { controller: SSEController };
 
 export const openPlayerConnection = async ({
   gameId,
   token,
+  connectionId,
   playerIndex,
   controller,
 }: PlayerConnectionParams): Promise<void> => {
-  clearDisconnectTimer(token);
-  broadcastToGame({ gameId, event: "player-reconnected", data: {} });
-  addConnection({ gameId, token, controller });
+  await markPlayerOnline({ token, connectionId });
+  await addConnection({ gameId, token, controller });
 
   const game = await getGameById({ id: gameId });
   if (!game?.players[playerIndex]) return;
 
-  sendToPlayer({
-    gameId,
-    token,
+  const reconnectingPlayerName = await findReconnectingOpponentName({
+    game,
+    playerIndex,
+  });
+  sendToConnection({
+    controller,
     event: "game-state",
     data: {
       game: buildPlayerView({ game, playerIndex }),
       playerIndex,
-      reconnectingPlayerName: findReconnectingOpponentName({
-        game,
-        playerIndex,
-      }),
+      reconnectingPlayerName,
     },
   });
+
+  const opponent = game.players[1 - playerIndex];
+  if (opponent)
+    await sendToPlayer({
+      gameId,
+      token: opponent.id,
+      event: "player-reconnected",
+      data: {},
+    });
 };
 
-const findAbsentPlayerGame = async ({
+const findPlayerGame = async ({
   gameId,
   token,
 }: PlayerParams): Promise<Game | undefined> => {
   const game = await getGameById({ id: gameId });
-  const isMember = game && (await getPlayerMeta({ token }));
 
-  return isMember && !hasConnection({ gameId, token }) ? game : undefined;
+  return game && (await getPlayerMeta({ token })) ? game : undefined;
+};
+
+type HasOnlinePlayerParams = { game: Game };
+
+const hasOnlinePlayer = async ({
+  game,
+}: HasOnlinePlayerParams): Promise<boolean> => {
+  const presences = await Promise.all(
+    game.players.map(({ id }) => isPlayerOnline({ token: id })),
+  );
+  return presences.includes(true);
 };
 
 const endReconnectWait = async (player: PlayerParams): Promise<void> => {
-  const { gameId, token, playerIndex } = player;
-  clearDisconnectTimer(token);
+  const { gameId, playerIndex } = player;
+  if (!(await markPlayerGone(player))) return;
 
-  if (getGameConnectionCount(gameId) === 0) {
+  const game = await findPlayerGame(player);
+  if (!game) return;
+
+  if (!(await hasOnlinePlayer({ game }))) {
     await markGameAbandoned({ gameId });
     return;
   }
-
-  const game = await findAbsentPlayerGame(player);
-  if (!game) return;
   if (game.status === "finished" && game.rematchRequestedBy === undefined)
     return;
 
-  broadcastToGame({
+  await broadcastToGame({
     gameId,
     event: "player-disconnected",
     data: { playerName: game.players[playerIndex].name },
@@ -109,25 +133,19 @@ export const closePlayerConnection = async ({
   ...player
 }: PlayerConnectionParams): Promise<void> => {
   const { gameId, token, playerIndex } = player;
-  removeConnection({ gameId, token, controller });
+  await removeConnection({ gameId, token, controller });
+  if (!(await markPlayerAway(player))) return;
 
-  const game = await findAbsentPlayerGame(player);
+  const game = await findPlayerGame(player);
   if (!game) return;
 
-  setDisconnectTimer({
-    token,
-    timer: setTimeout(() => {
-      endReconnectWait(player).catch((error) =>
-        captureError({ error, context: { gameId } }),
-      );
-    }, DISCONNECT_TIMEOUT_MS),
-  });
+  if (game.status !== "finished")
+    await broadcastToGame({
+      gameId,
+      event: "player-reconnecting",
+      data: { playerName: game.players[playerIndex].name },
+    });
 
-  if (game.status === "finished") return;
-
-  broadcastToGame({
-    gameId,
-    event: "player-reconnecting",
-    data: { playerName: game.players[playerIndex].name },
-  });
+  await new Promise((resolve) => setTimeout(resolve, DISCONNECT_TIMEOUT_MS));
+  await endReconnectWait(player);
 };
