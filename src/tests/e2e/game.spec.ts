@@ -239,19 +239,18 @@ test.describe("Rock Paper Scissors - Full Game", () => {
     await player2.reload();
     await expect(player2.getByTestId("round-result-screen")).toBeVisible();
     await expect(player1.getByTestId("connection-notice")).toBeHidden();
-    await player1.getByTestId("next-round-button").click({ force: true });
+    await player1.getByTestId("next-round-button").click();
 
     for (const round of [2, 3]) {
       await expect(player1.getByTestId("gameplay-screen")).toBeVisible();
       await expect(player2.getByTestId("gameplay-screen")).toBeVisible();
       await makeMove(player1, "rock");
       await makeMove(player2, "scissors");
-      if (round === 2)
-        await player1.getByTestId("next-round-button").click({ force: true });
+      if (round === 2) await player1.getByTestId("next-round-button").click();
     }
 
-    await expect(player1.getByTestId("game-result")).toContainText("You Win!");
-    await expect(player2.getByTestId("game-result")).toContainText("You Lose!");
+    await expect(player1.getByTestId("game-result")).toContainText("You win!");
+    await expect(player2.getByTestId("game-result")).toContainText("You lose!");
 
     await player1Context.close();
     await player2Context.close();
@@ -286,8 +285,8 @@ test.describe("Rock Paper Scissors - Full Game", () => {
     // Should be on the results page
     await expect(player1).toHaveURL(`/${gameCode}/results`);
 
-    await player1.getByTestId("rematch-button").click({ force: true });
-    await player2.getByTestId("accept-rematch-button").click({ force: true });
+    await player1.getByTestId("rematch-button").click();
+    await player2.getByTestId("accept-rematch-button").click();
     await expect(player1.getByTestId("lobby-screen")).toBeVisible();
     await expect(player2.getByTestId("lobby-screen")).toBeVisible();
     await expect(player1.getByTestId("connection-notice")).toBeHidden();
