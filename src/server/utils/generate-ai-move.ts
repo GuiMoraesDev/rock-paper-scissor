@@ -1,5 +1,5 @@
 import type { AIDifficulty, Move, RoundResult } from "@/@types/game.types";
-import { MOVES_OPTIONS } from "@/constants/moves.constants";
+import { pickRandomMove } from "@/server/utils/pick-random-move";
 
 const COUNTER_MOVE: Record<Move, Move> = {
   rock: "paper",
@@ -144,9 +144,6 @@ const pickBestPrediction = ({
   return best;
 };
 
-const randomMove = (): Move =>
-  MOVES_OPTIONS[Math.floor(Math.random() * MOVES_OPTIONS.length)];
-
 type GenerateAIMoveParams = {
   difficulty: AIDifficulty;
   moveHistory: Move[];
@@ -159,13 +156,15 @@ export const generateAIMove = ({
   roundResults,
 }: GenerateAIMoveParams): Move => {
   if (difficulty === "easy") {
-    return randomMove();
+    return pickRandomMove();
   }
 
   if (difficulty === "normal") {
     const prediction = predictByRecency({ moveHistory });
-    if (!prediction) return randomMove();
-    return Math.random() < 0.6 ? COUNTER_MOVE[prediction.move] : randomMove();
+    if (!prediction) return pickRandomMove();
+    return Math.random() < 0.6
+      ? COUNTER_MOVE[prediction.move]
+      : pickRandomMove();
   }
 
   // Hard mode: multi-strategy + meta-game awareness
@@ -176,9 +175,9 @@ export const generateAIMove = ({
   ];
 
   const best = pickBestPrediction({ predictions });
-  if (!best) return randomMove();
+  if (!best) return pickRandomMove();
 
-  if (Math.random() >= 0.85) return randomMove();
+  if (Math.random() >= 0.85) return pickRandomMove();
 
   const depth = detectCounterStrategy({ roundResults: roundResults ?? [] });
 

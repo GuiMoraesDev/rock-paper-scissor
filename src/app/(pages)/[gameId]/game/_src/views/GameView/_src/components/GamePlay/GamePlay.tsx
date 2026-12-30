@@ -1,23 +1,38 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import clsx from "clsx";
+import {
+  type PointerEvent,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import type { Move } from "@/@types/game.types";
-import { SpeechBubble, useStageLayout } from "@/components/atoms/Stage";
 import { MOVE_NAMES } from "@/constants/moves.constants";
+import { ROUND_TIME_MS } from "@/constants/rounds.constants";
 import { getCardBackSprite } from "@/lib/stage/get-card-back-sprite";
+import { getTickGaze, type StagePointer } from "@/lib/stage/get-tick-gaze";
 import { paintCard } from "@/lib/stage/paint-card";
 import { paintEmptySeat } from "@/lib/stage/paint-empty-seat";
+import { paintGauge } from "@/lib/stage/paint-gauge";
 import { paintHand } from "@/lib/stage/paint-hand";
 import { paintPlayedCard } from "@/lib/stage/paint-played-card";
 import { paintTick } from "@/lib/stage/paint-tick";
+import { paintWaitingTick } from "@/lib/stage/paint-waiting-tick";
 import type { Painter } from "@/lib/stage/stage.types";
 import { MatchStage } from "../../../../../../../_src/components/MatchStage";
+import { TickLine } from "../../../../../../../_src/components/TickLine";
 import { useGameSSE } from "../../../../../../../_src/providers/GameSSEProvider";
 import { useMakeMovesMutation } from "../../../../../hooks/useMakeMovesMutation";
+import { usePoke } from "../../../../../hooks/usePoke";
+import { useSecondsLeft } from "../../../../../hooks/useSecondsLeft";
+import { useTimeoutRoundMutation } from "../../../../../hooks/useTimeoutRoundMutation";
 import { MoveButtons } from "../MoveButtons";
+import { TickButton } from "../TickButton";
 
-const TICK_HEIGHT = 60;
-const DESK_EDGE = 196;
+const CHEER_LENGTH = 1300;
+const GAUGE = { x: 76, y: 11, width: 92 };
 
 const QUIPS: Record<Move, string> = {
   rock: "Rock? Bold.",
@@ -25,32 +40,19 @@ const QUIPS: Record<Move, string> = {
   scissors: "Ooh, sharp.",
 };
 
-type TickLineProps = { children: string };
-
-const TickLine = ({ children }: TickLineProps) => {
-  const layout = useStageLayout();
-  if (!layout) return null;
-
-  const { tick, desk, isWide } = layout;
-  return (
-    <SpeechBubble
-      at={{ x: tick.x, y: tick.y - TICK_HEIGHT }}
-      minX={isWide ? desk.x + DESK_EDGE : undefined}
-    >
-      {children}
-    </SpeechBubble>
-  );
-};
-
-type PlayedMove = { move: Move; playedAt: number };
+type PlayedMove = { move: Move; playedAt: number; isLate: boolean };
 
 type GamePlayProps = {
   gameId: string;
 };
 
 export const GamePlay = ({ gameId }: GamePlayProps) => {
-  const { game, playerIndex } = useGameSSE();
+  const { game, playerIndex, roundEndsAt } = useGameSSE();
   const { mutate, isPending } = useMakeMovesMutation();
+  const { mutate: submitTimeout } = useTimeoutRoundMutation();
+  const secondsLeft = useSecondsLeft();
+  const { pokedAt, pokeTick } = usePoke();
+  const pointerRef = useRef<StagePointer | null>(null);
   const [startedAt] = useState(() => performance.now());
   const [played, setPlayed] = useState<PlayedMove | null>(null);
   const [hoveredMove, setHoveredMove] = useState<Move | null>(null);
@@ -66,11 +68,29 @@ export const GamePlay = ({ gameId }: GamePlayProps) => {
   const hasRivalChosen = Boolean(rival?.hasChosen);
   const isLocked = hasChosen || isPending;
 
+  const round = game?.currentRound;
+  const isTimeUp = secondsLeft === 0;
+  const isImpatient = secondsLeft !== null && secondsLeft <= 7;
+  const isUrgent = secondsLeft !== null && secondsLeft <= 3;
+
+  useEffect(() => {
+    if (isTimeUp && round) submitTimeout({ gameId, round });
+  }, [isTimeUp, gameId, round, submitTimeout]);
+
   const paint = useCallback(
     (painter: Painter) => {
       if (!myBack || !rivalBack) return;
 
-      const { layout, now, step } = painter;
+      const { layout, now, isStill } = painter;
+      const { desk, tick } = layout;
+      const exactTimeLeft = isStill ? undefined : roundEndsAt;
+      const timeLeftMs =
+        secondsLeft === null
+          ? null
+          : Math.max(
+              0,
+              exactTimeLeft ? exactTimeLeft - now : secondsLeft * 1000,
+            );
 
       if (hasRivalChosen)
         paintCard({ painter, name: rivalBack, at: layout.rivalSeat });
@@ -80,6 +100,7 @@ export const GamePlay = ({ gameId }: GamePlayProps) => {
         playedMove,
         hoveredMove: isLocked ? null : hoveredMove,
         dealtFor: now - startedAt,
+        isUrgent: isUrgent && !isLocked,
       });
       if (played)
         paintPlayedCard({
@@ -90,13 +111,37 @@ export const GamePlay = ({ gameId }: GamePlayProps) => {
         });
       else if (hasChosen) paintCard({ painter, name: myBack, at: layout.slot });
       else paintEmptySeat({ painter, at: layout.slot });
-      paintTick({
+      if (isLocked) {
+        const cheeredFor = played ? now - played.playedAt : CHEER_LENGTH;
+        const hop =
+          isStill || cheeredFor >= CHEER_LENGTH
+            ? 0
+            : Math.abs(Math.sin(cheeredFor / 110)) * 9;
+        return paintTick({
+          painter,
+          pose: "happy",
+          at: { x: tick.x, y: tick.y - hop },
+          ground: tick.y,
+          timeLeft: timeLeftMs === null ? 1 : timeLeftMs / ROUND_TIME_MS,
+        });
+      }
+      if (timeLeftMs !== null)
+        paintGauge({
+          painter,
+          at: { x: desk.x + GAUGE.x, y: desk.y + GAUGE.y },
+          width: GAUGE.width,
+          value: timeLeftMs / ROUND_TIME_MS,
+        });
+      paintWaitingTick({
         painter,
-        pose: isLocked ? "happy" : "calm",
-        at: layout.tick,
-        gaze: isLocked
-          ? { x: 0, y: 0 }
-          : { x: Math.sin(step / 9), y: layout.isWide ? 0 : 1 },
+        timeLeftMs,
+        gaze: getTickGaze({
+          layout,
+          now,
+          hoveredMove,
+          pointer: pointerRef.current,
+        }),
+        pokedFor: pokedAt === null ? null : now - pokedAt,
       });
     },
     [
@@ -109,20 +154,44 @@ export const GamePlay = ({ gameId }: GamePlayProps) => {
       startedAt,
       myBack,
       rivalBack,
+      roundEndsAt,
+      secondsLeft,
+      isUrgent,
+      pokedAt,
     ],
   );
 
   if (!game) return null;
 
+  const hasClock = secondsLeft !== null && !isLocked;
+
   const playMove = (move: Move) => {
     if (isLocked) return;
-    setPlayed({ move, playedAt: performance.now() });
+    setPlayed({ move, playedAt: performance.now(), isLate: isImpatient });
     mutate({ gameId, move }, { onError: () => setPlayed(null) });
   };
 
+  const followPointer = ({
+    clientX,
+    clientY,
+    currentTarget,
+  }: PointerEvent<HTMLElement>) => {
+    const { left, top, width, height } = currentTarget.getBoundingClientRect();
+    pointerRef.current = {
+      x: (clientX - left) / width,
+      y: (clientY - top) / height,
+      movedAt: performance.now(),
+    };
+  };
+
   const describeTick = () => {
+    if (played?.isLate) return "FINALLY!";
     if (isLocked) return hasRivalChosen ? "Nice one." : "Now we wait.";
+    if (pokedAt !== null) return "Hey! Pick a CARD.";
+    if (hoveredMove && isUrgent) return "YES. THAT ONE. GO.";
     if (hoveredMove) return QUIPS[hoveredMove];
+    if (isUrgent) return "PICK. ONE. NOW.";
+    if (isImpatient) return "Any day now...";
     return hasRivalChosen ? "They picked. You?" : "Your move!";
   };
 
@@ -131,6 +200,8 @@ export const GamePlay = ({ gameId }: GamePlayProps) => {
       return playedMove
         ? `You picked ${MOVE_NAMES[playedMove]}. Waiting for ${rival?.name}.`
         : `Waiting for ${rival?.name}.`;
+    if (isUrgent) return "Pick one now. 3 seconds left.";
+    if (isImpatient) return "Any day now. 7 seconds left.";
     return hasRivalChosen
       ? `${rival?.name} has picked a card. Your move.`
       : `Round ${game.currentRound}. Choose a card.`;
@@ -142,18 +213,37 @@ export const GamePlay = ({ gameId }: GamePlayProps) => {
       game={game}
       playerIndex={playerIndex}
       paint={paint}
+      onPointerMove={followPointer}
     >
       <p role="status" className="sr-only">
         {describeTurn()}
       </p>
-      <h2 className="absolute bottom-[12.25rem] left-1/2 max-w-[21rem] -translate-x-1/2 truncate">
+      <h2
+        className={clsx(
+          "absolute bottom-[12.25rem] left-1/2 max-w-[21rem] truncate",
+          hasClock ? "-translate-x-[11rem]" : "-translate-x-1/2",
+        )}
+      >
         {isLocked ? `Waiting for ${rival?.name}` : "Your move"}
       </h2>
+      {hasClock && (
+        <p
+          aria-hidden
+          data-testid="round-clock"
+          className={clsx(
+            "absolute bottom-[12.25rem] left-1/2 w-8 translate-x-[8.75rem] text-right",
+            isUrgent ? "text-peach" : "text-gold",
+          )}
+        >
+          {secondsLeft}
+        </p>
+      )}
       <MoveButtons
         isDisabled={isLocked}
         onPlay={playMove}
         onHover={setHoveredMove}
       />
+      {!isLocked && <TickButton onClick={pokeTick} />}
       <TickLine>{describeTick()}</TickLine>
     </MatchStage>
   );

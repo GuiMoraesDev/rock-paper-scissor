@@ -24,11 +24,14 @@ const hasConnection = vi.hoisted(() => vi.fn(() => true));
 vi.mock("@/server/services/sse-connections.service", () => ({
   hasConnection,
   removeGameConnections: vi.fn(),
+  broadcastToGame: vi.fn(),
   sendToPlayer,
 }));
 
-const finishGame = async () => {
-  const gameId = await startTwoPlayerGame({ rounds: 1 });
+type FinishGameParams = { hasTimer?: boolean };
+
+const finishGame = async ({ hasTimer }: FinishGameParams = {}) => {
+  const gameId = await startTwoPlayerGame({ rounds: 1, hasTimer });
   await markPlayerReady({ gameId, playerIndex: 0 });
   await markPlayerReady({ gameId, playerIndex: 1 });
   await submitMove({ gameId, playerIndex: 0, move: "rock" });
@@ -65,6 +68,16 @@ describe("rematch.repository", () => {
     const cardBacks = [{ cardBack: "moon" }, { cardBack: "egg" }];
     expect(game.players).toMatchObject(cardBacks);
     expect(stored?.players).toMatchObject(cardBacks);
+  });
+
+  it("keeps the timer off in the rematch", async () => {
+    const gameId = await finishGame({ hasTimer: false });
+    await requestRematch({ gameId, playerIndex: 0 });
+
+    await acceptRematch({ gameId });
+
+    const newGameId = sendToPlayer.mock.lastCall?.[0].data.gameId;
+    expect((await getGameById({ id: newGameId }))?.hasTimer).toBe(false);
   });
 
   it("removes the old game's tokens", async () => {

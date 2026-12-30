@@ -16,6 +16,7 @@ describe("joinGame", () => {
       playerName: "Ana",
       rounds: 3,
       cardBack: "moon",
+      hasTimer: true,
     });
 
     const { playerToken } = await joinGame({

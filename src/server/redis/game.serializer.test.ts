@@ -6,6 +6,7 @@ const baseGame: Game = {
   id: "ABC123",
   rounds: 3,
   currentRound: 1,
+  hasTimer: true,
   status: "waiting",
   players: [
     {
@@ -40,6 +41,7 @@ describe("game serializer", () => {
       id: "ABC123",
       rounds: "3",
       currentRound: "1",
+      hasTimer: "true",
       status: "waiting",
     });
   });
@@ -49,6 +51,8 @@ describe("game serializer", () => {
       ...baseGame,
       status: "finished",
       winner: "draw",
+      hasTimer: false,
+      roundDeadline: 1_800_000_000_000,
       rematchRequestedBy: 0,
       aiDifficulty: "hard",
       aiMoveHistory: ["rock", "scissors"],

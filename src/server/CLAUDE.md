@@ -36,7 +36,7 @@ One file per route domain. Each exported function maps to one API action.
 - `create.repository.ts` — `createGame`
 - `join.repository.ts` — `joinGame`
 - `lobby.repository.ts` — `markPlayerReady`, `addAIPlayer`, `kickPlayer`, `leaveGame`
-- `game.repository.ts` — `submitMove`, `advanceToNextRound`
+- `game.repository.ts` — `submitMove`, `submitTimeout`, `advanceToNextRound`
 - `connection.repository.ts` — `openPlayerConnection`, `closePlayerConnection` — a dropped player has 30 seconds to return (`player-reconnecting` → `player-reconnected` or `player-disconnected`)
 - `rematch.repository.ts` — `requestRematch`, `acceptRematch`, `denyRematch`
 
@@ -61,5 +61,7 @@ Pure functions — no model or service imports.
 - `capture-error.ts` — `handleApiError`, `captureApiError` (Sentry)
 - `pick-ai-card-back.ts` — `pickAICardBack` — picks a random card back different from the owner's
 - `resolve-round.ts` — `resolveRound` — determines round winner from two moves
+- `start-round-timer.ts` — `startRoundTimer` — sets the 15 s `roundDeadline`; none against the AI or when `hasTimer` is off
+- `pick-random-move.ts` — `pickRandomMove` — even random move
 - `generate-ai-move.ts` — `generateAIMove` — picks AI move based on difficulty + history
 - `sanitize-game.ts` — `sanitizeGame` — strips server-only fields before broadcasting

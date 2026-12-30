@@ -42,6 +42,7 @@ type GameAction =
   | "game_started"
   | "move_submitted"
   | "round_advanced"
+  | "round_timed_out"
   | "game_finished"
   | "rematch_requested"
   | "rematch_accepted"

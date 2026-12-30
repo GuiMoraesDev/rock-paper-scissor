@@ -8,7 +8,6 @@ import type { Outcome } from "@/lib/stage/stage.types";
 import { FightStage } from "../../../../_src/components/FightStage";
 import { ResultWindow } from "../../../../_src/components/ResultWindow";
 import { useGameSSE } from "../../../../_src/providers/GameSSEProvider";
-import { describeFight } from "../../../../_src/utils/describe-fight";
 import { getFight } from "../../../../_src/utils/get-fight";
 import { getOutcome } from "../../../../_src/utils/get-outcome";
 import { AnswerRematchButton } from "./_src/components/AnswerRematchButton";
@@ -54,10 +53,10 @@ export const ResultsView = ({ gameId }: ResultsViewProps) => {
       playerIndex={playerIndex}
       roundResult={lastRound}
     >
-      {(fight) => (
+      {({ line }) => (
         <ResultWindow
           title={TITLES[outcome]}
-          line={`${describeFight(fight)}\nFinal score ${myScore} to ${rival?.score}.`}
+          line={`${line}\nFinal score ${myScore} to ${rival?.score}.`}
           outcome={outcome}
         >
           <details data-testid="round-by-round">

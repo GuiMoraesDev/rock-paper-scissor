@@ -9,6 +9,7 @@ const game: Game = {
   id: "SAVE01",
   rounds: 3,
   currentRound: 1,
+  hasTimer: true,
   status: "waiting",
   players: [
     {

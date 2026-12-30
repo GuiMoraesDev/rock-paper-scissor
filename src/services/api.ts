@@ -24,7 +24,8 @@ api.interceptors.response.use(
       (error.response?.data as { error?: string })?.error ??
       error.message ??
       "Request failed";
-    return Promise.reject(new Error(message));
+    error.message = message;
+    return Promise.reject(error);
   },
 );
 
