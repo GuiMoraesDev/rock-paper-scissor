@@ -20,6 +20,7 @@ import { ApiError } from "@/server/utils/errors";
 import { generateAIMove } from "@/server/utils/generate-ai-move";
 import { pickAICardBack } from "@/server/utils/pick-ai-card-back";
 import { sanitizeGame } from "@/server/utils/sanitize-game";
+import { startRoundTimer } from "@/server/utils/start-round-timer";
 
 const AI_DIFFICULTIES: AIDifficulty[] = ["easy", "normal", "hard"];
 
@@ -41,6 +42,9 @@ const applyPlayerReady = ({
   game,
   playerIndex,
 }: ApplyPlayerReadyParams): boolean => {
+  if (game.status !== "waiting" && game.status !== "ready")
+    throw new ApiError("Game already started", 409);
+
   game.players[playerIndex].ready = true;
 
   const allReady =
@@ -49,6 +53,7 @@ const applyPlayerReady = ({
   if (allReady) {
     game.status = "playing";
     game.currentRound = 1;
+    startRoundTimer({ game });
     for (const player of game.players) {
       player.move = null;
     }
@@ -156,6 +161,8 @@ export const kickPlayer = async ({
         throw new ApiError("Cannot kick during active game", 409);
 
       draft.players.splice(1, 1);
+      draft.aiDifficulty = undefined;
+      draft.aiMoveHistory = undefined;
       return draft;
     },
   });

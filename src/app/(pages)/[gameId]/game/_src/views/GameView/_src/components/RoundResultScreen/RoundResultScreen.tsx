@@ -5,7 +5,6 @@ import type { Outcome } from "@/lib/stage/stage.types";
 import { FightStage } from "../../../../../../../_src/components/FightStage";
 import { ResultWindow } from "../../../../../../../_src/components/ResultWindow";
 import { useGameSSE } from "../../../../../../../_src/providers/GameSSEProvider";
-import { describeFight } from "../../../../../../../_src/utils/describe-fight";
 import { useNextRoundMutation } from "../../../../../hooks/useNextRoundMutation";
 
 const TITLES: Record<Outcome, string> = {
@@ -31,13 +30,9 @@ export const RoundResultScreen = ({ gameId }: RoundResultScreenProps) => {
       playerIndex={playerIndex}
       roundResult={lastRoundResult}
     >
-      {({ isFullLength, ...fight }) =>
+      {({ isFullLength, line, outcome }) =>
         game.status === "round-result" && (
-          <ResultWindow
-            title={TITLES[fight.outcome]}
-            line={describeFight(fight)}
-            outcome={fight.outcome}
-          >
+          <ResultWindow title={TITLES[outcome]} line={line} outcome={outcome}>
             <Button
               variant="main"
               data-testid="next-round-button"

@@ -7,6 +7,7 @@ export type RoundResult = {
   round: CreateGameSchemaProps["rounds"];
   moves: [Move, Move];
   winner: "player1" | "player2" | "draw";
+  pickedByTick?: [boolean, boolean];
 };
 
 type ServerPlayer = {
@@ -24,6 +25,8 @@ export type Game = {
   currentRound: CreateGameSchemaProps["rounds"];
   players: ServerPlayer[];
   roundResults: RoundResult[];
+  hasTimer: CreateGameSchemaProps["hasTimer"];
+  roundDeadline?: number;
   status: "waiting" | "ready" | "playing" | "round-result" | "finished";
   winner?: "player1" | "player2" | "draw";
   rematchRequestedBy?: number;
@@ -58,4 +61,5 @@ export type GameState = {
   players: Player[];
   roundResults: RoundResult[];
   winner?: "player1" | "player2" | "draw";
+  roundTimeLeftMs?: number;
 };

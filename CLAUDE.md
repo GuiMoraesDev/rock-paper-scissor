@@ -110,7 +110,7 @@ Players are identified by **HMAC-signed tokens** that bind `gameId + playerIndex
 - `api/[gameId]/events/` — SSE stream (GET, requires token as query param)
 - `api/[gameId]/check/` — Game existence check (GET, no token)
 - `api/[gameId]/lobby/{action}/` — Lobby actions: `ready`, `add-ai`, `kick`, `leave` (POST, requires `X-Player-Token`)
-- `api/[gameId]/game/{action}/` — Game actions: `move`, `next-round` (POST, requires `X-Player-Token`)
+- `api/[gameId]/game/{action}/` — Game actions: `move`, `next-round`, `timeout` (POST, requires `X-Player-Token`)
 - `api/[gameId]/results/rematch/{action}/` — Rematch actions: `request`, `accept`, `deny` (POST, requires `X-Player-Token`)
 
 ## Components

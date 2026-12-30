@@ -18,10 +18,14 @@ export const serializeGame = ({
     id: game.id,
     rounds: String(game.rounds),
     currentRound: String(game.currentRound),
+    hasTimer: String(game.hasTimer),
     status: game.status,
   };
 
   if (game.winner !== undefined) meta.winner = game.winner;
+  if (game.roundDeadline !== undefined) {
+    meta.roundDeadline = String(game.roundDeadline);
+  }
   if (game.rematchRequestedBy !== undefined) {
     meta.rematchRequestedBy = String(game.rematchRequestedBy);
   }
@@ -48,6 +52,7 @@ export const deserializeGame = ({
     id: meta.id,
     rounds: Number(meta.rounds),
     currentRound: Number(meta.currentRound),
+    hasTimer: meta.hasTimer !== "false",
     status: meta.status as Game["status"],
     players: players.map((player) => ({
       cardBack: CARD_BACKS[0].id,
@@ -57,6 +62,9 @@ export const deserializeGame = ({
   };
 
   if (meta.winner !== undefined) game.winner = meta.winner as Game["winner"];
+  if (meta.roundDeadline !== undefined) {
+    game.roundDeadline = Number(meta.roundDeadline);
+  }
   if (meta.rematchRequestedBy !== undefined) {
     game.rematchRequestedBy = Number(meta.rematchRequestedBy);
   }

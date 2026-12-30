@@ -11,12 +11,18 @@ type PaintWordParams = {
   word: FightWord;
   x: number;
   y: number;
+  originX?: number;
 };
 
-export const paintWord = ({ painter, word, x, y }: PaintWordParams) => {
+export const paintWord = ({
+  painter,
+  word,
+  x,
+  y,
+  originX = painter.layout.fight.origin.x,
+}: PaintWordParams) => {
   const { layout } = painter;
   const [, , width] = sprites.classic[word];
-  const originX = layout.fight.origin.x;
   const left = Math.max(
     MARGIN - originX,
     Math.min(layout.width - originX - MARGIN - width, x - width / 2),

@@ -6,6 +6,7 @@ type CreateGamePayload = {
   playerName: string;
   rounds: number;
   cardBack: CardBack["id"];
+  hasTimer: boolean;
 };
 type CreateGameResponse = {
   gameId: string;
@@ -17,11 +18,13 @@ export const createGame = async ({
   playerName,
   rounds,
   cardBack,
+  hasTimer,
 }: CreateGamePayload): Promise<CreateGameResponse> => {
   const { data } = await api.post<CreateGameResponse>("/api/create", {
     playerName,
     rounds,
     cardBack,
+    hasTimer,
   });
   return data;
 };

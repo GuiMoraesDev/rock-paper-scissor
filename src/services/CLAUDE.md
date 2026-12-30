@@ -10,7 +10,7 @@ Client-side HTTP layer. All API calls go through here — components never call 
 ## Modules
 
 - **`lobby.api.ts`** — lobby actions: `createGame`, `joinGame`, `markPlayerReady`, `addAIPlayer`, `kickPlayer`, `leaveGame`
-- **`game.api.ts`** — in-game actions: `makeMove`, `startNextRound`
+- **`game.api.ts`** — in-game actions: `makeMove`, `startNextRound`, `submitTimeout`
 - **`results.api.ts`** — post-game actions: `requestRematch`, `acceptRematch`, `denyRematch`
 
 ## Conventions

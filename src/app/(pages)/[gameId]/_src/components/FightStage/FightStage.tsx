@@ -12,13 +12,16 @@ import type { GameState, RoundResult } from "@/@types/game.types";
 import { Window } from "@/components/atoms/Window";
 import { DRAW_NAMES, FINISHER_NAMES } from "@/constants/fight-copy.constants";
 import { MOVE_NAMES } from "@/constants/moves.constants";
+import { TICK_PICK } from "@/constants/tick-pick.constants";
 import { getFightLength } from "@/lib/stage/fight/get-fight-length";
 import { paintFight } from "@/lib/stage/fight/paint-fight";
 import { getCardBackSprite } from "@/lib/stage/get-card-back-sprite";
 import type { Fight, Painter } from "@/lib/stage/stage.types";
 import { useGameSSE } from "../../providers/GameSSEProvider";
+import { describeFight } from "../../utils/describe-fight";
 import { getFight } from "../../utils/get-fight";
 import { MatchStage } from "../MatchStage";
+import { TickPickStage } from "../TickPickStage";
 
 const REVEAL_AT = 700;
 const FINISHER_AT = 2900;
@@ -59,13 +62,18 @@ const FighterLabel = ({
   </p>
 );
 
-type Beat = "hidden" | "revealed" | "finisher" | "over";
+type Beat = "picking" | "hidden" | "revealed" | "finisher" | "over";
+
+type FightResult = Pick<Fight, "outcome"> & {
+  line: string;
+  isFullLength: boolean;
+};
 
 type Props = {
   game: GameState;
   playerIndex: number;
   roundResult: RoundResult;
-  children: (fight: Fight & { isFullLength: boolean }) => ReactNode;
+  children: (result: FightResult) => ReactNode;
 } & Omit<ComponentProps<"main">, "children">;
 
 export const FightStage = ({
@@ -76,9 +84,11 @@ export const FightStage = ({
   ...props
 }: Props) => {
   const { fightStartedAt } = useGameSSE();
-  const [beat, setBeat] = useState<Beat>(
-    fightStartedAt === null ? "over" : "hidden",
-  );
+  const isPickedByTick = Boolean(roundResult.pickedByTick?.[playerIndex]);
+  const [beat, setBeat] = useState<Beat>(() => {
+    if (fightStartedAt === null) return "over";
+    return performance.now() < fightStartedAt ? "picking" : "hidden";
+  });
   const [isFullLength, setIsFullLength] = useState(fightStartedAt === null);
   const fight = getFight({ roundResult, playerIndex });
   const { mine, rival, outcome } = fight;
@@ -101,6 +111,7 @@ export const FightStage = ({
     const advanceTo = (next: Beat) =>
       setBeat((current) => (current === "over" ? current : next));
     const timers = [
+      setTimeout(() => advanceTo("hidden"), -elapsed),
       setTimeout(() => advanceTo("revealed"), REVEAL_AT - elapsed),
       setTimeout(() => advanceTo("finisher"), FINISHER_AT - elapsed),
       setTimeout(() => {
@@ -125,25 +136,49 @@ export const FightStage = ({
     [fightStartedAt, mine, rival, outcome, isOver, length, myBack, rivalBack],
   );
 
+  const skipButton = (
+    <button
+      type="button"
+      aria-label="Skip the fight"
+      data-testid="skip-fight-button"
+      className="absolute inset-0 -outline-offset-8"
+      onClick={() => setBeat("over")}
+    />
+  );
+  const scoresBefore = getScoresBefore({ game, roundResult });
+
+  if (beat === "picking" && fightStartedAt !== null)
+    return (
+      <TickPickStage
+        game={game}
+        playerIndex={playerIndex}
+        scores={scoresBefore}
+        move={mine}
+        isMyPick={isPickedByTick}
+        startedAt={fightStartedAt - TICK_PICK.endAt}
+        {...props}
+      >
+        {skipButton}
+      </TickPickStage>
+    );
+
   return (
     <MatchStage
       game={game}
       playerIndex={playerIndex}
-      scores={isOver ? undefined : getScoresBefore({ game, roundResult })}
+      scores={isOver ? undefined : scoresBefore}
       paint={paint}
       {...props}
     >
       {isOver ? (
-        children({ ...fight, isFullLength })
+        children({
+          outcome,
+          line: describeFight({ fight, isPickedByTick }),
+          isFullLength,
+        })
       ) : (
         <>
-          <button
-            type="button"
-            aria-label="Skip the fight"
-            data-testid="skip-fight-button"
-            className="absolute inset-0 -outline-offset-8"
-            onClick={() => setBeat("over")}
-          />
+          {skipButton}
           {beat === "finisher" && (
             <Window
               aria-hidden

@@ -12,7 +12,8 @@ schemas/
 ├── joinGame/     — form + API route (/api/join)
 ├── cardBack/     — shared field of createGame and joinGame
 ├── addAI/        — API route (/api/[gameId]/lobby/add-ai)
-└── makeMove/     — API route (/api/[gameId]/game/move)
+├── makeMove/     — API route (/api/[gameId]/game/move)
+└── submitTimeout/ — API route (/api/[gameId]/game/timeout)
 ```
 
 ## Conventions

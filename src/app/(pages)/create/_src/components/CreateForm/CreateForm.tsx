@@ -6,13 +6,13 @@ import { Controller } from "react-hook-form";
 import { Button } from "@/components/atoms/Button";
 import { saveName } from "@/lib/player-profile";
 import { CardBackPicker } from "../../../../_src/components/CardBackPicker";
-import { FieldError } from "../../../../_src/components/FieldError";
 import { NameStep } from "../../../../_src/components/NameStep";
 import { StageWindow } from "../../../../_src/components/StageWindow";
 import { TickStage } from "../../../../_src/components/TickStage";
 import { useCardBack } from "../../../../_src/hooks/useCardBack";
 import { useSavedName } from "../../../../_src/hooks/useSavedName";
 import { RoundsPicker } from "../RoundsPicker";
+import { TimerToggle } from "../TimerToggle";
 import { useCreateGameMutation } from "./hooks/useCreateGameMutation";
 import { useCreateGameValidation } from "./hooks/useCreateGameValidation";
 
@@ -28,7 +28,9 @@ export const CreateForm = () => {
     setValue,
     watch,
     formState: { errors },
-  } = useCreateGameValidation({ defaultValues: { playerName: "", rounds: 3 } });
+  } = useCreateGameValidation({
+    defaultValues: { playerName: "", rounds: 3, hasTimer: true },
+  });
   const { mutate: createGame, isPending } = useCreateGameMutation();
   useSavedName({ fillName: (name) => setValue("playerName", name) });
 
@@ -79,7 +81,7 @@ export const CreateForm = () => {
                   <RoundsPicker value={value} onChange={onChange} />
                 )}
               />
-              <FieldError>{errors.rounds?.message}</FieldError>
+              <TimerToggle {...register("hasTimer")} />
             </>
           )}
 

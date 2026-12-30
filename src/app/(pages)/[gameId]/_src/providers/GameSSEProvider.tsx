@@ -12,6 +12,7 @@ import {
 } from "react";
 import type { GameState, Move, RoundResult } from "@/@types/game.types";
 import { toast } from "@/components/atoms/Toaster";
+import { TICK_PICK } from "@/constants/tick-pick.constants";
 import {
   clearPlayerToken,
   getAIMoveHistory,
@@ -55,6 +56,7 @@ type RematchState = "idle" | "requested" | "received";
 
 type GameSSEContextValue = {
   game: GameState | null;
+  roundEndsAt?: number;
   playerIndex: number;
   error: GameError;
   isReconnecting: boolean;
@@ -88,6 +90,7 @@ export const GameSSEProvider = ({ gameId, children }: GameSSEProviderProps) => {
   const { setGameNotFound } = useGameNotFound();
 
   const [game, setGame] = useState<GameState | null>(null);
+  const [roundEndsAt, setRoundEndsAt] = useState<number>();
   const [playerIndex, setPlayerIndex] = useState<number>(-1);
   const [error, setError] = useState<GameError>(null);
   const [isReconnecting, setIsReconnecting] = useState(false);
@@ -105,6 +108,20 @@ export const GameSSEProvider = ({ gameId, children }: GameSSEProviderProps) => {
   useEffect(() => {
     pathnameRef.current = pathname;
   }, [pathname]);
+
+  const receiveGame = useCallback(
+    ({ gameState }: { gameState: GameState }): void => {
+      const { roundTimeLeftMs } = gameState;
+
+      setGame(gameState);
+      setRoundEndsAt(
+        roundTimeLeftMs === undefined
+          ? undefined
+          : performance.now() + roundTimeLeftMs,
+      );
+    },
+    [],
+  );
 
   const resolveRoute = useCallback(
     ({ status }: { status: GameState["status"] }): string | null => {
@@ -150,7 +167,7 @@ export const GameSSEProvider = ({ gameId, children }: GameSSEProviderProps) => {
         return;
       }
 
-      setGame(gameState);
+      receiveGame({ gameState });
       setPlayerIndex(pIdx);
       setLastRoundResult(gameState.roundResults.at(-1) ?? null);
       setReconnectingPlayerName(awayPlayerName);
@@ -165,7 +182,7 @@ export const GameSSEProvider = ({ gameId, children }: GameSSEProviderProps) => {
     eventSource.addEventListener("game-updated", (e) => {
       const { game: gameState } = JSON.parse(e.data);
 
-      setGame(gameState);
+      receiveGame({ gameState });
       if (gameState.players.length < 2) setReconnectingPlayerName(null);
 
       const target = resolveRoute({ status: gameState.status });
@@ -178,9 +195,12 @@ export const GameSSEProvider = ({ gameId, children }: GameSSEProviderProps) => {
     eventSource.addEventListener("round-result", (e) => {
       const { game: gameState, roundResult } = JSON.parse(e.data);
 
-      setGame(gameState);
+      receiveGame({ gameState });
       setLastRoundResult(roundResult);
-      setFightStartedAt(performance.now());
+      const isPickedByTick = roundResult.pickedByTick?.some(Boolean);
+      setFightStartedAt(
+        performance.now() + (isPickedByTick ? TICK_PICK.endAt : 0),
+      );
 
       const isAIGame = gameState.players.some((p: { name: string }) =>
         p.name.startsWith("AI ("),
@@ -194,7 +214,7 @@ export const GameSSEProvider = ({ gameId, children }: GameSSEProviderProps) => {
     eventSource.addEventListener("game-finished", (e) => {
       const { game: gameState } = JSON.parse(e.data);
 
-      if (gameState) setGame(gameState);
+      if (gameState) receiveGame({ gameState });
       setReconnectingPlayerName(null);
 
       if (pathnameRef.current !== `/${gameId}/results`) {
@@ -272,7 +292,7 @@ export const GameSSEProvider = ({ gameId, children }: GameSSEProviderProps) => {
     return () => {
       eventSource.close();
     };
-  }, [gameId, router, setGameNotFound, resolveRoute]);
+  }, [gameId, router, setGameNotFound, resolveRoute, receiveGame]);
 
   const markRematchSent = useCallback(() => {
     setRematchState("requested");
@@ -286,6 +306,7 @@ export const GameSSEProvider = ({ gameId, children }: GameSSEProviderProps) => {
     <GameSSEContext.Provider
       value={{
         game,
+        roundEndsAt,
         playerIndex,
         error,
         isReconnecting,

@@ -16,6 +16,7 @@ type PaintHandParams = {
   playedMove: Move | null;
   hoveredMove: Move | null;
   dealtFor: number;
+  isUrgent: boolean;
 };
 
 export const paintHand = ({
@@ -23,8 +24,10 @@ export const paintHand = ({
   playedMove,
   hoveredMove,
   dealtFor,
+  isUrgent,
 }: PaintHandParams) => {
   const { context, layout, step, isStill } = painter;
+  const shiver = isUrgent && !isStill && step % 4 < 2 ? 1 : 0;
 
   paintPanel({
     painter,
@@ -48,7 +51,7 @@ export const paintHand = ({
     paintCard({
       painter,
       name: `card-${move}`,
-      at: { x, y: y + drop - (isHovered ? 3 : 0) },
+      at: { x, y: y + drop - (isHovered ? 3 : 0) - shiver },
       shadowWidth: 0,
     });
     if (isHovered)

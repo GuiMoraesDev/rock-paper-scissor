@@ -42,6 +42,15 @@ describe("createGameSchema", () => {
     });
   });
 
+  it("turns the timer on unless told otherwise", () => {
+    const game = { playerName: "Alice", rounds: 3 };
+
+    expect(createGameSchema.parse(game).hasTimer).toBe(true);
+    expect(createGameSchema.parse({ ...game, hasTimer: false }).hasTimer).toBe(
+      false,
+    );
+  });
+
   describe("rounds", () => {
     it.each([1, 3, 5])("accepts %i as a valid round count", (rounds) => {
       const result = createGameSchema.safeParse({

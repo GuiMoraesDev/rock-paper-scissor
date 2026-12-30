@@ -17,6 +17,7 @@ const buildGame = (id: string): Game => ({
   id,
   rounds: 3,
   currentRound: 1,
+  hasTimer: true,
   status: "waiting",
   players: [
     {

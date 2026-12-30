@@ -143,4 +143,15 @@ describe("RoundResultScreen", () => {
     render(<RoundResultScreen gameId="ABC123" />);
     expect(screen.queryByTestId("next-round-button")).not.toBeInTheDocument();
   });
+
+  it("says when Tick picked the player's card", () => {
+    setupMocks(
+      roundResultGame(),
+      createRoundResult({ pickedByTick: [true, false] }),
+    );
+    render(<RoundResultScreen gameId="ABC123" />);
+    expect(
+      screen.getByText("Tick picked. Rock flattens Scissors."),
+    ).toBeInTheDocument();
+  });
 });

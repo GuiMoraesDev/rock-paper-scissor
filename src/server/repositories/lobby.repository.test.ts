@@ -22,7 +22,7 @@ vi.mock("@/lib/monitoring", () => ({
 
 describe("lobby.repository", () => {
   it("persists the ready flag", async () => {
-    const gameId = await startTwoPlayerGame({ rounds: 3 });
+    const gameId = await startTwoPlayerGame({ rounds: 3, hasTimer: true });
 
     await markPlayerReady({ gameId, playerIndex: 0 });
 
@@ -32,7 +32,7 @@ describe("lobby.repository", () => {
   });
 
   it("starts the game once both players are ready", async () => {
-    const gameId = await startTwoPlayerGame({ rounds: 3 });
+    const gameId = await startTwoPlayerGame({ rounds: 3, hasTimer: true });
 
     await markPlayerReady({ gameId, playerIndex: 0 });
     await markPlayerReady({ gameId, playerIndex: 1 });
@@ -40,11 +40,36 @@ describe("lobby.repository", () => {
     expect((await getGameById({ id: gameId }))?.status).toBe("playing");
   });
 
+  it("refuses the ready action once the match started", async () => {
+    const gameId = await startTwoPlayerGame({ rounds: 3 });
+    await markPlayerReady({ gameId, playerIndex: 0 });
+    await markPlayerReady({ gameId, playerIndex: 1 });
+
+    await expect(markPlayerReady({ gameId, playerIndex: 0 })).rejects.toThrow(
+      "Game already started",
+    );
+  });
+
+  it("forgets the AI's difficulty when the AI is kicked", async () => {
+    const { gameId } = await createGame({
+      playerName: "Ana",
+      rounds: 3,
+      cardBack: "moon",
+      hasTimer: true,
+    });
+    await addAIPlayer({ gameId, difficulty: "hard" });
+
+    await kickPlayer({ gameId });
+
+    expect((await getGameById({ id: gameId }))?.aiDifficulty).toBeUndefined();
+  });
+
   it("revokes the kicked player's token", async () => {
     const { gameId } = await createGame({
       playerName: "Ana",
       rounds: 3,
       cardBack: "moon",
+      hasTimer: true,
     });
     const { playerToken } = await joinGame({
       gameId,
@@ -64,6 +89,7 @@ describe("lobby.repository", () => {
       playerName: "Ana",
       rounds: 3,
       cardBack: "moon",
+      hasTimer: true,
     });
 
     await addAIPlayer({ gameId, difficulty: "easy" });

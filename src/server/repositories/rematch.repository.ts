@@ -38,6 +38,7 @@ const executeRematch = async ({
   const newGame: Game = {
     id: newGameId,
     rounds: oldGame.rounds,
+    hasTimer: oldGame.hasTimer,
     currentRound: 1,
     players: oldGame.players.map((p) => ({
       id: p.id === "ai-bot" ? "ai-bot" : "",

@@ -13,6 +13,9 @@ export const createGameSchema = z.object({
       message: "Wanna play forever? Pick the number of rounds",
     }),
   cardBack: cardBackSchema,
+  hasTimer: z.boolean().default(true),
 });
+
+export type CreateGameFormProps = z.input<typeof createGameSchema>;
 
 export type CreateGameSchemaProps = z.infer<typeof createGameSchema>;

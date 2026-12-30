@@ -1,0 +1,1 @@
+export { TickButton } from "./TickButton";
