@@ -14,6 +14,7 @@ import { DRAW_NAMES, FINISHER_NAMES } from "@/constants/fight-copy.constants";
 import { MOVE_NAMES } from "@/constants/moves.constants";
 import { getFightLength } from "@/lib/stage/fight/get-fight-length";
 import { paintFight } from "@/lib/stage/fight/paint-fight";
+import { getCardBackSprite } from "@/lib/stage/get-card-back-sprite";
 import type { Fight, Painter } from "@/lib/stage/stage.types";
 import { useGameSSE } from "../../providers/GameSSEProvider";
 import { getFight } from "../../utils/get-fight";
@@ -81,6 +82,12 @@ export const FightStage = ({
   const [isFullLength, setIsFullLength] = useState(fightStartedAt === null);
   const fight = getFight({ roundResult, playerIndex });
   const { mine, rival, outcome } = fight;
+  const { players } = game;
+  const myBack = getCardBackSprite({ players, playerIndex });
+  const rivalBack = getCardBackSprite({
+    players,
+    playerIndex: 1 - playerIndex,
+  });
   const length = getFightLength({ outcome });
   const isOver = beat === "over";
 
@@ -111,11 +118,11 @@ export const FightStage = ({
         painter,
         fight: { mine, rival, outcome },
         elapsed: isOver ? Math.max(elapsed, length + 100) : elapsed,
-        myBack: "back-coin",
-        rivalBack: "back-coin-alt",
+        myBack,
+        rivalBack,
       });
     },
-    [fightStartedAt, mine, rival, outcome, isOver, length],
+    [fightStartedAt, mine, rival, outcome, isOver, length, myBack, rivalBack],
   );
 
   return (

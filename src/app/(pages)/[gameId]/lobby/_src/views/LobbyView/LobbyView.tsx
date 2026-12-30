@@ -4,6 +4,7 @@ import { useCallback, useState } from "react";
 import { Button } from "@/components/atoms/Button";
 import { Stage } from "@/components/atoms/Stage";
 import { Window } from "@/components/atoms/Window";
+import { getCardBackSprite } from "@/lib/stage/get-card-back-sprite";
 import { paintCard } from "@/lib/stage/paint-card";
 import { paintEmptySeat } from "@/lib/stage/paint-empty-seat";
 import { paintTick } from "@/lib/stage/paint-tick";
@@ -37,6 +38,10 @@ export const LobbyView = ({ gameId }: LobbyViewProps) => {
 
   const me = game?.players[playerIndex];
   const rival = game?.players[1 - playerIndex];
+  const players = game?.players ?? [];
+  const myBack = me && getCardBackSprite({ players, playerIndex });
+  const rivalBack =
+    rival && getCardBackSprite({ players, playerIndex: 1 - playerIndex });
   const hasRival = Boolean(rival);
   const isMeReady = Boolean(me?.ready);
   const isRivalReady = Boolean(rival?.ready);
@@ -53,13 +58,13 @@ export const LobbyView = ({ gameId }: LobbyViewProps) => {
       const { layout, now, step, isStill } = painter;
       const { mySeat, rivalSeat, host, isWide } = layout;
 
-      if (hasRival) {
+      if (rivalBack) {
         const fall = isStill
           ? 1
           : getProgress({ time: now - seatedAt, from: 0, to: DROP_LENGTH });
         paintCard({
           painter,
-          name: "back-coin-alt",
+          name: rivalBack,
           at: {
             x: rivalSeat.x,
             y:
@@ -69,14 +74,15 @@ export const LobbyView = ({ gameId }: LobbyViewProps) => {
         });
       } else paintEmptySeat({ painter, at: rivalSeat });
 
-      paintCard({
-        painter,
-        name: "back-coin",
-        at: {
-          x: mySeat.x,
-          y: mySeat.y - measureHop({ painter, isReady: isMeReady }),
-        },
-      });
+      if (myBack)
+        paintCard({
+          painter,
+          name: myBack,
+          at: {
+            x: mySeat.x,
+            y: mySeat.y - measureHop({ painter, isReady: isMeReady }),
+          },
+        });
       paintTick({
         painter,
         pose: "wave",
@@ -85,7 +91,7 @@ export const LobbyView = ({ gameId }: LobbyViewProps) => {
         gaze: { x: isWide ? 0.8 : -0.6, y: -0.6 },
       });
     },
-    [hasRival, isMeReady, isRivalReady, seatedAt],
+    [myBack, rivalBack, isMeReady, isRivalReady, seatedAt],
   );
 
   if (!game || !me) return null;
