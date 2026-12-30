@@ -17,7 +17,7 @@ export const SeatTag = ({ seat, note, children, ...props }: Props) => {
   return (
     <p
       role="status"
-      className="absolute flex max-w-[15rem] -translate-x-1/2 -translate-y-full whitespace-nowrap bg-ink px-3 pb-1 pt-0.5 shadow-tag wide:max-w-[18rem]"
+      className="absolute flex max-w-[15rem] -translate-x-1/2 -translate-y-full whitespace-pre bg-ink px-3 pb-1 pt-0.5 shadow-tag wide:max-w-[18rem]"
       style={{
         left: `clamp(7.75rem, ${x / 8}rem, 100% - 9.25rem)`,
         top: `${(y - 44) / 8}rem`,

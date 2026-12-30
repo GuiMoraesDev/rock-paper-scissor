@@ -10,7 +10,7 @@ export const ConnectionNotice = () => {
     <Window
       role="status"
       data-testid="connection-notice"
-      className="fixed left-1/2 top-4 z-40 w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 text-center"
+      className="fixed left-1/2 top-[4.75rem] z-10 w-max max-w-[15.5rem] -translate-x-1/2 text-center"
     >
       {isReconnecting
         ? "Reconnecting..."
