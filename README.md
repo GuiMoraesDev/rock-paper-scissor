@@ -12,8 +12,8 @@ Real-time multiplayer Rock Paper Scissors game built with Next.js.
 
 ## Tech stack
 
-- **Framework** — Next.js 15 (App Router), React 18
-- **Styling** — Tailwind CSS, Framer Motion
+- **Framework** — Next.js 16 (App Router), React 19
+- **Styling** — Tailwind CSS, canvas pixel art
 - **Real-time** — SSE (server→client), HTTP POST (client→server)
 - **Game logic** — Next.js API routes, in-memory game store
 

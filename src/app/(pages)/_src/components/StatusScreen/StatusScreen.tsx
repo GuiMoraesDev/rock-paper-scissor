@@ -1,6 +1,9 @@
+"use client";
+
 import Link from "next/link";
 import type { ComponentProps } from "react";
 import { Button } from "@/components/atoms/Button";
+import { focusOnMount } from "@/utils/focus-on-mount";
 import { StageWindow } from "../StageWindow";
 import { TickStage } from "../TickStage";
 
@@ -13,7 +16,12 @@ type Props = ComponentProps<"h1"> & {
 export const StatusScreen = ({ title, message, line, ...props }: Props) => (
   <TickStage line={line} isUpset>
     <StageWindow>
-      <h1 className="text-gold" {...props}>
+      <h1
+        ref={focusOnMount}
+        tabIndex={-1}
+        className="text-gold outline-none"
+        {...props}
+      >
         {title}
       </h1>
       <p>{message}</p>

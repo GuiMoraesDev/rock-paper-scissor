@@ -25,24 +25,29 @@ export const AIDifficultyModal = ({
   onClose,
   onSelect,
 }: AIDifficultyModalProps) => (
-  <Modal open={open} onClose={onClose}>
-    <section className="grid w-80 gap-4 text-center">
-      <h2 className="text-gold">How smart is it?</h2>
+  <Modal
+    open={open}
+    onClose={onClose}
+    aria-labelledby="ai-difficulty-title"
+    className="grid w-[21.25rem] gap-4 text-center"
+  >
+    <h2 id="ai-difficulty-title" className="text-gold">
+      How smart is it?
+    </h2>
 
-      <div className="grid gap-3">
-        {DIFFICULTY_OPTIONS.map((option) => (
-          <Button
-            key={option.value}
-            data-testid={`ai-difficulty-${option.value}`}
-            onClick={() => onSelect(option.value)}
-          >
-            <span className="grid">
-              <span>{option.label}</span>
-              <span className="text-soft">{option.description}</span>
-            </span>
-          </Button>
-        ))}
-      </div>
-    </section>
+    <div className="grid gap-3">
+      {DIFFICULTY_OPTIONS.map((option) => (
+        <Button
+          key={option.value}
+          data-testid={`ai-difficulty-${option.value}`}
+          onClick={() => onSelect(option.value)}
+        >
+          <span className="grid">
+            <span>{option.label}</span>
+            <span className="text-soft">{option.description}</span>
+          </span>
+        </Button>
+      ))}
+    </div>
   </Modal>
 );

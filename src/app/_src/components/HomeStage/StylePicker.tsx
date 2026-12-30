@@ -47,7 +47,7 @@ export const StylePicker = ({ open, onClose }: Props) => {
                     key={move}
                     aria-hidden="true"
                     viewBox={sprites[artStyle.id][move].join(" ")}
-                    className="size-[4.5rem] [image-rendering:pixelated]"
+                    className="size-16 [image-rendering:pixelated]"
                   >
                     <image href={`/art/${artStyle.id}/sprites.png`} />
                   </svg>

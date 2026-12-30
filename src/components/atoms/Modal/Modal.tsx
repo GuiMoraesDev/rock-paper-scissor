@@ -1,45 +1,52 @@
 "use client";
 
-import { type ComponentProps, useEffect, useRef } from "react";
-import { windowVariants } from "@/components/atoms/Window";
+import {
+  type ComponentProps,
+  type MouseEvent,
+  useLayoutEffect,
+  useRef,
+} from "react";
+import { Window } from "@/components/atoms/Window";
 
 type Props = ComponentProps<"dialog"> & {
   open: boolean;
   onClose: () => void;
 };
 
-export function Modal({ open, onClose, children, className, ...props }: Props) {
-  const backdropRef = useRef<HTMLDivElement>(null);
+export const Modal = ({
+  open,
+  onClose,
+  children,
+  className,
+  ...props
+}: Props) => {
+  const dialogRef = useRef<HTMLDialogElement>(null);
 
-  useEffect(() => {
-    if (!open) return;
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    if (!open || !dialog) return;
 
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") onClose();
-    }
-
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [open, onClose]);
+    dialog.showModal();
+    return () => dialog.close();
+  }, [open]);
 
   if (!open) return null;
 
-  function handleBackdropClick(e: React.MouseEvent) {
-    if (e.target === backdropRef.current) onClose();
-  }
+  const closeOnBackdrop = ({ target, currentTarget }: MouseEvent) => {
+    if (target === currentTarget) onClose();
+  };
 
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: backdrop div handles click-to-close
-    // biome-ignore lint/a11y/useKeyWithClickEvents: Escape key handled via useEffect listener
-    <div
-      ref={backdropRef}
+    // biome-ignore lint/a11y/useKeyWithClickEvents: Escape closes a native dialog
+    <dialog
+      ref={dialogRef}
       data-testid="modal-backdrop"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-night/70"
-      onClick={handleBackdropClick}
+      className="flex h-full max-h-none w-full max-w-none overflow-y-auto bg-night/70 p-2"
+      onClick={closeOnBackdrop}
+      onClose={onClose}
+      {...props}
     >
-      <dialog open className={windowVariants({ className })} {...props}>
-        {children}
-      </dialog>
-    </div>
+      <Window className={`m-auto ${className ?? ""}`}>{children}</Window>
+    </dialog>
   );
-}
+};

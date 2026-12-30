@@ -18,8 +18,9 @@ import { TICK_PICK } from "@/constants/tick-pick.constants";
 import { getFightCues } from "@/lib/sound/get-fight-cues";
 import { getFightLength } from "@/lib/stage/fight/get-fight-length";
 import { paintFight } from "@/lib/stage/fight/paint-fight";
+import { paintMatchEnd } from "@/lib/stage/fight/paint-match-end";
 import { getCardBackSprite } from "@/lib/stage/get-card-back-sprite";
-import type { Fight, Painter } from "@/lib/stage/stage.types";
+import type { Fight, Outcome, Painter } from "@/lib/stage/stage.types";
 import { useSoundCues } from "../../hooks/useSoundCues";
 import { useGameSSE } from "../../providers/GameSSEProvider";
 import { describeFight } from "../../utils/describe-fight";
@@ -77,6 +78,7 @@ type Props = {
   game: GameState;
   playerIndex: number;
   roundResult: RoundResult;
+  matchOutcome?: Outcome;
   children: (result: FightResult) => ReactNode;
 } & Omit<ComponentProps<"main">, "children">;
 
@@ -84,6 +86,7 @@ export const FightStage = ({
   game,
   playerIndex,
   roundResult,
+  matchOutcome = "draw",
   children,
   ...props
 }: Props) => {
@@ -134,16 +137,30 @@ export const FightStage = ({
 
   const paint = useCallback(
     (painter: Painter) => {
+      const fight = { mine, rival, outcome };
+      if (isOver && matchOutcome !== "draw")
+        return paintMatchEnd({ painter, fight, matchOutcome });
+
       const elapsed = painter.now - (fightStartedAt ?? 0);
       paintFight({
         painter,
-        fight: { mine, rival, outcome },
+        fight,
         elapsed: isOver ? Math.max(elapsed, length + 100) : elapsed,
         myBack,
         rivalBack,
       });
     },
-    [fightStartedAt, mine, rival, outcome, isOver, length, myBack, rivalBack],
+    [
+      fightStartedAt,
+      mine,
+      rival,
+      outcome,
+      isOver,
+      length,
+      myBack,
+      rivalBack,
+      matchOutcome,
+    ],
   );
 
   const skipButton = (

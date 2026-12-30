@@ -49,7 +49,7 @@ describe("Modal", () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
-  it("calls onClose on Escape key", () => {
+  it("calls onClose when the browser closes the dialog", () => {
     const onClose = vi.fn();
 
     render(
@@ -58,7 +58,7 @@ describe("Modal", () => {
       </Modal>,
     );
 
-    fireEvent.keyDown(document, { key: "Escape" });
+    fireEvent(screen.getByTestId("modal-backdrop"), new Event("close"));
     expect(onClose).toHaveBeenCalledOnce();
   });
 });

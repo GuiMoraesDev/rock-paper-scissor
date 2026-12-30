@@ -22,7 +22,6 @@ export const KickPlayerButton = ({
 
   return (
     <Button
-      size="icon"
       data-testid="kick-player-button"
       onClick={() => mutate({ gameId })}
       disabled={isPending}
@@ -30,7 +29,7 @@ export const KickPlayerButton = ({
       style={{ left: `${(x + 36) / 8}rem`, top: `${y / 8}rem` }}
       aria-label={`Kick ${playerName}`}
     >
-      X
+      Kick
     </Button>
   );
 };
