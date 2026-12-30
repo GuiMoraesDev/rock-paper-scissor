@@ -13,6 +13,7 @@ import { arrangeStage, type StageLayout } from "@/lib/stage/arrange-stage";
 import { getLoadedScene, loadScene } from "@/lib/stage/load-scene";
 import { paintBackdrop } from "@/lib/stage/paint-backdrop";
 import type { Painter, SceneImages, StageScene } from "@/lib/stage/stage.types";
+import { useArtStyle } from "./useArtStyle";
 
 const STEP_MS = 1000 / 12;
 const ART_PIXELS_PER_REM = 8;
@@ -37,6 +38,7 @@ export const Stage = ({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [layout, setLayout] = useState<StageLayout | null>(null);
   const [images, setImages] = useState<SceneImages | null>(null);
+  const artStyle = useArtStyle();
   const isWide = layout?.isWide;
 
   useLayoutEffect(() => {
@@ -66,18 +68,18 @@ export const Stage = ({
   useLayoutEffect(() => {
     if (isWide === undefined) return;
 
-    const loadedScene = getLoadedScene({ scene, isWide });
+    const loadedScene = getLoadedScene({ scene, isWide, artStyle });
     if (loadedScene) return setImages(loadedScene);
 
     let isCurrent = true;
-    loadScene({ scene, isWide }).then(
+    loadScene({ scene, isWide, artStyle }).then(
       (loaded) => isCurrent && setImages(loaded),
       () => {},
     );
     return () => {
       isCurrent = false;
     };
-  }, [scene, isWide]);
+  }, [scene, isWide, artStyle]);
 
   useLayoutEffect(() => {
     const context = canvasRef.current?.getContext("2d");

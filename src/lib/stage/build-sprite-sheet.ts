@@ -1,5 +1,7 @@
+import type { ArtStyle } from "@/constants/art-styles.constants";
 import { MOVE_NAMES, MOVES_OPTIONS } from "@/constants/moves.constants";
 import sprites from "@/constants/sprites.json";
+import type { SpriteFrames } from "./stage.types";
 
 const FONT_SIZE = 15;
 const LABEL_BASELINE = 73;
@@ -39,21 +41,47 @@ const drawLabel = ({ name, font, width, height }: DrawLabelParams) => {
   return canvas;
 };
 
-type LabelCardsParams = { sheet: HTMLImageElement };
+type ListStyleFramesParams = { style: ArtStyle["id"]; offset: number };
 
-export const labelCards = async ({ sheet }: LabelCardsParams) => {
-  const { canvas, context } = createLayer(sheet);
+const listStyleFrames = ({ style, offset }: ListStyleFramesParams) =>
+  Object.fromEntries(
+    Object.entries(sprites[style]).map(([name, [left, top, ...size]]) => [
+      name,
+      [left, top + offset, ...size],
+    ]),
+  );
+
+type BuildSpriteSheetParams = {
+  classic: HTMLImageElement;
+  styled: HTMLImageElement;
+  style: ArtStyle["id"];
+};
+
+export const buildSpriteSheet = async ({
+  classic,
+  styled,
+  style,
+}: BuildSpriteSheetParams) => {
+  const { canvas, context } = createLayer({
+    width: Math.max(classic.width, styled.width),
+    height: classic.height + styled.height,
+  });
+  const frames: SpriteFrames = {
+    ...sprites.classic,
+    ...listStyleFrames({ style, offset: classic.height }),
+  };
   const font = `${FONT_SIZE}px ${getComputedStyle(document.body).fontFamily}`;
   await document.fonts.load(font);
-  context.drawImage(sheet, 0, 0);
+  context.drawImage(classic, 0, 0);
+  context.drawImage(styled, 0, classic.height);
 
   for (const move of MOVES_OPTIONS) {
     for (const card of [`card-${move}`, `card-${move}-empty`] as const) {
-      const [left, top, width, height] = sprites.classic[card];
+      const [left, top, width, height] = frames[card];
       const label = drawLabel({ name: MOVE_NAMES[move], font, width, height });
       context.drawImage(label, left, top);
     }
   }
 
-  return canvas;
+  return { sprites: canvas, frames };
 };

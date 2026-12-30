@@ -11,7 +11,7 @@ const CENTRE = 98;
 const FLOOR = 230;
 const SIDES = [-1, 1];
 
-const paintRun = ({ painter, progress }: DrawFrame) => {
+const paintRun = ({ painter, move, progress }: DrawFrame) => {
   const windUp = getProgress({ time: progress, from: 0, to: 0.2 });
   const run = getProgress({ time: progress, from: 0.26, to: 0.38 });
   const start = mixNumbers({ from: 30, to: 52, progress: windUp });
@@ -21,14 +21,14 @@ const paintRun = ({ painter, progress }: DrawFrame) => {
   for (const side of SIDES)
     paintFighter({
       painter,
-      name: run > 0 ? "rock-act" : "rock",
+      name: run > 0 ? `${move}-act` : move,
       at: { x: CENTRE + side * distance, y: FLOOR },
       turn: -side * lean,
       isFlipped: side > 0,
     });
 };
 
-const paintFall = ({ painter, progress, time }: DrawFrame) => {
+const paintFall = ({ painter, move, progress, time }: DrawFrame) => {
   const fall = getProgress({ time: progress, from: 0.42, to: 0.68 });
   const distance = mixNumbers({ from: 22, to: 45, progress: fall });
   const lift = Math.sin(fall * Math.PI) * 28;
@@ -36,7 +36,7 @@ const paintFall = ({ painter, progress, time }: DrawFrame) => {
   for (const side of SIDES) {
     paintFighter({
       painter,
-      name: "rock-lose",
+      name: `${move}-lose`,
       at: { x: CENTRE + side * distance, y: FLOOR - lift + fall * 4 },
       turn: side * 1.57 * fall,
       ground: FLOOR,
@@ -51,7 +51,7 @@ const paintFall = ({ painter, progress, time }: DrawFrame) => {
   }
 };
 
-export const paintRockDraw = (draw: DrawFrame) => {
+export const paintHeadbuttDraw = (draw: DrawFrame) => {
   const { painter, progress, time } = draw;
 
   if (progress <= 0.42) paintRun(draw);

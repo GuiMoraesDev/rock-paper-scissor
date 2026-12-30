@@ -9,6 +9,7 @@ import {
   useState,
 } from "react";
 import type { Move } from "@/@types/game.types";
+import { HotSpot } from "@/components/atoms/Stage";
 import { MOVE_NAMES } from "@/constants/moves.constants";
 import { ROUND_TIME_MS } from "@/constants/rounds.constants";
 import { playSound } from "@/lib/sound/play-sound";
@@ -30,7 +31,6 @@ import { usePoke } from "../../../../../hooks/usePoke";
 import { useSecondsLeft } from "../../../../../hooks/useSecondsLeft";
 import { useTimeoutRoundMutation } from "../../../../../hooks/useTimeoutRoundMutation";
 import { MoveButtons } from "../MoveButtons";
-import { TickButton } from "../TickButton";
 
 const HALF_SECOND = 500;
 const CHEER_LENGTH = 1300;
@@ -256,7 +256,16 @@ export const GamePlay = ({ gameId }: GamePlayProps) => {
         onPlay={playMove}
         onHover={setHoveredMove}
       />
-      {!isLocked && <TickButton onClick={pokeTick} />}
+      {!isLocked && (
+        <HotSpot
+          findSpot={({ tick }) => tick}
+          aria-label="Poke Tick"
+          data-testid="tick-button"
+          data-sound="poke"
+          className="h-[6.5rem] w-20"
+          onClick={pokeTick}
+        />
+      )}
       <TickLine>{describeTick()}</TickLine>
     </MatchStage>
   );

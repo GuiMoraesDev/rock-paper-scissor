@@ -1,7 +1,9 @@
 import { paintFighter } from "../paint-fighter";
 import type { FightFrame } from "./fight.types";
+import { paintShots } from "./paint-shots";
 
-export const paintStandoff = ({ painter, fight, time, frame }: FightFrame) => {
+export const paintStandoff = (fightFrame: FightFrame) => {
+  const { painter, fight, time, frame } = fightFrame;
   const { fight: ring, isWide } = painter.layout;
   const isLanding = time < 1500;
   const shiver = frame % 2;
@@ -21,4 +23,5 @@ export const paintStandoff = ({ painter, fight, time, frame }: FightFrame) => {
     isFlipped: !isWide,
     ...squash,
   });
+  if (painter.images.artStyle.hasOrbs) paintShots(fightFrame);
 };

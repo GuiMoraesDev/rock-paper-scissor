@@ -1,4 +1,3 @@
-import sprites from "@/constants/sprites.json";
 import type { StagePoint } from "./arrange-stage";
 import { paintShadow } from "./paint-shadow";
 import type { Painter, SpriteName } from "./stage.types";
@@ -22,7 +21,10 @@ export const paintActor = ({
   isFlipped = false,
 }: PaintActorParams) => {
   const { context, images, step } = painter;
-  const [left, top, width, height] = sprites.classic[name];
+  const frame = images.frames[name];
+  if (!frame) return;
+
+  const [left, top, width, height] = frame;
   const breath = Math.floor((step + delay) / 4) % 2;
   const legsHeight = height - BODY_HEIGHT;
 

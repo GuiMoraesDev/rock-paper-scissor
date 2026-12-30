@@ -52,7 +52,9 @@ export const paintPaperFinish = ({
     at: { x: loserAt.x, y: loserAt.y - 24 },
     age: time - 3350,
   });
-  if (time < 3760) paintWord({ painter, word: "word-wrap", x: wordX, y: 156 });
+  const { hits } = painter.images.artStyle;
+  if (time < 3760)
+    paintWord({ painter, word: `word-${hits.paper}`, x: wordX, y: 156 });
   paintDamage({
     painter,
     digits: ["1"],

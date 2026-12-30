@@ -10,8 +10,9 @@ import {
   useState,
 } from "react";
 import type { GameState, RoundResult } from "@/@types/game.types";
+import { useArtStyle } from "@/components/atoms/Stage";
 import { Window } from "@/components/atoms/Window";
-import { DRAW_NAMES, FINISHER_NAMES } from "@/constants/fight-copy.constants";
+import type { ArtStyle } from "@/constants/art-styles.constants";
 import { MOVE_NAMES } from "@/constants/moves.constants";
 import { TICK_PICK } from "@/constants/tick-pick.constants";
 import { getFightCues } from "@/lib/sound/get-fight-cues";
@@ -29,12 +30,12 @@ import { TickPickStage } from "../TickPickStage";
 const REVEAL_AT = 700;
 const FINISHER_AT = 2900;
 
-type NameFinisherParams = { fight: Fight };
+type NameFinisherParams = { fight: Fight; artStyle: ArtStyle };
 
-const nameFinisher = ({ fight }: NameFinisherParams) => {
-  if (fight.outcome === "draw") return DRAW_NAMES[fight.mine];
+const nameFinisher = ({ fight, artStyle }: NameFinisherParams) => {
+  if (fight.outcome === "draw") return artStyle.draws[fight.mine];
 
-  return FINISHER_NAMES[fight.outcome === "win" ? fight.mine : fight.rival];
+  return artStyle.finishers[fight.outcome === "win" ? fight.mine : fight.rival];
 };
 
 type GetScoresBeforeParams = { game: GameState; roundResult: RoundResult };
@@ -87,6 +88,7 @@ export const FightStage = ({
   ...props
 }: Props) => {
   const { fightStartedAt } = useGameSSE();
+  const artStyle = useArtStyle();
   const isPickedByTick = Boolean(roundResult.pickedByTick?.[playerIndex]);
   const [beat, setBeat] = useState<Beat>(() => {
     if (fightStartedAt === null) return "over";
@@ -104,8 +106,8 @@ export const FightStage = ({
   const length = getFightLength({ outcome });
   const isOver = beat === "over";
   const cues = useMemo(
-    () => getFightCues({ mine, rival, outcome }),
-    [mine, rival, outcome],
+    () => getFightCues({ fight: { mine, rival, outcome }, artStyle }),
+    [mine, rival, outcome, artStyle],
   );
   useSoundCues({ startedAt: isOver ? null : fightStartedAt, cues });
 
@@ -182,7 +184,7 @@ export const FightStage = ({
       {isOver ? (
         children({
           outcome,
-          line: describeFight({ fight, isPickedByTick }),
+          line: describeFight({ fight, isPickedByTick, artStyle }),
           isFullLength,
         })
       ) : (
@@ -193,7 +195,7 @@ export const FightStage = ({
               aria-hidden
               className="pointer-events-none absolute left-1/2 top-20 -translate-x-1/2 whitespace-nowrap px-2.5 pb-0.5 pt-0"
             >
-              {nameFinisher({ fight })}
+              {nameFinisher({ fight, artStyle })}
             </Window>
           )}
           <FighterLabel

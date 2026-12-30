@@ -6,11 +6,13 @@ import type { DrawFrame, FightFrame, FinishFrame } from "./fight.types";
 import { getFightLength } from "./get-fight-length";
 import { paintBrawl } from "./paint-brawl";
 import { paintFlip } from "./paint-flip";
+import { paintHeadbuttDraw } from "./paint-headbutt-draw";
 import { paintHealth } from "./paint-health";
+import { paintKnockDown } from "./paint-knock-down";
 import { paintLeap } from "./paint-leap";
+import { paintOrbs } from "./paint-orbs";
 import { paintPaperDraw } from "./paint-paper-draw";
 import { paintPaperFinish } from "./paint-paper-finish";
-import { paintRockDraw } from "./paint-rock-draw";
 import { paintRockFinish } from "./paint-rock-finish";
 import { paintScissorsDraw } from "./paint-scissors-draw";
 import { paintScissorsFinish } from "./paint-scissors-finish";
@@ -26,7 +28,7 @@ const FINISHES: Record<Move, (finish: FinishFrame) => void> = {
 };
 
 const DRAWS: Record<Move, (draw: DrawFrame) => void> = {
-  rock: paintRockDraw,
+  rock: paintHeadbuttDraw,
   paper: paintPaperDraw,
   scissors: paintScissorsDraw,
 };
@@ -34,27 +36,36 @@ const DRAWS: Record<Move, (draw: DrawFrame) => void> = {
 const paintEnding = (fightFrame: FightFrame) => {
   const { painter, fight, time, frame, isOver } = fightFrame;
   const { mine, rival } = painter.layout.fight;
+  const { hasBlades, hasOrbs } = painter.images.artStyle;
 
-  if (fight.outcome === "draw")
-    return DRAWS[fight.mine]({
+  if (fight.outcome === "draw") {
+    const isHeadbutt = fight.mine === "scissors" && !hasBlades;
+    const paintDraw = isHeadbutt ? paintHeadbuttDraw : DRAWS[fight.mine];
+    return paintDraw({
       ...fightFrame,
       move: fight.mine,
       progress: getProgress({ time, from: 2900, to: 4400 }),
     });
+  }
 
   const hasWon = fight.outcome === "win";
   const loserAt = hasWon ? rival : mine;
   const winnerAt = hasWon ? mine : rival;
   const isBouncing = isOver && !painter.isStill && frame % 6 >= 3;
 
-  FINISHES[hasWon ? fight.mine : fight.rival]({
+  const winner = hasWon ? fight.mine : fight.rival;
+  const isKnockDown = winner === "scissors" && !hasBlades;
+  const paintFinish = isKnockDown ? paintKnockDown : FINISHES[winner];
+  const finish = {
     ...fightFrame,
     winnerAt,
     loserAt,
     direction: Math.sign(loserAt.x - winnerAt.x),
     bounce: isBouncing ? 4 : 0,
     wordX: loserAt.x < RING_CENTRE ? 140 : 56,
-  });
+  };
+  paintFinish(finish);
+  if (hasOrbs) paintOrbs(finish);
 };
 
 const paintBeat = (fightFrame: FightFrame) => {

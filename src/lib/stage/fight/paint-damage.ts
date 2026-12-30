@@ -1,4 +1,3 @@
-import sprites from "@/constants/sprites.json";
 import type { StagePoint } from "../arrange-stage";
 import { drawSprite } from "../draw-sprite";
 import type { Painter } from "../stage.types";
@@ -37,7 +36,7 @@ export const paintDamage = ({
     if (digitAge < 0) return;
 
     const name = `digit-${digit}` as const;
-    const [, , width, height] = sprites.classic[name];
+    const [, , width, height] = painter.images.frames[name];
     const centre = at.x + (index + 0.5 - digits.length / 2) * DIGIT_WIDTH;
     drawSprite({
       painter,
