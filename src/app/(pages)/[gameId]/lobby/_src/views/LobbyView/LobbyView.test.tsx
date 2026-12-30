@@ -6,6 +6,8 @@ import * as GameSSEProviderModule from "../../../../_src/providers/GameSSEProvid
 import { LobbyView } from "./LobbyView";
 
 vi.mock("../../../../_src/providers/GameSSEProvider");
+vi.mock("../../../../_src/components/ReactionBubbles");
+vi.mock("../../../../_src/components/ReactionPicker");
 vi.mock("./_src/components/ReadyButton", () => ({
   ReadyButton: () => <button type="button">Ready</button>,
 }));

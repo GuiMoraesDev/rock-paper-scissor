@@ -12,6 +12,7 @@ export const TickButton = (props: Props) => {
       type="button"
       aria-label="Poke Tick"
       data-testid="tick-button"
+      data-sound="poke"
       className="absolute h-[6.5rem] w-20 -translate-x-1/2 -translate-y-full"
       style={{
         left: `${layout.tick.x / 8}rem`,

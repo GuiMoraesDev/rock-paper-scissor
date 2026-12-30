@@ -6,6 +6,8 @@ import type { GameState } from "@/@types/game.types";
 import { Stage } from "@/components/atoms/Stage";
 import { Window } from "@/components/atoms/Window";
 import { getRoundScene } from "@/lib/stage/get-round-scene";
+import { ReactionBubbles, type ReactionPlace } from "../ReactionBubbles";
+import { ReactionPicker } from "../ReactionPicker";
 
 type Seat = { name: string; score: number; isMine: boolean };
 
@@ -32,12 +34,14 @@ type Props = Omit<ComponentProps<typeof Stage>, "scene"> & {
   game: GameState;
   playerIndex: number;
   scores?: number[];
+  place?: ReactionPlace;
 };
 
 export const MatchStage = ({
   game,
   playerIndex,
   scores = game.players.map(({ score }) => score),
+  place = "table",
   children,
   ...props
 }: Props) => {
@@ -74,6 +78,8 @@ export const MatchStage = ({
         </header>
       </Window>
       {children}
+      <ReactionPicker />
+      <ReactionBubbles place={place} />
     </Stage>
   );
 };

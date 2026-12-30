@@ -1,9 +1,10 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/atoms/Button";
 import { Stage } from "@/components/atoms/Stage";
 import { Window } from "@/components/atoms/Window";
+import { playSound } from "@/lib/sound/play-sound";
 import { getCardBackSprite } from "@/lib/stage/get-card-back-sprite";
 import { paintCard } from "@/lib/stage/paint-card";
 import { paintEmptySeat } from "@/lib/stage/paint-empty-seat";
@@ -11,6 +12,8 @@ import { paintTick } from "@/lib/stage/paint-tick";
 import type { Painter } from "@/lib/stage/stage.types";
 import { getProgress } from "@/lib/stage/tween/get-progress";
 import { mixNumbers } from "@/lib/stage/tween/mix-numbers";
+import { ReactionBubbles } from "../../../../_src/components/ReactionBubbles";
+import { ReactionPicker } from "../../../../_src/components/ReactionPicker";
 import { useGameSSE } from "../../../../_src/providers/GameSSEProvider";
 import { useLeaveGameMutation } from "../../hooks/useLeaveGameMutation";
 import { AddAIButton } from "./_src/components/AddAIButton";
@@ -52,6 +55,10 @@ export const LobbyView = ({ gameId }: LobbyViewProps) => {
     setWasSeated(hasRival);
     setSeatedAt(performance.now());
   }
+
+  useEffect(() => {
+    if (hasRival) playSound({ name: "join" });
+  }, [hasRival]);
 
   const paint = useCallback(
     (painter: Painter) => {
@@ -137,6 +144,8 @@ export const LobbyView = ({ gameId }: LobbyViewProps) => {
           <AddAIButton gameId={gameId} />
         )}
       </Window>
+      <ReactionPicker />
+      <ReactionBubbles place="lobby" />
     </Stage>
   );
 };

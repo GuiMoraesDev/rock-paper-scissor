@@ -28,6 +28,7 @@ Each service owns exactly one model.
 - `playerToken.service.ts` — `createPlayerToken`, `authenticatePlayer`, `authenticateSSE`, `getPlayerMeta`, `setPlayerToken`, `deletePlayerToken`, `findTokenByGameAndPlayer`, `deleteTokensByGame` — async, backed by Redis (`token:{t}` hash + `game:{id}:tokens` set)
 - `sse-connections.service.ts` — `addConnection`, `removeConnection`, `hasConnection`, `getGameConnectionCount`, `broadcastToGame`, `sendToPlayer`, `removeGameConnections`
 - `timers.service.ts` — `setDisconnectTimer`, `clearDisconnectTimer`, `getDisconnectTimer`
+- `reaction-cooldown.service.ts` — `startReactionCooldown` — atomic Redis key with expiry, `false` while the player must wait
 
 ## Repositories
 
@@ -39,13 +40,14 @@ One file per route domain. Each exported function maps to one API action.
 - `game.repository.ts` — `submitMove`, `submitTimeout`, `advanceToNextRound`
 - `connection.repository.ts` — `openPlayerConnection`, `closePlayerConnection` — a dropped player has 30 seconds to return (`player-reconnecting` → `player-reconnected` or `player-disconnected`)
 - `rematch.repository.ts` — `requestRematch`, `acceptRematch`, `denyRematch`
+- `reaction.repository.ts` — `claimReaction`
 
 ## Redis
 
 Persistence layer for games and tokens. Services import it the way they import models; `models/` keeps only the in-memory runtime stores (SSE connections, disconnect timers).
 
 - `client.ts` — `getRedisClient` — ioredis singleton cached on `globalThis.__redis` (HMR-safe, lazy connect, reads `REDIS_URL`)
-- `keys.ts` — `buildGameKeys`, `buildTokenKey` — the only place Redis key strings are built
+- `keys.ts` — `buildGameKeys`, `buildTokenKey`, `buildReactionCooldownKey` — the only place Redis key strings are built
 - `game.serializer.ts` — `serializeGame`, `deserializeGame` — `Game` ↔ meta hash + players/rounds JSON lists
 - `player-meta.serializer.ts` — `serializePlayerMeta`, `deserializePlayerMeta` — `PlayerMeta` ↔ hash
 - `refresh-game-ttl.ts` — `refreshGameTTL` — sets the TTL on every game key and its tokens in one `MULTI`

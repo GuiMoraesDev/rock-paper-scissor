@@ -20,3 +20,13 @@ type BuildTokenKeyParams = { token: Token };
 
 export const buildTokenKey = ({ token }: BuildTokenKeyParams): string =>
   `token:${token}`;
+
+type BuildReactionCooldownKeyParams = BuildGameKeysParams & {
+  playerIndex: number;
+};
+
+export const buildReactionCooldownKey = ({
+  gameId,
+  playerIndex,
+}: BuildReactionCooldownKeyParams): string =>
+  `game:${gameId}:reaction:${playerIndex}`;

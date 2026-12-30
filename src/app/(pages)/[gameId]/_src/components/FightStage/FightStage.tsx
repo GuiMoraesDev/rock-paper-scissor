@@ -6,6 +6,7 @@ import {
   type ReactNode,
   useCallback,
   useEffect,
+  useMemo,
   useState,
 } from "react";
 import type { GameState, RoundResult } from "@/@types/game.types";
@@ -13,10 +14,12 @@ import { Window } from "@/components/atoms/Window";
 import { DRAW_NAMES, FINISHER_NAMES } from "@/constants/fight-copy.constants";
 import { MOVE_NAMES } from "@/constants/moves.constants";
 import { TICK_PICK } from "@/constants/tick-pick.constants";
+import { getFightCues } from "@/lib/sound/get-fight-cues";
 import { getFightLength } from "@/lib/stage/fight/get-fight-length";
 import { paintFight } from "@/lib/stage/fight/paint-fight";
 import { getCardBackSprite } from "@/lib/stage/get-card-back-sprite";
 import type { Fight, Painter } from "@/lib/stage/stage.types";
+import { useSoundCues } from "../../hooks/useSoundCues";
 import { useGameSSE } from "../../providers/GameSSEProvider";
 import { describeFight } from "../../utils/describe-fight";
 import { getFight } from "../../utils/get-fight";
@@ -100,6 +103,11 @@ export const FightStage = ({
   });
   const length = getFightLength({ outcome });
   const isOver = beat === "over";
+  const cues = useMemo(
+    () => getFightCues({ mine, rival, outcome }),
+    [mine, rival, outcome],
+  );
+  useSoundCues({ startedAt: isOver ? null : fightStartedAt, cues });
 
   useEffect(() => {
     const isStill = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -168,6 +176,7 @@ export const FightStage = ({
       playerIndex={playerIndex}
       scores={isOver ? undefined : scoresBefore}
       paint={paint}
+      place="fight"
       {...props}
     >
       {isOver ? (

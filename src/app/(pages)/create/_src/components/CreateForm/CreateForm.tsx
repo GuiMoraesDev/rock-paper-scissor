@@ -5,6 +5,7 @@ import { type FormEvent, useState } from "react";
 import { Controller } from "react-hook-form";
 import { Button } from "@/components/atoms/Button";
 import { saveName } from "@/lib/player-profile";
+import { playSound } from "@/lib/sound/play-sound";
 import { CardBackPicker } from "../../../../_src/components/CardBackPicker";
 import { NameStep } from "../../../../_src/components/NameStep";
 import { StageWindow } from "../../../../_src/components/StageWindow";
@@ -35,7 +36,8 @@ export const CreateForm = () => {
   useSavedName({ fillName: (name) => setValue("playerName", name) });
 
   const goToRounds = async () => {
-    if (!(await trigger("playerName", { shouldFocus: true }))) return;
+    if (!(await trigger("playerName", { shouldFocus: true })))
+      return playSound({ name: "error" });
 
     saveName({ name: getValues("playerName") });
     setStep("rounds");

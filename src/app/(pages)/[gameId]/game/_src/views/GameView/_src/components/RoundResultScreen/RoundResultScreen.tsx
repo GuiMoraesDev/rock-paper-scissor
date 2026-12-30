@@ -32,7 +32,12 @@ export const RoundResultScreen = ({ gameId }: RoundResultScreenProps) => {
     >
       {({ isFullLength, line, outcome }) =>
         game.status === "round-result" && (
-          <ResultWindow title={TITLES[outcome]} line={line} outcome={outcome}>
+          <ResultWindow
+            title={TITLES[outcome]}
+            line={line}
+            outcome={outcome}
+            sound={outcome}
+          >
             <Button
               variant="main"
               data-testid="next-round-button"

@@ -11,4 +11,5 @@ export const SSEEvents = {
   REMATCH_REQUESTED: "rematch-requested",
   REMATCH_DENIED: "rematch-denied",
   REMATCH_GAME_CREATED: "rematch-game-created",
+  REACTION: "reaction",
 } as const;

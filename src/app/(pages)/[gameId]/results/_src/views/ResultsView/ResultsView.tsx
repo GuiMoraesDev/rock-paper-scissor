@@ -58,6 +58,7 @@ export const ResultsView = ({ gameId }: ResultsViewProps) => {
           title={TITLES[outcome]}
           line={`${line}\nFinal score ${myScore} to ${rival?.score}.`}
           outcome={outcome}
+          sound={outcome === "win" ? "victory" : outcome}
         >
           <details data-testid="round-by-round">
             <summary className="cursor-pointer text-soft">

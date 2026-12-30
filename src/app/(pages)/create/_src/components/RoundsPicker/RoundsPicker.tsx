@@ -34,6 +34,7 @@ export const RoundsPicker = ({ value, onChange }: Props) => {
         >
           <input
             type="radio"
+            data-sound="tap"
             name="rounds"
             value={rounds}
             checked={value === rounds}

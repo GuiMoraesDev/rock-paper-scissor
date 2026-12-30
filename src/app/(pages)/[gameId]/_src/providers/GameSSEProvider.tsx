@@ -19,6 +19,8 @@ import {
   getPlayerToken,
   setPlayerToken,
 } from "@/lib/player-session";
+import { isAIGame } from "@/utils/is-ai-game";
+import { type PlayerReactions, useReactions } from "../hooks/useReactions";
 import { useGameNotFound } from "./GameNotFoundProvider";
 
 const STORAGE_KEY = "rps-ai-move-history";
@@ -65,6 +67,7 @@ type GameSSEContextValue = {
   fightStartedAt: number | null;
   rematchState: RematchState;
   rematchRequesterName: string;
+  reactions: PlayerReactions;
   markRematchSent: () => void;
   markRematchCancelled: () => void;
 };
@@ -88,6 +91,7 @@ export const GameSSEProvider = ({ gameId, children }: GameSSEProviderProps) => {
   const router = useRouter();
   const pathname = usePathname();
   const { setGameNotFound } = useGameNotFound();
+  const { reactions, showReaction } = useReactions();
 
   const [game, setGame] = useState<GameState | null>(null);
   const [roundEndsAt, setRoundEndsAt] = useState<number>();
@@ -202,11 +206,7 @@ export const GameSSEProvider = ({ gameId, children }: GameSSEProviderProps) => {
         performance.now() + (isPickedByTick ? TICK_PICK.endAt : 0),
       );
 
-      const isAIGame = gameState.players.some((p: { name: string }) =>
-        p.name.startsWith("AI ("),
-      );
-
-      if (isAIGame) {
+      if (isAIGame({ game: gameState })) {
         appendAIMoveHistory({ move: roundResult.moves[0] });
       }
     });
@@ -227,6 +227,10 @@ export const GameSSEProvider = ({ gameId, children }: GameSSEProviderProps) => {
       clearPlayerToken();
       toast.error(message, { duration: KICKED_TOAST_DURATION });
       setTimeout(() => router.push("/"), KICKED_TOAST_DURATION);
+    });
+
+    eventSource.addEventListener("reaction", (e) => {
+      showReaction(JSON.parse(e.data));
     });
 
     eventSource.addEventListener("rematch-requested", (e) => {
@@ -292,7 +296,14 @@ export const GameSSEProvider = ({ gameId, children }: GameSSEProviderProps) => {
     return () => {
       eventSource.close();
     };
-  }, [gameId, router, setGameNotFound, resolveRoute, receiveGame]);
+  }, [
+    gameId,
+    router,
+    setGameNotFound,
+    resolveRoute,
+    receiveGame,
+    showReaction,
+  ]);
 
   const markRematchSent = useCallback(() => {
     setRematchState("requested");
@@ -315,6 +326,7 @@ export const GameSSEProvider = ({ gameId, children }: GameSSEProviderProps) => {
         fightStartedAt,
         rematchState,
         rematchRequesterName,
+        reactions,
         markRematchSent,
         markRematchCancelled,
       }}

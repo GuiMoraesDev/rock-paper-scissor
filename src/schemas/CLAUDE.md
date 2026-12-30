@@ -13,7 +13,8 @@ schemas/
 ├── cardBack/     — shared field of createGame and joinGame
 ├── addAI/        — API route (/api/[gameId]/lobby/add-ai)
 ├── makeMove/     — API route (/api/[gameId]/game/move)
-└── submitTimeout/ — API route (/api/[gameId]/game/timeout)
+├── submitTimeout/ — API route (/api/[gameId]/game/timeout)
+└── sendReaction/ — API route (/api/[gameId]/reactions)
 ```
 
 ## Conventions

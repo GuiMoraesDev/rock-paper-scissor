@@ -21,6 +21,7 @@ export default function Home() {
 
       <Window
         asChild
+        data-mute-place="above-menu"
         className="absolute inset-x-2 bottom-2 grid gap-3 wide:inset-x-auto wide:left-1/2 wide:w-[37.5rem] wide:-translate-x-1/2 wide:grid-cols-2"
       >
         <nav aria-label="Play">

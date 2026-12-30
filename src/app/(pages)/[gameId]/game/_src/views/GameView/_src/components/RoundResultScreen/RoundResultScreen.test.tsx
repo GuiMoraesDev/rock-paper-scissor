@@ -6,6 +6,8 @@ import * as useNextRoundMutationModule from "../../../../../hooks/useNextRoundMu
 import { RoundResultScreen } from "./RoundResultScreen";
 
 vi.mock("../../../../../../../_src/providers/GameSSEProvider");
+vi.mock("../../../../../../../_src/components/ReactionBubbles");
+vi.mock("../../../../../../../_src/components/ReactionPicker");
 vi.mock("../../../../../hooks/useNextRoundMutation");
 
 const createGameState = (overrides: Partial<GameState> = {}): GameState => ({
