@@ -6,7 +6,11 @@ type StartTwoPlayerGameParams = { rounds: number };
 export const startTwoPlayerGame = async ({
   rounds,
 }: StartTwoPlayerGameParams): Promise<string> => {
-  const { gameId } = await createGame({ playerName: "Ana", rounds });
-  await joinGame({ gameId, playerName: "Bia" });
+  const { gameId } = await createGame({
+    playerName: "Ana",
+    rounds,
+    cardBack: "moon",
+  });
+  await joinGame({ gameId, playerName: "Bia", cardBack: "egg" });
   return gameId;
 };

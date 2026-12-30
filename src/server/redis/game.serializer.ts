@@ -1,4 +1,5 @@
 import type { Game } from "@/@types/game.types";
+import { CARD_BACKS } from "@/constants/card-backs.constants";
 
 type RedisHash = Record<string, string>;
 
@@ -48,7 +49,10 @@ export const deserializeGame = ({
     rounds: Number(meta.rounds),
     currentRound: Number(meta.currentRound),
     status: meta.status as Game["status"],
-    players: players.map((player) => JSON.parse(player)),
+    players: players.map((player) => ({
+      cardBack: CARD_BACKS[0].id,
+      ...JSON.parse(player),
+    })),
     roundResults: rounds.map((result) => JSON.parse(result)),
   };
 

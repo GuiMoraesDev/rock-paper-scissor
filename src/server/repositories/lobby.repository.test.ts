@@ -41,8 +41,16 @@ describe("lobby.repository", () => {
   });
 
   it("revokes the kicked player's token", async () => {
-    const { gameId } = await createGame({ playerName: "Ana", rounds: 3 });
-    const { playerToken } = await joinGame({ gameId, playerName: "Bia" });
+    const { gameId } = await createGame({
+      playerName: "Ana",
+      rounds: 3,
+      cardBack: "moon",
+    });
+    const { playerToken } = await joinGame({
+      gameId,
+      playerName: "Bia",
+      cardBack: "egg",
+    });
 
     await kickPlayer({ gameId });
 
@@ -52,12 +60,17 @@ describe("lobby.repository", () => {
   });
 
   it("persists an added AI player", async () => {
-    const { gameId } = await createGame({ playerName: "Ana", rounds: 3 });
+    const { gameId } = await createGame({
+      playerName: "Ana",
+      rounds: 3,
+      cardBack: "moon",
+    });
 
     await addAIPlayer({ gameId, difficulty: "easy" });
 
     const game = await getGameById({ id: gameId });
     expect(game?.players[1].id).toBe("ai-bot");
     expect(game?.aiDifficulty).toBe("easy");
+    expect(["coin", "egg", "ghost"]).toContain(game?.players[1].cardBack);
   });
 });

@@ -12,9 +12,17 @@ vi.mock("@/lib/monitoring", () => ({
 
 describe("joinGame", () => {
   it("persists the joined player with its token id", async () => {
-    const { gameId } = await createGame({ playerName: "Ana", rounds: 3 });
+    const { gameId } = await createGame({
+      playerName: "Ana",
+      rounds: 3,
+      cardBack: "moon",
+    });
 
-    const { playerToken } = await joinGame({ gameId, playerName: "Bia" });
+    const { playerToken } = await joinGame({
+      gameId,
+      playerName: "Bia",
+      cardBack: "egg",
+    });
 
     const game = await getGameById({ id: gameId });
     expect(game?.players[1]).toMatchObject({ name: "Bia", id: playerToken });

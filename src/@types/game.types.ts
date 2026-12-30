@@ -1,3 +1,4 @@
+import type { CardBack } from "@/constants/card-backs.constants";
 import type { CreateGameSchemaProps } from "@/schemas/createGame/schema";
 
 export type Token = string;
@@ -11,6 +12,7 @@ export type RoundResult = {
 type ServerPlayer = {
   id: string;
   name: CreateGameSchemaProps["playerName"];
+  cardBack: CardBack["id"];
   ready: boolean;
   move: Move | null;
   score: number;
@@ -41,6 +43,7 @@ export type Move = "rock" | "paper" | "scissors";
 
 export type Player = {
   name: string;
+  cardBack: CardBack["id"];
   ready: boolean;
   score: number;
   hasChosen: boolean;

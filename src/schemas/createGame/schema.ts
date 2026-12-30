@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { ROUNDS_OPTIONS } from "@/constants/rounds.constants";
+import { cardBackSchema } from "../cardBack/schema";
 
 export const createGameSchema = z.object({
   playerName: z
@@ -11,6 +12,7 @@ export const createGameSchema = z.object({
     .refine((val) => (ROUNDS_OPTIONS as readonly number[]).includes(val), {
       message: "Wanna play forever? Pick the number of rounds",
     }),
+  cardBack: cardBackSchema,
 });
 
 export type CreateGameSchemaProps = z.infer<typeof createGameSchema>;

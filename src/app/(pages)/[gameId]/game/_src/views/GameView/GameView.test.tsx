@@ -19,8 +19,20 @@ const createGameState = (overrides: Partial<GameState> = {}): GameState => ({
   status: "playing",
   winner: undefined,
   players: [
-    { name: "Player 1", ready: true, score: 0, hasChosen: false },
-    { name: "Player 2", ready: true, score: 0, hasChosen: false },
+    {
+      name: "Player 1",
+      cardBack: "coin",
+      ready: true,
+      score: 0,
+      hasChosen: false,
+    },
+    {
+      name: "Player 2",
+      cardBack: "coin",
+      ready: true,
+      score: 0,
+      hasChosen: false,
+    },
   ],
   roundResults: [],
   ...overrides,

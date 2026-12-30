@@ -54,6 +54,19 @@ describe("rematch.repository", () => {
     expect(newGame?.players[1].id).not.toBe("");
   });
 
+  it("keeps each player's card back and sends it to the clients", async () => {
+    const gameId = await finishGame();
+    await requestRematch({ gameId, playerIndex: 0 });
+
+    await acceptRematch({ gameId });
+
+    const game = sendToPlayer.mock.lastCall?.[0].data.game;
+    const stored = await getGameById({ id: game.id });
+    const cardBacks = [{ cardBack: "moon" }, { cardBack: "egg" }];
+    expect(game.players).toMatchObject(cardBacks);
+    expect(stored?.players).toMatchObject(cardBacks);
+  });
+
   it("removes the old game's tokens", async () => {
     const gameId = await finishGame();
     await requestRematch({ gameId, playerIndex: 0 });

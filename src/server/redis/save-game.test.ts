@@ -10,7 +10,16 @@ const game: Game = {
   rounds: 3,
   currentRound: 1,
   status: "waiting",
-  players: [{ id: "p1", name: "Ana", ready: false, move: null, score: 0 }],
+  players: [
+    {
+      id: "p1",
+      name: "Ana",
+      cardBack: "coin",
+      ready: false,
+      move: null,
+      score: 0,
+    },
+  ],
   roundResults: [],
 };
 

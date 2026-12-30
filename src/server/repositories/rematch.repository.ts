@@ -42,6 +42,7 @@ const executeRematch = async ({
     players: oldGame.players.map((p) => ({
       id: p.id === "ai-bot" ? "ai-bot" : "",
       name: p.name,
+      cardBack: p.cardBack,
       ready: p.id === "ai-bot",
       move: null,
       score: 0,

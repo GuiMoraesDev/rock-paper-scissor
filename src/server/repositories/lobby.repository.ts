@@ -18,6 +18,7 @@ import {
 } from "@/server/services/sse-connections.service";
 import { ApiError } from "@/server/utils/errors";
 import { generateAIMove } from "@/server/utils/generate-ai-move";
+import { pickAICardBack } from "@/server/utils/pick-ai-card-back";
 import { sanitizeGame } from "@/server/utils/sanitize-game";
 
 const AI_DIFFICULTIES: AIDifficulty[] = ["easy", "normal", "hard"];
@@ -111,6 +112,9 @@ export const addAIPlayer = async ({
       draft.players.push({
         id: "ai-bot",
         name: `AI (${difficulty})`,
+        cardBack: pickAICardBack({
+          ownerCardBack: draft.players[0].cardBack,
+        }),
         ready: true,
         move: null,
         score: 0,

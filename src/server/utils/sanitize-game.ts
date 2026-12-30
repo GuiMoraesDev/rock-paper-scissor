@@ -14,6 +14,7 @@ export const sanitizeGame = ({
   winner: game.winner,
   players: game.players.map((player) => ({
     name: player.name,
+    cardBack: player.cardBack,
     ready: player.ready,
     score: player.score,
     hasChosen: !!player.move,

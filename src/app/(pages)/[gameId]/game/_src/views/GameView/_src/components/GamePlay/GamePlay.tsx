@@ -4,6 +4,7 @@ import { useCallback, useState } from "react";
 import type { Move } from "@/@types/game.types";
 import { SpeechBubble, useStageLayout } from "@/components/atoms/Stage";
 import { MOVE_NAMES } from "@/constants/moves.constants";
+import { getCardBackSprite } from "@/lib/stage/get-card-back-sprite";
 import { paintCard } from "@/lib/stage/paint-card";
 import { paintEmptySeat } from "@/lib/stage/paint-empty-seat";
 import { paintHand } from "@/lib/stage/paint-hand";
@@ -58,15 +59,21 @@ export const GamePlay = ({ gameId }: GamePlayProps) => {
   const hasChosen = Boolean(me?.hasChosen);
   const playedMove = played?.move ?? me?.move ?? null;
   const rival = game?.players[1 - playerIndex];
+  const players = game?.players ?? [];
+  const myBack = me && getCardBackSprite({ players, playerIndex });
+  const rivalBack =
+    rival && getCardBackSprite({ players, playerIndex: 1 - playerIndex });
   const hasRivalChosen = Boolean(rival?.hasChosen);
   const isLocked = hasChosen || isPending;
 
   const paint = useCallback(
     (painter: Painter) => {
+      if (!myBack || !rivalBack) return;
+
       const { layout, now, step } = painter;
 
       if (hasRivalChosen)
-        paintCard({ painter, name: "back-coin-alt", at: layout.rivalSeat });
+        paintCard({ painter, name: rivalBack, at: layout.rivalSeat });
       else paintEmptySeat({ painter, at: layout.rivalSeat });
       paintHand({
         painter,
@@ -78,11 +85,10 @@ export const GamePlay = ({ gameId }: GamePlayProps) => {
         paintPlayedCard({
           painter,
           move: played.move,
-          back: "back-coin",
+          back: myBack,
           playedFor: now - played.playedAt,
         });
-      else if (hasChosen)
-        paintCard({ painter, name: "back-coin", at: layout.slot });
+      else if (hasChosen) paintCard({ painter, name: myBack, at: layout.slot });
       else paintEmptySeat({ painter, at: layout.slot });
       paintTick({
         painter,
@@ -101,6 +107,8 @@ export const GamePlay = ({ gameId }: GamePlayProps) => {
       playedMove,
       hoveredMove,
       startedAt,
+      myBack,
+      rivalBack,
     ],
   );
 

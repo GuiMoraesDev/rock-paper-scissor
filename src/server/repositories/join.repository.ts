@@ -8,7 +8,11 @@ import {
   setPlayerToken,
 } from "../services/playerToken.service";
 
-export const joinGame = async ({ gameId, playerName }: JoinGameSchemaProps) => {
+export const joinGame = async ({
+  gameId,
+  playerName,
+  cardBack,
+}: JoinGameSchemaProps) => {
   const joined = await updateGame({
     gameId,
     mutate: (game) => {
@@ -28,6 +32,7 @@ export const joinGame = async ({ gameId, playerName }: JoinGameSchemaProps) => {
       game.players.push({
         id: playerToken,
         name: playerName,
+        cardBack,
         ready: false,
         move: null,
         score: 0,

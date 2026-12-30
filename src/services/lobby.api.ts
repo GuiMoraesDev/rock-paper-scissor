@@ -1,7 +1,12 @@
 import type { AIDifficulty, GameState, Move } from "@/@types/game.types";
+import type { CardBack } from "@/constants/card-backs.constants";
 import { api } from "./api";
 
-type CreateGamePayload = { playerName: string; rounds: number };
+type CreateGamePayload = {
+  playerName: string;
+  rounds: number;
+  cardBack: CardBack["id"];
+};
 type CreateGameResponse = {
   gameId: string;
   playerToken: string;
@@ -11,15 +16,21 @@ type CreateGameResponse = {
 export const createGame = async ({
   playerName,
   rounds,
+  cardBack,
 }: CreateGamePayload): Promise<CreateGameResponse> => {
   const { data } = await api.post<CreateGameResponse>("/api/create", {
     playerName,
     rounds,
+    cardBack,
   });
   return data;
 };
 
-type JoinGamePayload = { gameId: string; playerName: string };
+type JoinGamePayload = {
+  gameId: string;
+  playerName: string;
+  cardBack: CardBack["id"];
+};
 type JoinGameResponse = {
   gameId: string;
   playerToken: string;
@@ -29,10 +40,12 @@ type JoinGameResponse = {
 export const joinGame = async ({
   gameId,
   playerName,
+  cardBack,
 }: JoinGamePayload): Promise<JoinGameResponse> => {
   const { data } = await api.post<JoinGameResponse>("/api/join", {
     gameId: gameId.trim().toUpperCase(),
     playerName: playerName.trim(),
+    cardBack,
   });
   return data;
 };
