@@ -12,6 +12,7 @@
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "check-types": "tsc --noEmit",
+    "art:build": "python3 art/export.py && biome format --write src/constants/sprites.json",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
     "prepare": "husky"

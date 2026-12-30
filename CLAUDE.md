@@ -12,6 +12,7 @@ npm run test:e2e     # Run e2e tests (Playwright)
 npm run lint         # Lint with Biome
 npm run lint:fix     # Auto-fix lint issues
 npm run check-types  # TypeScript type check
+npm run art:build    # Redraw public/art and src/constants/sprites.json from art/*.py
 ```
 
 ## Architecture
