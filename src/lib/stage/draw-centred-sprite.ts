@@ -1,4 +1,3 @@
-import sprites from "@/constants/sprites.json";
 import type { StagePoint } from "./arrange-stage";
 import { drawSprite } from "./draw-sprite";
 import type { Painter, SpriteName } from "./stage.types";
@@ -14,7 +13,10 @@ export const drawCentredSprite = ({
   name,
   at,
 }: DrawCentredSpriteParams) => {
-  const [, , width, height] = sprites.classic[name];
+  const frame = painter.images.frames[name];
+  if (!frame) return;
+
+  const [, , width, height] = frame;
 
   drawSprite({ painter, name, x: at.x - width / 2, y: at.y - height / 2 });
 };

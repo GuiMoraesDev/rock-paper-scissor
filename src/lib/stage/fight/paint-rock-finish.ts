@@ -69,7 +69,9 @@ export const paintRockFinish = ({
     age: time - 3400,
   });
   paintDizzyStars({ painter, at: { x: loserAt.x, y: loserAt.y - 2 }, time });
-  if (time < 3820) paintWord({ painter, word: "word-splat", x: wordX, y: 156 });
+  const { hits } = painter.images.artStyle;
+  if (time < 3820)
+    paintWord({ painter, word: `word-${hits.rock}`, x: wordX, y: 156 });
   paintDamage({
     painter,
     digits: ["9", "9", "9"],

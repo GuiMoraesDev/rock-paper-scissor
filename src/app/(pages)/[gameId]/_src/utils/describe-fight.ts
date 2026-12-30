@@ -1,16 +1,21 @@
-import { DRAW_LINES, WIN_LINES } from "@/constants/fight-copy.constants";
+import type { ArtStyle } from "@/constants/art-styles.constants";
 import type { Fight } from "@/lib/stage/stage.types";
 
-type DescribeFightParams = { fight: Fight; isPickedByTick: boolean };
+type DescribeFightParams = {
+  fight: Fight;
+  isPickedByTick: boolean;
+  artStyle: ArtStyle;
+};
 
 export const describeFight = ({
   fight: { mine, rival, outcome },
   isPickedByTick,
+  artStyle: { drawLines, winLines },
 }: DescribeFightParams) => {
   const line =
     outcome === "draw"
-      ? DRAW_LINES[mine]
-      : WIN_LINES[outcome === "win" ? mine : rival];
+      ? drawLines[mine]
+      : winLines[outcome === "win" ? mine : rival];
 
   return isPickedByTick ? `Tick picked. ${line}` : line;
 };

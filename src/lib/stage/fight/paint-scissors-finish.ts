@@ -1,4 +1,3 @@
-import sprites from "@/constants/sprites.json";
 import { drawSprite } from "../draw-sprite";
 import { paintFighter } from "../paint-fighter";
 import { paintShadow } from "../paint-shadow";
@@ -15,7 +14,7 @@ const SCRAPS = 9;
 
 const paintCutPaper = ({ painter, time, loserAt, direction }: FinishFrame) => {
   const { context, images } = painter;
-  const [left, top, width, height] = sprites.classic["paper-lose"];
+  const [left, top, width, height] = images.frames["paper-lose"];
   const fall = getProgress({ time, from: 3300, to: 3650 });
   const legsHeight = height - CUT_HEIGHT;
 
@@ -108,7 +107,12 @@ export const paintScissorsFinish = (finish: FinishFrame) => {
     isFlipped,
   });
   if (isCut && time < 3600)
-    paintWord({ painter, word: "word-snip", x: wordX, y: 156 });
+    paintWord({
+      painter,
+      word: `word-${painter.images.artStyle.hits.scissors}`,
+      x: wordX,
+      y: 156,
+    });
   paintDamage({
     painter,
     digits: ["5", "0", "5"],

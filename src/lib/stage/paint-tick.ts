@@ -130,6 +130,7 @@ export const paintTick = ({
   context.translate(0, BODY_CENTRE);
   context.scale(scaleX, scaleY);
   drawSprite({ painter, name: frames[foot % frames.length], x: -30, y: -60 });
+  drawSprite({ painter, name: "tick-hat", x: -30, y: -60 });
   paintEyes({ context, eyes, gaze, isBlinking: !isStill && step % 40 > 37 });
   paintHourMarks({ context, timeLeft });
   context.restore();

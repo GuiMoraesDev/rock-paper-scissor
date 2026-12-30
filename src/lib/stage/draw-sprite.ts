@@ -1,4 +1,3 @@
-import sprites from "@/constants/sprites.json";
 import type { Painter, SpriteName } from "./stage.types";
 
 type DrawSpriteParams = {
@@ -18,7 +17,10 @@ export const drawSprite = ({
   width,
   height,
 }: DrawSpriteParams) => {
-  const [left, top, spriteWidth, spriteHeight] = sprites.classic[name];
+  const frame = images.frames[name];
+  if (!frame) return;
+
+  const [left, top, spriteWidth, spriteHeight] = frame;
 
   context.drawImage(
     images.sprites,

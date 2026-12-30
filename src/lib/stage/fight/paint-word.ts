@@ -1,4 +1,3 @@
-import sprites from "@/constants/sprites.json";
 import { drawSprite } from "../draw-sprite";
 import type { Painter, SpriteName } from "../stage.types";
 
@@ -21,8 +20,11 @@ export const paintWord = ({
   y,
   originX = painter.layout.fight.origin.x,
 }: PaintWordParams) => {
-  const { layout } = painter;
-  const [, , width] = sprites.classic[word];
+  const { layout, images } = painter;
+  const frame = images.frames[word];
+  if (!frame) return;
+
+  const [, , width] = frame;
   const left = Math.max(
     MARGIN - originX,
     Math.min(layout.width - originX - MARGIN - width, x - width / 2),
