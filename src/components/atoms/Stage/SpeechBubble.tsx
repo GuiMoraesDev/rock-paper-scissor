@@ -3,9 +3,19 @@
 import type { StagePoint } from "@/lib/stage/arrange-stage";
 import { useStageLayout } from "./Stage";
 
-type SpeechBubbleProps = { at: StagePoint; children: string };
+const EDGE = 5;
 
-export const SpeechBubble = ({ at, children }: SpeechBubbleProps) => {
+type SpeechBubbleProps = {
+  at: StagePoint;
+  minX?: number;
+  children: string;
+};
+
+export const SpeechBubble = ({
+  at,
+  minX = EDGE,
+  children,
+}: SpeechBubbleProps) => {
   const layout = useStageLayout();
   if (!layout) return null;
 
@@ -18,7 +28,7 @@ export const SpeechBubble = ({ at, children }: SpeechBubbleProps) => {
       <p
         className="absolute bottom-0 whitespace-nowrap bg-parchment px-3 pb-1.5 pt-1 text-ink shadow-bubble [text-shadow:none]"
         style={{
-          transform: `translateX(clamp(${0.625 - at.x / 8}rem, -50%, ${(layout.width - at.x) / 8 - 0.625}rem - 100%))`,
+          transform: `translateX(clamp(${(minX - at.x) / 8}rem, -50%, ${(layout.width - EDGE - at.x) / 8}rem - 100%))`,
         }}
       >
         {children}

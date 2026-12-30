@@ -10,6 +10,7 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${PORT}`,
     headless: true,
+    contextOptions: { reducedMotion: "reduce" },
   },
   expect: { timeout: 10000 },
   projects: [

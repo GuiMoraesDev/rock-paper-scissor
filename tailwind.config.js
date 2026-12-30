@@ -28,11 +28,8 @@ module.exports = {
         bronze: "#9c6238",
         peach: "#ffc0a0",
         teal: "#2c7070",
-        rps: {
-          blue: "#4285F4",
-          red: "#EA4335",
-          yellow: "#FBBC04",
-        },
+        mint: "#acdcac",
+        lilac: "#dcc8f0",
       },
       borderWidth: {
         3: "3px",

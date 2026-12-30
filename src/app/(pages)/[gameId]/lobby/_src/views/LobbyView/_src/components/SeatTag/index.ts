@@ -1,0 +1,1 @@
+export { SeatTag } from "./SeatTag";

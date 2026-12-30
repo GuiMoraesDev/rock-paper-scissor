@@ -11,7 +11,7 @@ const EYES = [
   { x: 4, notch: -1 },
 ];
 
-export type TickPose = "calm" | "cross" | "happy";
+export type TickPose = "calm" | "cross" | "happy" | "wave";
 
 type PaintFaceParams = {
   context: CanvasRenderingContext2D;
@@ -62,15 +62,29 @@ type PaintTickParams = {
   pose: TickPose;
   at: StagePoint;
   gaze: StagePoint;
+  foot?: 0 | 1;
+  lift?: number;
 };
 
-export const paintTick = ({ painter, pose, at, gaze }: PaintTickParams) => {
+export const paintTick = ({
+  painter,
+  pose,
+  at,
+  gaze,
+  foot = 0,
+  lift = 0,
+}: PaintTickParams) => {
   const { context, step } = painter;
 
   paintShadow({ painter, ...at, width: 32 });
-  drawSprite({ painter, name: `tick-${pose}-0`, x: at.x - 30, y: at.y - 60 });
+  const name =
+    pose === "wave"
+      ? (`tick-wave-${foot}` as const)
+      : (`tick-${pose}-0` as const);
+  const top = Math.round(at.y - lift);
+  drawSprite({ painter, name, x: at.x - 30, y: top - 60 });
   context.save();
-  context.translate(at.x, at.y);
+  context.translate(at.x, top);
   paintEyes({ context, pose, gaze, isBlinking: step % 40 > 37 });
   paintHourMarks({ context });
   context.restore();

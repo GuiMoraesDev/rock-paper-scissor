@@ -2,8 +2,8 @@ import type { Move } from "@/@types/game.types";
 
 export const MOVES_OPTIONS: Array<Move> = ["rock", "paper", "scissors"];
 
-export const moveEmojiMap: Record<Move, string> = {
-  rock: "🪨",
-  paper: "📄",
-  scissors: "✂️",
-} as const;
+export const MOVE_NAMES: Record<Move, string> = {
+  rock: "Rock",
+  paper: "Paper",
+  scissors: "Scissors",
+};

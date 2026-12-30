@@ -5,12 +5,12 @@ import {
   type ComponentProps,
   createContext,
   useContext,
-  useEffect,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
 import { arrangeStage, type StageLayout } from "@/lib/stage/arrange-stage";
-import { loadScene } from "@/lib/stage/load-scene";
+import { getLoadedScene, loadScene } from "@/lib/stage/load-scene";
 import { paintBackdrop } from "@/lib/stage/paint-backdrop";
 import type { Painter, SceneImages, StageScene } from "@/lib/stage/stage.types";
 
@@ -39,7 +39,7 @@ export const Stage = ({
   const [images, setImages] = useState<SceneImages | null>(null);
   const isWide = layout?.isWide;
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const measureStage = () => {
       if (!stageRef.current) return;
 
@@ -63,8 +63,11 @@ export const Stage = ({
     return () => window.removeEventListener("resize", measureStage);
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (isWide === undefined) return;
+
+    const loadedScene = getLoadedScene({ scene, isWide });
+    if (loadedScene) return setImages(loadedScene);
 
     let isCurrent = true;
     loadScene({ scene, isWide }).then(
@@ -76,26 +79,27 @@ export const Stage = ({
     };
   }, [scene, isWide]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const context = canvasRef.current?.getContext("2d");
     if (!context || !layout || !images) return;
 
-    const paintStep = (step: number) => {
-      const painter = { context, images, layout, step };
+    const isStill = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const paintStep = (now: number) => {
+      const step = isStill ? 0 : Math.floor(now / STEP_MS);
+      const painter = { context, images, layout, step, now, isStill };
       context.imageSmoothingEnabled = false;
       paintBackdrop({ painter, scene });
       paint(painter);
     };
 
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      paintStep(0);
-      return;
-    }
+    const startedAt = performance.now();
+    paintStep(startedAt);
+    if (isStill) return;
 
-    let lastStep = -1;
+    let lastStep = Math.floor(startedAt / STEP_MS);
     let frame = requestAnimationFrame(function loop(now) {
       const step = Math.floor(now / STEP_MS);
-      if (step !== lastStep) paintStep(step);
+      if (step !== lastStep) paintStep(now);
       lastStep = step;
       frame = requestAnimationFrame(loop);
     });

@@ -1,14 +1,24 @@
 "use client";
 
 import { Button } from "@/components/atoms/Button";
+import { useStageLayout } from "@/components/atoms/Stage";
 import { useKickPlayerMutation } from "../../../../../hooks/useKickPlayerMutation";
 
 type KickPlayerButtonProps = {
   gameId: string;
+  playerName: string;
 };
 
-export const KickPlayerButton = ({ gameId }: KickPlayerButtonProps) => {
+export const KickPlayerButton = ({
+  gameId,
+  playerName,
+}: KickPlayerButtonProps) => {
   const { mutate, isPending } = useKickPlayerMutation();
+
+  const layout = useStageLayout();
+  if (!layout) return null;
+
+  const { x, y } = layout.rivalSeat;
 
   return (
     <Button
@@ -16,10 +26,11 @@ export const KickPlayerButton = ({ gameId }: KickPlayerButtonProps) => {
       data-testid="kick-player-button"
       onClick={() => mutate({ gameId })}
       disabled={isPending}
-      className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-[calc(100%+0.5rem)]"
-      title="Kick player"
+      className="absolute -translate-y-1/2"
+      style={{ left: `${(x + 36) / 8}rem`, top: `${y / 8}rem` }}
+      aria-label={`Kick ${playerName}`}
     >
-      ✕
+      X
     </Button>
   );
 };

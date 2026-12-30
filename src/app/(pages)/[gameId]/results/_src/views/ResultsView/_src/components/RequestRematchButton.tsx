@@ -23,7 +23,7 @@ export const RequestRematchButton = ({ gameId }: RequestRematchButtonProps) => {
       disabled={isPending}
       onClick={handleRequestRematch}
     >
-      {isPending ? "..." : "🔄 Rematch"}
+      {isPending ? "..." : "Rematch"}
     </Button>
   );
 };

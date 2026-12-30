@@ -31,11 +31,7 @@ const GameLayoutInner = ({ children }: GameLayoutInnerProps) => {
     return <GameLoadingScreen />;
   }
 
-  return (
-    <main className="flex min-h-svh items-center justify-center p-4">
-      {children}
-    </main>
-  );
+  return children;
 };
 
 type LayoutProps = {

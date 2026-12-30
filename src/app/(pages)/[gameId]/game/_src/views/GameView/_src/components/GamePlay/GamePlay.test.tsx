@@ -62,71 +62,47 @@ const playingGame = () =>
   });
 
 describe("GamePlay", () => {
-  it("renders round info", () => {
+  it("shows the round and both scores", () => {
     setupMocks(playingGame());
     render(<GamePlay gameId="ABC123" />);
     expect(screen.getByText("Round 2 of 3")).toBeInTheDocument();
+    expect(screen.getByRole("banner")).toHaveTextContent(/Alice1.*Bob0/);
   });
 
-  it("renders move heading", () => {
+  it("plays the clicked card once", () => {
     setupMocks(playingGame());
     render(<GamePlay gameId="ABC123" />);
-    expect(screen.getByText("Make your move!")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Rock" }));
+    expect(mockMutate).toHaveBeenCalledWith(
+      { gameId: "ABC123", move: "rock" },
+      expect.anything(),
+    );
   });
 
-  it("displays player scores", () => {
+  it("moves between cards with the arrow keys", () => {
     setupMocks(playingGame());
     render(<GamePlay gameId="ABC123" />);
-    expect(screen.getByText("Alice: 1")).toBeInTheDocument();
-    expect(screen.getByText("Bob: 0")).toBeInTheDocument();
+    const rock = screen.getByRole("button", { name: "Rock" });
+    rock.focus();
+    fireEvent.keyDown(rock, { key: "ArrowLeft" });
+    expect(screen.getByRole("button", { name: "Scissors" })).toHaveFocus();
   });
 
-  it("renders three move buttons", () => {
-    setupMocks(playingGame());
-    render(<GamePlay gameId="ABC123" />);
-    expect(screen.getByText("🪨")).toBeInTheDocument();
-    expect(screen.getByText("📄")).toBeInTheDocument();
-    expect(screen.getByText("✂️")).toBeInTheDocument();
-  });
-
-  it("calls mutate with gameId and move when a move is clicked", () => {
-    setupMocks(playingGame());
-    render(<GamePlay gameId="ABC123" />);
-    fireEvent.click(screen.getByText("🪨"));
-    expect(mockMutate).toHaveBeenCalledWith({ gameId: "ABC123", move: "rock" });
-  });
-
-  it("does not call mutate again if player already chose", () => {
-    const game = playingGame();
-    game.players[0].hasChosen = true;
-    setupMocks(game);
-    render(<GamePlay gameId="ABC123" />);
-    fireEvent.click(screen.getByText("🪨"));
-    expect(mockMutate).not.toHaveBeenCalled();
-  });
-
-  it("shows waiting for opponent message", () => {
-    setupMocks(playingGame());
-    render(<GamePlay gameId="ABC123" />);
-    expect(screen.getByText(/Waiting for opponent/)).toBeInTheDocument();
-  });
-
-  it("shows opponent has chosen when they have", () => {
+  it("announces when the opponent has picked", () => {
     const game = playingGame();
     game.players[1].hasChosen = true;
     setupMocks(game);
     render(<GamePlay gameId="ABC123" />);
-    expect(screen.getByText(/Opponent has chosen/)).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Bob has picked");
   });
 
-  it("disables move buttons after player has chosen", () => {
+  it("locks the cards after the player has chosen", () => {
     const game = playingGame();
     game.players[0].hasChosen = true;
     setupMocks(game);
     render(<GamePlay gameId="ABC123" />);
-    const buttons = screen.getAllByRole("button");
-    for (const button of buttons) {
+    for (const button of screen.getAllByRole("button"))
       expect(button).toBeDisabled();
-    }
+    expect(screen.getByRole("status")).toHaveTextContent("Waiting for Bob");
   });
 });

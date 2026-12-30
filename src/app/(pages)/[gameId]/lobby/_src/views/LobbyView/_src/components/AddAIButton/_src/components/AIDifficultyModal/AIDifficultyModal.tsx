@@ -11,7 +11,7 @@ const DIFFICULTY_OPTIONS: {
 }[] = [
   { value: "easy", label: "Easy", description: "Random moves" },
   { value: "normal", label: "Normal", description: "Learns during the game" },
-  { value: "hard", label: "Hard", description: "Remembers all your games" },
+  { value: "hard", label: "Hard", description: "Remembers every game" },
 ];
 
 type AIDifficultyModalProps = {
@@ -26,20 +26,19 @@ export const AIDifficultyModal = ({
   onSelect,
 }: AIDifficultyModalProps) => (
   <Modal open={open} onClose={onClose}>
-    <section className="flex flex-col items-center gap-6 min-w-[280px]">
-      <h3 className="font-fun text-3xl text-gold">Choose Difficulty</h3>
+    <section className="grid w-80 gap-4 text-center">
+      <h2 className="text-gold">How smart is it?</h2>
 
-      <div className="flex flex-col gap-3 w-full">
+      <div className="grid gap-3">
         {DIFFICULTY_OPTIONS.map((option) => (
           <Button
             key={option.value}
             data-testid={`ai-difficulty-${option.value}`}
             onClick={() => onSelect(option.value)}
-            className="w-full"
           >
-            <span className="flex flex-col items-center">
+            <span className="grid">
               <span>{option.label}</span>
-              <span className="text-sm opacity-75">{option.description}</span>
+              <span className="text-soft">{option.description}</span>
             </span>
           </Button>
         ))}
