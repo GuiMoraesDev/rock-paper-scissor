@@ -123,7 +123,7 @@ Page-specific components live inside each page's `_src/` directory, not in the s
 
 ## Styling
 
-- Tailwind with custom theme in `tailwind.config.js`: 16-bit palette (`ink`, `night`, `indigo`, `cream`, `gold`, ...), Jersey 15 font (`font-fun`), `wide:` for the desktop layout. `rps-*` colors remain only until the match screens are redesigned
+- Tailwind with custom theme in `tailwind.config.js`: 16-bit palette (`ink`, `night`, `indigo`, `cream`, `gold`, ...), Jersey 15 font (`font-fun`), `wide:` for the desktop layout
 - `1rem` is always 8 art pixels (`--art-pixel` in `globals.css`), so sizes in `rem` line up with the canvas
 - Scenes are painted on a canvas by the `Stage` atom with the `paint*` functions in `src/lib/stage/`; `arrangeStage` holds every position
 - Path alias `@/*` maps to `src/`

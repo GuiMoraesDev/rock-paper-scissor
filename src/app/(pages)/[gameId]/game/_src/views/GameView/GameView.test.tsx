@@ -26,7 +26,10 @@ const createGameState = (overrides: Partial<GameState> = {}): GameState => ({
   ...overrides,
 });
 
-const setupMocks = (game: GameState | null = createGameState()) => {
+const setupMocks = (
+  game: GameState | null = createGameState(),
+  resultRound = 1,
+) => {
   vi.mocked(GameSSEProviderModule.useGameSSE).mockReturnValue({
     game,
     playerIndex: 0,
@@ -35,7 +38,11 @@ const setupMocks = (game: GameState | null = createGameState()) => {
     markRematchSent: vi.fn(),
     markRematchCancelled: vi.fn(),
     error: null,
-    lastRoundResult: null,
+    lastRoundResult: {
+      round: resultRound,
+      moves: ["rock", "rock"],
+      winner: "draw",
+    },
     setGameNotFound: vi.fn(),
   } as never);
 };
@@ -55,6 +62,12 @@ describe("GameView", () => {
     setupMocks(createGameState({ status: "round-result" }));
     render(<GameView gameId="ABC123" />);
     expect(screen.getByTestId("round-result-screen")).toBeInTheDocument();
+  });
+
+  it("waits for the result of the current round before the fight", () => {
+    setupMocks(createGameState({ status: "round-result", currentRound: 2 }), 1);
+    render(<GameView gameId="ABC123" />);
+    expect(screen.getByTestId("gameplay-screen")).toBeInTheDocument();
   });
 
   it("renders nothing when game is null", () => {

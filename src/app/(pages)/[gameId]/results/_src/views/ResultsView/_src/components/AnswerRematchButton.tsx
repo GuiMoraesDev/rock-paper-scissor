@@ -22,7 +22,7 @@ export const AnswerRematchButton = ({ gameId }: AnswerRematchButtonProps) => {
     acceptRematchMutation.isPending || denyRematchMutation.isPending;
 
   return (
-    <div className="flex gap-4">
+    <div className="grid grid-cols-2 gap-3">
       <Button
         data-testid="accept-rematch-button"
         variant="main"

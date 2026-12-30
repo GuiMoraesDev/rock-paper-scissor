@@ -7,9 +7,26 @@ type PaintCardParams = {
   painter: Painter;
   name: SpriteName;
   at: StagePoint;
+  scaleX?: number;
+  scaleY?: number;
+  shadowWidth?: number;
 };
 
-export const paintCard = ({ painter, name, at }: PaintCardParams) => {
-  paintShadow({ painter, x: at.x, y: at.y + 36, width: 54 });
-  drawSprite({ painter, name, x: at.x - 28, y: at.y - 40 });
+export const paintCard = ({
+  painter,
+  name,
+  at,
+  scaleX = 1,
+  scaleY = 1,
+  shadowWidth = 54,
+}: PaintCardParams) => {
+  const { context } = painter;
+
+  if (shadowWidth > 0)
+    paintShadow({ painter, x: at.x, y: at.y + 38, width: shadowWidth });
+  context.save();
+  context.translate(Math.round(at.x), Math.round(at.y));
+  context.scale(scaleX, scaleY);
+  drawSprite({ painter, name, x: -28, y: -40 });
+  context.restore();
 };

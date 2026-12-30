@@ -25,7 +25,7 @@ const createGameState = (overrides: Partial<GameState> = {}): GameState => ({
     { name: "Alice", ready: true, score: 2, hasChosen: false },
     { name: "Bob", ready: true, score: 1, hasChosen: false },
   ],
-  roundResults: [],
+  roundResults: [{ round: 3, moves: ["rock", "scissors"], winner: "player1" }],
   ...overrides,
 });
 
@@ -65,6 +65,8 @@ describe("ResultsView", () => {
     setupMocks();
     render(<ResultsView gameId="ABC123" />);
     expect(screen.getByTestId("game-finished-screen")).toBeInTheDocument();
+    expect(screen.getByTestId("game-result")).toHaveTextContent("You win!");
+    expect(screen.getByText(/Final score 2 to 1/)).toBeInTheDocument();
   });
 
   it("renders nothing when game is null", () => {

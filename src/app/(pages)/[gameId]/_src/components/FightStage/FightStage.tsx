@@ -1,0 +1,162 @@
+"use client";
+
+import clsx from "clsx";
+import {
+  type ComponentProps,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useState,
+} from "react";
+import type { GameState, RoundResult } from "@/@types/game.types";
+import { Window } from "@/components/atoms/Window";
+import { DRAW_NAMES, FINISHER_NAMES } from "@/constants/fight-copy.constants";
+import { MOVE_NAMES } from "@/constants/moves.constants";
+import { getFightLength } from "@/lib/stage/fight/get-fight-length";
+import { paintFight } from "@/lib/stage/fight/paint-fight";
+import type { Fight, Painter } from "@/lib/stage/stage.types";
+import { useGameSSE } from "../../providers/GameSSEProvider";
+import { getFight } from "../../utils/get-fight";
+import { MatchStage } from "../MatchStage";
+
+const REVEAL_AT = 700;
+const FINISHER_AT = 2900;
+
+type NameFinisherParams = { fight: Fight };
+
+const nameFinisher = ({ fight }: NameFinisherParams) => {
+  if (fight.outcome === "draw") return DRAW_NAMES[fight.mine];
+
+  return FINISHER_NAMES[fight.outcome === "win" ? fight.mine : fight.rival];
+};
+
+type GetScoresBeforeParams = { game: GameState; roundResult: RoundResult };
+
+const getScoresBefore = ({ game, roundResult }: GetScoresBeforeParams) =>
+  game.players.map(({ score }, index) =>
+    roundResult.winner === `player${index + 1}` ? score - 1 : score,
+  );
+
+type FighterLabelProps = ComponentProps<"p"> & { name: string; move: string };
+
+const FighterLabel = ({
+  name,
+  move,
+  className,
+  ...props
+}: FighterLabelProps) => (
+  <p
+    className={clsx(
+      "absolute flex justify-between gap-3",
+      "inset-x-[2.125rem] wide:inset-x-auto wide:bottom-[3.75rem] wide:left-1/2 wide:w-[20.125rem]",
+      className,
+    )}
+    {...props}
+  >
+    <span className="truncate">{name}</span>
+    <span className="text-soft">{move}</span>
+  </p>
+);
+
+type Beat = "hidden" | "revealed" | "finisher" | "over";
+
+type Props = {
+  game: GameState;
+  playerIndex: number;
+  roundResult: RoundResult;
+  children: (fight: Fight & { isFullLength: boolean }) => ReactNode;
+} & Omit<ComponentProps<"main">, "children">;
+
+export const FightStage = ({
+  game,
+  playerIndex,
+  roundResult,
+  children,
+  ...props
+}: Props) => {
+  const { fightStartedAt } = useGameSSE();
+  const [beat, setBeat] = useState<Beat>(
+    fightStartedAt === null ? "over" : "hidden",
+  );
+  const [isFullLength, setIsFullLength] = useState(fightStartedAt === null);
+  const fight = getFight({ roundResult, playerIndex });
+  const { mine, rival, outcome } = fight;
+  const length = getFightLength({ outcome });
+  const isOver = beat === "over";
+
+  useEffect(() => {
+    const isStill = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (isStill) setBeat("over");
+    if (fightStartedAt === null) return;
+
+    const elapsed = performance.now() - fightStartedAt;
+
+    const advanceTo = (next: Beat) =>
+      setBeat((current) => (current === "over" ? current : next));
+    const timers = [
+      setTimeout(() => advanceTo("revealed"), REVEAL_AT - elapsed),
+      setTimeout(() => advanceTo("finisher"), FINISHER_AT - elapsed),
+      setTimeout(() => {
+        setBeat("over");
+        setIsFullLength(true);
+      }, length - elapsed),
+    ];
+    return () => timers.forEach(clearTimeout);
+  }, [length, fightStartedAt]);
+
+  const paint = useCallback(
+    (painter: Painter) => {
+      const elapsed = painter.now - (fightStartedAt ?? 0);
+      paintFight({
+        painter,
+        fight: { mine, rival, outcome },
+        elapsed: isOver ? Math.max(elapsed, length + 100) : elapsed,
+        myBack: "back-coin",
+        rivalBack: "back-coin-alt",
+      });
+    },
+    [fightStartedAt, mine, rival, outcome, isOver, length],
+  );
+
+  return (
+    <MatchStage
+      game={game}
+      playerIndex={playerIndex}
+      scores={isOver ? undefined : getScoresBefore({ game, roundResult })}
+      paint={paint}
+      {...props}
+    >
+      {isOver ? (
+        children({ ...fight, isFullLength })
+      ) : (
+        <>
+          <button
+            type="button"
+            aria-label="Skip the fight"
+            data-testid="skip-fight-button"
+            className="absolute inset-0 -outline-offset-8"
+            onClick={() => setBeat("over")}
+          />
+          {beat === "finisher" && (
+            <Window
+              aria-hidden
+              className="pointer-events-none absolute left-1/2 top-20 -translate-x-1/2 whitespace-nowrap px-2.5 pb-0.5 pt-0"
+            >
+              {nameFinisher({ fight })}
+            </Window>
+          )}
+          <FighterLabel
+            name={game.players[1 - playerIndex]?.name}
+            move={beat === "hidden" ? "?" : MOVE_NAMES[rival]}
+            className="bottom-[6.5rem] wide:translate-x-[6.125rem]"
+          />
+          <FighterLabel
+            name={game.players[playerIndex]?.name}
+            move={MOVE_NAMES[mine]}
+            className="bottom-[3.125rem] wide:-translate-x-[26.75rem]"
+          />
+        </>
+      )}
+    </MatchStage>
+  );
+};
