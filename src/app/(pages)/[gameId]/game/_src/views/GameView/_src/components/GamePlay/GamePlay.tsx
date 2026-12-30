@@ -23,6 +23,7 @@ import { paintPlayedCard } from "@/lib/stage/paint-played-card";
 import { paintTick } from "@/lib/stage/paint-tick";
 import { paintWaitingTick } from "@/lib/stage/paint-waiting-tick";
 import type { Painter } from "@/lib/stage/stage.types";
+import { focusOnMount } from "@/utils/focus-on-mount";
 import { MatchStage } from "../../../../../../../_src/components/MatchStage";
 import { TickLine } from "../../../../../../../_src/components/TickLine";
 import { useGameSSE } from "../../../../../../../_src/providers/GameSSEProvider";
@@ -232,8 +233,10 @@ export const GamePlay = ({ gameId }: GamePlayProps) => {
         {describeTurn()}
       </p>
       <h2
+        ref={focusOnMount}
+        tabIndex={-1}
         className={clsx(
-          "absolute bottom-[12.25rem] left-1/2 max-w-[21rem] truncate",
+          "absolute bottom-[12.25rem] left-1/2 max-w-[21rem] truncate outline-none",
           hasClock ? "-translate-x-[11rem]" : "-translate-x-1/2",
         )}
       >

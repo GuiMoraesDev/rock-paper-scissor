@@ -4,7 +4,7 @@
 
 @layer base {
   html {
-    --art-pixel: calc(100vw / 195);
+    --art-pixel: min(100vw / 195, max(1.5px, 100svh / 336));
     font-size: calc(var(--art-pixel) * 8);
   }
 

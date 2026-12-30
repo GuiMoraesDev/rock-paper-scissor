@@ -31,9 +31,6 @@ module.exports = {
         mint: "#acdcac",
         lilac: "#dcc8f0",
       },
-      borderWidth: {
-        3: "3px",
-      },
       boxShadow: {
         button:
           "inset 0.125rem 0.125rem #7888b8, inset -0.125rem -0.125rem #1c2250, 0 0 0 0.125rem #241838",

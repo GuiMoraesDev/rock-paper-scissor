@@ -7,7 +7,7 @@ import { getProgress } from "./tween/get-progress";
 const INK = "#241838";
 const EYELID = "#fcf6e4";
 const MARKS = 12;
-const URGENT_MARKS = 3;
+const URGENT_TIME = 0.2;
 const MARK_COLOURS = { lit: "#5c4078", urgent: "#dc4c3c", spent: "#d8cabe" };
 const BODY_CENTRE = 24;
 const HIGHEST_JUMP = 50;
@@ -75,7 +75,7 @@ type PaintHourMarksParams = {
 const paintHourMarks = ({ context, timeLeft }: PaintHourMarksParams) => {
   const litMarks = Math.ceil(MARKS * timeLeft);
   const litColour =
-    litMarks <= URGENT_MARKS ? MARK_COLOURS.urgent : MARK_COLOURS.lit;
+    timeLeft <= URGENT_TIME ? MARK_COLOURS.urgent : MARK_COLOURS.lit;
 
   for (let mark = 0; mark < MARKS; mark++) {
     const angle = (mark * Math.PI) / 6 - Math.PI / 2;

@@ -52,6 +52,7 @@ export const ResultsView = ({ gameId }: ResultsViewProps) => {
       game={game}
       playerIndex={playerIndex}
       roundResult={lastRound}
+      matchOutcome={outcome}
     >
       {({ line }) => (
         <ResultWindow

@@ -26,7 +26,6 @@ export const AddAIButton = ({ gameId }: AddAIButtonProps) => {
   return (
     <>
       <Button
-        variant="main"
         data-testid="add-ai-button"
         disabled={isPending}
         onClick={() => setIsModalOpen(true)}

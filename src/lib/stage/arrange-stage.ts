@@ -50,7 +50,7 @@ const arrangePhone = ({ height, ...size }: ArrangeStageParams): StageLayout => {
     },
     mySeat: { x: 60, y: 272 + matchShift },
     rivalSeat: { x: 97, y: 82 + matchShift },
-    host: { x: 144, y: 312 + matchShift },
+    host: { x: 144, y: Math.min(312 + matchShift, height - 50) },
     desk,
     hand: arrangeHand({ desk }),
     slot: { x: 45, y: 250 + homeShift },

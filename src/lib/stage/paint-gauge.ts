@@ -7,7 +7,7 @@ const BORDERS = ["#241838", "#cc9446", "#241838"];
 
 const LEVELS = [
   { above: 0.5, colours: ["#e0f4cc", "#74bc94", "#469682"] },
-  { above: 0.25, colours: ["#fffbe2", "#f8d46c", "#cc9446"] },
+  { above: 0.2, colours: ["#fffbe2", "#f8d46c", "#cc9446"] },
   { above: -1, colours: ["#fcb070", "#dc4c3c", "#b42c3a"] },
 ];
 

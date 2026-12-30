@@ -17,7 +17,7 @@ npm run art:build    # Redraw public/art and src/constants/sprites.json from art
 
 ## Architecture
 
-Next.js 15 App Router frontend with Tailwind CSS, Framer Motion, SSE for real-time updates, and API routes for game logic. No external server or state management library.
+Next.js 16 App Router frontend with Tailwind CSS, SSE for real-time updates, and API routes for game logic. No external server or state management library.
 
 ### Real-time game flow
 
@@ -35,9 +35,10 @@ Players are identified by **HMAC-signed tokens** that bind `gameId + playerIndex
 
 ### Animations
 
-- Use **Framer Motion** (`motion.*` components, `AnimatePresence`) for component transitions and interactive animations (hover, tap, entrance/exit).
-- Use **Tailwind CSS animations** for simple, declarative effects (`animate-drop-in`, `animate-pulse`, etc.).
-- Framer Motion is globally mocked in `vitest.setup.ts` — unit tests render motion components as plain DOM elements. No special test setup needed per component.
+- Scenes, characters and the fight are painted on the `Stage` canvas at 12 steps a second by the `paint*` functions in `src/lib/stage/`. A painter reads time from `painter.now` and `painter.step`, and holds still when `painter.isStill` (reduced motion).
+- Use **Tailwind CSS animations** for the few DOM effects (`animate-drop-in`).
+- Sounds are made in the browser from `src/lib/sound/sound-effects.ts`. Every sound has something visible with it.
+- `DESIGN.md` holds the visual rules. Each art style (words, moves, sounds) is one entry in `src/constants/art-styles.constants.ts`, with its sheets in `public/art/<style>/`.
 
 ### Testing
 

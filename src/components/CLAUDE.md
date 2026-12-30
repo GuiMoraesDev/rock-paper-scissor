@@ -2,7 +2,7 @@
 
 Components follow **Atomic Design** methodology, organized into three layers:
 
-- **`atoms/`** — Generic, reusable building blocks (Button, Input, Toaster, Modal). Keep them simple. Not domain-specific — name them generically.
+- **`atoms/`** — Generic, reusable building blocks (Button, Input, Toaster, Modal, Stage, Window). Keep them simple. Not domain-specific — name them generically.
 
 Molecules and organisms are not used in the shared `src/components/` tree. Page-specific compound components (Lobby, GamePlay, RoundResultScreen, GameFinished, etc.) live inside each page's `_src/` directory.
 
@@ -31,6 +31,9 @@ import { Button } from "@/components/atoms/Button";
 - Use `tailwind-variants` (`tv`) for defining component variants. Export the variants function alongside the component so styles can be reused independently.
 - Styles live in the component, not in global CSS. Don't create utility classes in `globals.css` for styles that belong to a component.
 - Don't create single-purpose wrapper atoms (e.g., BackLink). Instead, compose existing atoms: `<Button asChild variant="ghost" size="sm"><Link href="/">← Back</Link></Button>`.
+
+- `Modal` is a native `showModal()` dialog: the browser handles Escape, focus trapping and focus return. Give it an `aria-label` or `aria-labelledby`.
+- `Stage` also exports `HotSpot` (a real button over a painted thing), `SpeechBubble`, `useStageLayout` and `useArtStyle`.
 
 ## Testing
 

@@ -28,12 +28,12 @@ The code travels through whatever chat the friends already use. Players often sw
 - Matches of 1, 3 or 5 rounds. Player names of 1 to 20 characters.
 - Two seats: the creator (can add an AI or kick the guest) and the guest.
 - AI opponent at easy, normal or hard.
-- Today a disconnect sends the opponent to an error screen at once. Planned: 30 seconds to return and resume.
+- A player who disconnects has 30 seconds to return and resume. The opponent sees a notice while waiting.
 - Live updates use SSE from the server and HTTP POST from the client.
-- Planned with the redesign: sound with a saved mute setting, character select, round timer, quick reactions.
+- Sound with a saved mute setting, card back choice, optional 15-second round timer, quick reactions.
+- Hidden art styles, saved on the device, that change only that player's screen.
 - Round timer: Tick, an alarm clock mascot, warns a slow player twice, more aggressively the second time, then picks a random move for them.
 - Characters: four card backs (Lucky the coin, Sunny the egg, Dozy the moon, Boo the ghost).
-- Undecided: the reaction list.
 
 ## Brand Commitments
 
