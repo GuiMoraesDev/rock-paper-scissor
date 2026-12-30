@@ -54,7 +54,9 @@ export const GamePlay = ({ gameId }: GamePlayProps) => {
   const [played, setPlayed] = useState<PlayedMove | null>(null);
   const [hoveredMove, setHoveredMove] = useState<Move | null>(null);
 
-  const hasChosen = Boolean(game?.players[playerIndex]?.hasChosen);
+  const me = game?.players[playerIndex];
+  const hasChosen = Boolean(me?.hasChosen);
+  const playedMove = played?.move ?? me?.move ?? null;
   const rival = game?.players[1 - playerIndex];
   const hasRivalChosen = Boolean(rival?.hasChosen);
   const isLocked = hasChosen || isPending;
@@ -68,7 +70,7 @@ export const GamePlay = ({ gameId }: GamePlayProps) => {
       else paintEmptySeat({ painter, at: layout.rivalSeat });
       paintHand({
         painter,
-        playedMove: played?.move ?? null,
+        playedMove,
         hoveredMove: isLocked ? null : hoveredMove,
         dealtFor: now - startedAt,
       });
@@ -91,7 +93,15 @@ export const GamePlay = ({ gameId }: GamePlayProps) => {
           : { x: Math.sin(step / 9), y: layout.isWide ? 0 : 1 },
       });
     },
-    [hasRivalChosen, hasChosen, isLocked, played, hoveredMove, startedAt],
+    [
+      hasRivalChosen,
+      hasChosen,
+      isLocked,
+      played,
+      playedMove,
+      hoveredMove,
+      startedAt,
+    ],
   );
 
   if (!game) return null;
@@ -110,8 +120,8 @@ export const GamePlay = ({ gameId }: GamePlayProps) => {
 
   const describeTurn = () => {
     if (hasChosen)
-      return played
-        ? `You picked ${MOVE_NAMES[played.move]}. Waiting for ${rival?.name}.`
+      return playedMove
+        ? `You picked ${MOVE_NAMES[playedMove]}. Waiting for ${rival?.name}.`
         : `Waiting for ${rival?.name}.`;
     return hasRivalChosen
       ? `${rival?.name} has picked a card. Your move.`

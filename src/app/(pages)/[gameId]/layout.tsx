@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { use } from "react";
+import { ConnectionNotice } from "./_src/components/ConnectionNotice";
 import { GameErrorScreen } from "./_src/components/GameErrorScreen";
 import { GameLoadingScreen } from "./_src/components/GameLoadingScreen";
 import { GameNotFound } from "./_src/components/GameNotFound";
@@ -31,7 +32,12 @@ const GameLayoutInner = ({ children }: GameLayoutInnerProps) => {
     return <GameLoadingScreen />;
   }
 
-  return children;
+  return (
+    <>
+      <ConnectionNotice />
+      {children}
+    </>
+  );
 };
 
 type LayoutProps = {
