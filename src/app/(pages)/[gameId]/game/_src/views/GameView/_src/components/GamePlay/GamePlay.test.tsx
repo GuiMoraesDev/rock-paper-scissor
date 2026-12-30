@@ -7,6 +7,8 @@ import * as useTimeoutRoundMutationModule from "../../../../../hooks/useTimeoutR
 import { GamePlay } from "./GamePlay";
 
 vi.mock("../../../../../../../_src/providers/GameSSEProvider");
+vi.mock("../../../../../../../_src/components/ReactionBubbles");
+vi.mock("../../../../../../../_src/components/ReactionPicker");
 vi.mock("../../../../../hooks/useMakeMovesMutation");
 vi.mock("../../../../../hooks/useTimeoutRoundMutation");
 

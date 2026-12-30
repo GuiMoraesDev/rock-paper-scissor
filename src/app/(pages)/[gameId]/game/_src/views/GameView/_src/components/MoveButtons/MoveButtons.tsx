@@ -34,6 +34,7 @@ export const MoveButtons = ({ isDisabled, onPlay, onHover }: Props) => {
           key={move}
           type="button"
           data-testid={`move-${move}`}
+          data-sound="pick"
           aria-label={MOVE_NAMES[move]}
           disabled={isDisabled}
           onClick={() => onPlay(move)}

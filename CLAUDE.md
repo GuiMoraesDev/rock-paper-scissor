@@ -25,8 +25,8 @@ All state synchronization uses **SSE (Server-Sent Events)** for server→client 
 
 **Game phases:** Home → Create/Join → Lobby (waiting + ready) → Playing → Round Result → (repeat) → Finished
 
-**API routes (client→server):** `POST /api/create`, `/api/join`, `/api/[gameId]/lobby/{action}`, `/api/[gameId]/game/{action}`, `/api/[gameId]/results/rematch/{action}`
-**SSE events (server→client):** `game-state`, `game-updated`, `round-result`, `game-finished`, `error-msg`, `player-reconnecting`, `player-reconnected`, `player-disconnected`, `player-kicked`, `rematch-requested`, `rematch-denied`, `rematch-game-created`
+**API routes (client→server):** `POST /api/create`, `/api/join`, `/api/[gameId]/lobby/{action}`, `/api/[gameId]/game/{action}`, `/api/[gameId]/results/rematch/{action}`, `/api/[gameId]/reactions`
+**SSE events (server→client):** `game-state`, `game-updated`, `round-result`, `game-finished`, `error-msg`, `player-reconnecting`, `player-reconnected`, `player-disconnected`, `player-kicked`, `rematch-requested`, `rematch-denied`, `rematch-game-created`, `reaction`
 **SSE stream:** `GET /api/[gameId]/events?token=<signed>`
 
 ### Player Authentication
@@ -70,6 +70,9 @@ Players are identified by **HMAC-signed tokens** that bind `gameId + playerIndex
 - `lobby.api.ts` — `createGame`, `joinGame`, `markPlayerReady`, `addAIPlayer`, `kickPlayer`, `leaveGame`
 - `game.api.ts` — `makeMove`, `startNextRound`
 - `results.api.ts` — `requestRematch`, `acceptRematch`, `denyRematch`
+- `reactions.api.ts` — `sendReaction`
+
+`src/lib/sound/` — Sound effects made in the browser. `playSound({ name })` is silent until the first tap or key and while muted. Clicks on any element with `data-sound="<SoundName>"` play that sound; `Button` defaults to `tap`.
 
 `src/providers/QueryProvider.tsx` — Wraps the app with `QueryClientProvider` from TanStack React Query (mutations retry disabled by default).
 

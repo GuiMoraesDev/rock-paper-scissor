@@ -5,6 +5,7 @@ import { type FormEvent, useState } from "react";
 import { Controller } from "react-hook-form";
 import { Button } from "@/components/atoms/Button";
 import { saveName } from "@/lib/player-profile";
+import { playSound } from "@/lib/sound/play-sound";
 import type { JoinGameSchemaProps } from "@/schemas/joinGame/schema";
 import { formatGameCode, GAME_CODE_LENGTH } from "@/utils/format-game-code";
 import { CardBackPicker } from "../../../../_src/components/CardBackPicker";
@@ -53,7 +54,8 @@ export const JoinForm = ({ code = "" }: JoinFormProps) => {
   useSavedName({ fillName: (name) => setValue("playerName", name) });
 
   const goToCode = async () => {
-    if (!(await trigger("playerName", { shouldFocus: true }))) return;
+    if (!(await trigger("playerName", { shouldFocus: true })))
+      return playSound({ name: "error" });
 
     saveName({ name: getValues("playerName") });
     setStep("code");
@@ -63,8 +65,10 @@ export const JoinForm = ({ code = "" }: JoinFormProps) => {
     joinGame(
       { ...values, cardBack: cardBack.id },
       {
-        onError: ({ message }) =>
-          setError("gameId", { message }, { shouldFocus: true }),
+        onError: ({ message }) => {
+          playSound({ name: "error" });
+          setError("gameId", { message }, { shouldFocus: true });
+        },
       },
     );
 
@@ -72,7 +76,7 @@ export const JoinForm = ({ code = "" }: JoinFormProps) => {
     event.preventDefault();
     if (step === "name") return goToCode();
 
-    return handleSubmit(submitCode)();
+    return handleSubmit(submitCode, () => playSound({ name: "error" }))();
   };
 
   const isUpset = Boolean(step === "name" ? errors.playerName : errors.gameId);

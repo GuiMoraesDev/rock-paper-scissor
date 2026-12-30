@@ -30,6 +30,7 @@ export const CardBackPicker = ({ cardBack, onTurn }: Props) => {
         <Button
           key={by}
           size="icon"
+          data-sound="flip"
           aria-label={label}
           className={`absolute -top-6 ${position}`}
           onClick={() => onTurn({ by })}

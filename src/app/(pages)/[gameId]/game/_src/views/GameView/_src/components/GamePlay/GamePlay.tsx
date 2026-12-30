@@ -11,6 +11,7 @@ import {
 import type { Move } from "@/@types/game.types";
 import { MOVE_NAMES } from "@/constants/moves.constants";
 import { ROUND_TIME_MS } from "@/constants/rounds.constants";
+import { playSound } from "@/lib/sound/play-sound";
 import { getCardBackSprite } from "@/lib/stage/get-card-back-sprite";
 import { getTickGaze, type StagePointer } from "@/lib/stage/get-tick-gaze";
 import { paintCard } from "@/lib/stage/paint-card";
@@ -31,6 +32,7 @@ import { useTimeoutRoundMutation } from "../../../../../hooks/useTimeoutRoundMut
 import { MoveButtons } from "../MoveButtons";
 import { TickButton } from "../TickButton";
 
+const HALF_SECOND = 500;
 const CHEER_LENGTH = 1300;
 const GAUGE = { x: 76, y: 11, width: 92 };
 
@@ -76,6 +78,17 @@ export const GamePlay = ({ gameId }: GamePlayProps) => {
   useEffect(() => {
     if (isTimeUp && round) submitTimeout({ gameId, round });
   }, [isTimeUp, gameId, round, submitTimeout]);
+
+  useEffect(() => playSound({ name: "deal" }), []);
+
+  useEffect(() => {
+    if (!secondsLeft || isLocked || !isImpatient) return;
+    if (!isUrgent) return playSound({ name: "tick" });
+
+    playSound({ name: "hurry" });
+    const timer = setTimeout(() => playSound({ name: "hurry" }), HALF_SECOND);
+    return () => clearTimeout(timer);
+  }, [secondsLeft, isLocked, isImpatient, isUrgent]);
 
   const paint = useCallback(
     (painter: Painter) => {

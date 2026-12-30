@@ -3,6 +3,7 @@ import { Jersey_15 } from "next/font/google";
 import "@/styles/globals.css";
 import { Toaster } from "@/components/atoms/Toaster";
 import { AppProvider } from "@/providers/AppProvider";
+import { MuteButton } from "./_src/components/MuteButton";
 
 const pixelFont = Jersey_15({
   weight: "400",
@@ -45,6 +46,7 @@ export default function RootLayout({
     <html lang="en" className={pixelFont.variable}>
       <body className="overflow-x-clip bg-night font-fun text-3xl leading-7 text-cream">
         <AppProvider>{children}</AppProvider>
+        <MuteButton />
 
         <Toaster />
       </body>

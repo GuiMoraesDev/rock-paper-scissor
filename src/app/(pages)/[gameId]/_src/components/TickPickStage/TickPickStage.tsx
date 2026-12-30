@@ -1,14 +1,23 @@
 import { type ComponentProps, useCallback, useEffect, useState } from "react";
 import { MOVE_NAMES } from "@/constants/moves.constants";
 import { TICK_PICK } from "@/constants/tick-pick.constants";
+import type { SoundCue } from "@/lib/sound/sound-effects";
 import { getCardBackSprite } from "@/lib/stage/get-card-back-sprite";
 import { paintCard } from "@/lib/stage/paint-card";
 import { paintHand } from "@/lib/stage/paint-hand";
 import { paintTick } from "@/lib/stage/paint-tick";
 import { paintTickPick } from "@/lib/stage/paint-tick-pick";
 import type { Fight, Painter } from "@/lib/stage/stage.types";
+import { useSoundCues } from "../../hooks/useSoundCues";
 import { MatchStage } from "../MatchStage";
 import { TickLine } from "../TickLine";
+
+const RING: SoundCue[] = [[0, "ring"]];
+const STOMP: SoundCue[] = [
+  ...RING,
+  [TICK_PICK.leapAt, "jump"],
+  [TICK_PICK.stompAt, "stomp"],
+];
 
 type Props = Omit<ComponentProps<typeof MatchStage>, "paint"> & {
   move: Fight["mine"];
@@ -30,6 +39,8 @@ export const TickPickStage = ({
   const rivalIndex = 1 - playerIndex;
   const myBack = getCardBackSprite({ players, playerIndex });
   const rivalBack = getCardBackSprite({ players, playerIndex: rivalIndex });
+
+  useSoundCues({ startedAt, cues: isMyPick ? STOMP : RING });
 
   useEffect(() => {
     const elapsed = performance.now() - startedAt;

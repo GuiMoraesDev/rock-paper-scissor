@@ -40,3 +40,12 @@ type SaveCardBackParams = { cardBack: CardBack };
 
 export const saveCardBack = ({ cardBack }: SaveCardBackParams) =>
   saveItem({ key: CARD_BACK_KEY, value: cardBack.id });
+
+const MUTED_KEY = "rps16-muted";
+
+export const getSavedMuted = () => readItem({ key: MUTED_KEY }) === "1";
+
+type SaveMutedParams = { muted: boolean };
+
+export const saveMuted = ({ muted }: SaveMutedParams) =>
+  saveItem({ key: MUTED_KEY, value: muted ? "1" : "" });

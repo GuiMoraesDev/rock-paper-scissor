@@ -7,6 +7,7 @@ export const buttonVariants = tv({
     "inline-flex items-center justify-center text-center",
     "cursor-pointer active:brightness-90",
     "disabled:cursor-not-allowed disabled:bg-indigo-faded disabled:bg-none disabled:text-soft-faded disabled:shadow-button-disabled",
+    "aria-disabled:cursor-not-allowed aria-disabled:bg-indigo-faded aria-disabled:text-soft-faded aria-disabled:shadow-button-disabled",
   ],
   variants: {
     variant: {
@@ -44,6 +45,7 @@ export function Button({
   return (
     <Comp
       type="button"
+      data-sound="tap"
       className={buttonVariants({ variant, size, className })}
       {...props}
     />

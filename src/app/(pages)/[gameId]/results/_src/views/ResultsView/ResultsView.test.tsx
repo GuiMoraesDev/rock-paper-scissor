@@ -9,6 +9,8 @@ import * as useRequestRematchMutationModule from "../../hooks/useRequestRematchM
 import { ResultsView } from "./ResultsView";
 
 vi.mock("../../../../_src/providers/GameSSEProvider");
+vi.mock("../../../../_src/components/ReactionBubbles");
+vi.mock("../../../../_src/components/ReactionPicker");
 vi.mock("../../hooks/useRequestRematchMutation");
 vi.mock("../../hooks/useAcceptRematchMutation");
 vi.mock("../../hooks/useDenyRematchMutation");
